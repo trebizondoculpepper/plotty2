@@ -142,6 +142,9 @@ function startOf(name: string, from: Start): Story {
   return name === "" ? story : renameStory(story, name);
 }
 
+/** What the page is called in index.html, for bookmarks and links. A story without a title keeps it. */
+const PLOTTY = "Plotty — A visual story planner for writers";
+
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
   const { story, past, future, change, replace, start, turn, turns, before, after, ...rest } =
@@ -164,6 +167,9 @@ export function App({ views, opened }: AppProps) {
   const saving = useAutosave(autosave, { past, story, future });
   const edits = useEditLog({ past, story, future, before, turn }, autosave);
   // Not when the page opens, since nothing was saved yet.
+  useEffect(() => {
+    document.title = story.title.trim() === "" ? PLOTTY : `Plotty: ${story.title}`;
+  }, [story.title]);
   useEffect(() => (saving.saves > 0 ? writeOnce() : undefined), [saving.saves]);
   const mark = autosaveMark(saving);
   const storyTab = views.find(({ hasAutosave }) => hasAutosave);
@@ -1000,7 +1006,6 @@ export function App({ views, opened }: AppProps) {
     <TurnsContext value={turns}>
       <IdeaLightsContext value={lights}>
         <FailureContext value={noteFailure}>
-          <title>{`Plotty: ${storyTitle(story)}`}</title>
           {open && (
             <a href={`#${VIEW_START_ID}`} className={styles.skip}>
               Skip to the view

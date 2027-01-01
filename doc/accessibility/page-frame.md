@@ -24,15 +24,15 @@ The tests are [e2e/lastView.spec.ts](../../e2e/lastView.spec.ts), and one in [e2
 
 Only the criteria that this touches, of [WCAG 2.2](https://www.w3.org/TR/WCAG22/) at levels A and AA.
 
-| Criterion                         | Result     | Evidence                                                                        |
-| --------------------------------- | ---------- | ------------------------------------------------------------------------------- |
-| 1.3.1 Info and relationships      | Pass       | The tab is selected, and names its panel                                        |
-| 2.1.1 Keyboard                    | Pass       | The test goes on from the tab that came back, with keys                         |
-| 2.4.2 Page titled                 | Pass       | The title is "Plotty: " and the title of the story. The view is said by its tab |
-| 3.2.3 Consistent navigation       | Pass       | The tabs keep their order, whichever is open                                    |
-| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                                 |
-| 4.1.3 Status messages             | Pass       | Clearing a filter says so, in a status                                          |
-| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                  |
+| Criterion                         | Result     | Evidence                                                                                                                                      |
+| --------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | The tab is selected, and names its panel                                                                                                      |
+| 2.1.1 Keyboard                    | Pass       | The test goes on from the tab that came back, with keys                                                                                       |
+| 2.4.2 Page titled                 | Pass       | The title is "Plotty: " and the title of the story, or "Plotty — A visual story planner for writers" without one. The view is said by its tab |
+| 3.2.3 Consistent navigation       | Pass       | The tabs keep their order, whichever is open                                                                                                  |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                                                                                               |
+| 4.1.3 Status messages             | Pass       | Clearing a filter says so, in a status                                                                                                        |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                |
 
 ### Gaps
 
@@ -237,22 +237,22 @@ The focus goes back to what opened a menu or window. After a deleted scene it is
 
 ### Results
 
-| Criterion                         | Result     | Evidence                                                                                   |
-| --------------------------------- | ---------- | ------------------------------------------------------------------------------------------ |
-| 1.3.1 Info and relationships      | Pass       | Tests by name. The tab "Setup" is described by the state of autosave                       |
-| 1.4.10 Reflow                     | Pass       | Looked at a picture 320 pixels wide                                                        |
-| 2.1.1 Keyboard                    | Pass       | The journey from an empty page to a saved file, with keys alone                            |
-| 2.1.2 No keyboard trap            | Pass       | The same test, through a dialog, a menu, a window and formatted text                       |
-| 2.2.1 Timing adjustable           | Pass       | The question before deleting is still there after a minute, while its button has the focus |
-| 2.4.1 Bypass blocks               | Pass       | The link, in the test                                                                      |
-| 2.4.2 Page titled                 | Pass       | The title is "Plotty: " and the title of the story. The view is said by its tab            |
-| 2.4.3 Focus order                 | Pass       | The tests say where the focus goes after menus, windows and deleting                       |
-| 2.4.7 Focus visible               | Pass       | The skin's outline, looked at in Paper                                                     |
-| 2.5.3 Label in name               | Pass       | "Scene actions" and the link are named by what they show                                   |
-| 3.3.1 Error identification        | Pass       | A file that can't be made is said in a window, in the test                                 |
-| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                                            |
-| 4.1.3 Status messages             | Pass       | Saving, undo, moves, tags and questions, in the tests                                      |
-| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                             |
+| Criterion                         | Result     | Evidence                                                                                                                                      |
+| --------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | Tests by name. The tab "Setup" is described by the state of autosave                                                                          |
+| 1.4.10 Reflow                     | Pass       | Looked at a picture 320 pixels wide                                                                                                           |
+| 2.1.1 Keyboard                    | Pass       | The journey from an empty page to a saved file, with keys alone                                                                               |
+| 2.1.2 No keyboard trap            | Pass       | The same test, through a dialog, a menu, a window and formatted text                                                                          |
+| 2.2.1 Timing adjustable           | Pass       | The question before deleting is still there after a minute, while its button has the focus                                                    |
+| 2.4.1 Bypass blocks               | Pass       | The link, in the test                                                                                                                         |
+| 2.4.2 Page titled                 | Pass       | The title is "Plotty: " and the title of the story, or "Plotty — A visual story planner for writers" without one. The view is said by its tab |
+| 2.4.3 Focus order                 | Pass       | The tests say where the focus goes after menus, windows and deleting                                                                          |
+| 2.4.7 Focus visible               | Pass       | The skin's outline, looked at in Paper                                                                                                        |
+| 2.5.3 Label in name               | Pass       | "Scene actions" and the link are named by what they show                                                                                      |
+| 3.3.1 Error identification        | Pass       | A file that can't be made is said in a window, in the test                                                                                    |
+| 4.1.2 Name, role, value           | Pass       | `expectAccessible` in the tests                                                                                                               |
+| 4.1.3 Status messages             | Pass       | Saving, undo, moves, tags and questions, in the tests                                                                                         |
+| By voice, or with a screen reader | Unverified | No screen reader and no speech input was tried                                                                                                |
 
 ### What the browser and the system do
 

@@ -4,7 +4,7 @@ import { tabTo } from "./byName.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 import { openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
-import { expectTitle, rename } from "./storyTitle.ts";
+import { expectTitle, PLOTTY, rename } from "./storyTitle.ts";
 
 test("the built page opens with every file it needs", async ({ page, baseURL }) => {
   const requests: string[] = [];
@@ -29,7 +29,7 @@ test("the built page opens with every file it needs", async ({ page, baseURL }) 
     )) {
     expect(url).toMatch(/^\.\/(assets\/|favicon\.svg$)/);
   }
-  await expect(page).toHaveTitle("Plotty: Unnamed story");
+  await expect(page).toHaveTitle(PLOTTY);
   // The browser's own tab has the icon, which a wrong address would leave out without a word.
   const icon = await page.locator('link[rel="icon"]').evaluate(async (link: HTMLLinkElement) => {
     const picture = new Image();
@@ -142,3 +142,33 @@ for (const [width, height] of [
     }
   });
 }
+
+test("a link to Plotty says what it is before anything runs", async ({ request }) => {
+  const text = await (await request.get("./")).text();
+  const about =
+    "Arrange scenes on a story wheel, follow characters and plot threads, and see how each part fits into the whole.";
+  const head = text.slice(0, text.indexOf("</head>"));
+  expect(head.match(/<title>.*?<\/title>/gs)).toEqual([`<title>${PLOTTY}</title>`]);
+  const fields = [...head.matchAll(/<meta\s+(?:name|property)="([^"]+)"\s+content="([^"]*)"/g)];
+  expect(Object.fromEntries(fields.map(([, name, content]) => [name, content]))).toEqual({
+    viewport: "width=device-width, initial-scale=1.0",
+    description: about,
+    "og:type": "website",
+    "og:site_name": "Plotty",
+    "og:url": "https://plotty.stodge.org/",
+    "og:title": PLOTTY,
+    "og:description": about,
+    "twitter:card": "summary",
+  });
+  expect(head).toContain('<link rel="canonical" href="https://plotty.stodge.org/"');
+});
+
+test("the page is called after the story, and after Plotty without a title", async ({ page }) => {
+  await openBlank(page);
+  await expectTitle(page, "");
+  await rename(page, "The Ball");
+  await expectTitle(page, "The Ball");
+  await rename(page, "");
+  await expectTitle(page, "");
+  await expect(page.locator("head title")).toHaveCount(1);
+});

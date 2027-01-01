@@ -22,11 +22,14 @@ export async function rename(page: Page, title: string): Promise<void> {
   await view(page, before).click();
 }
 
+/** What a bookmark of Plotty is called, and the page with a story that has no title. */
+export const PLOTTY = "Plotty — A visual story planner for writers";
+
 /** Looks at the title at the top of the page, and on the browser’s tab. */
 export async function expectTitle(page: Page, title: string): Promise<void> {
   const shown = title === "" ? "Unnamed story" : title;
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(shown);
-  await expect(page).toHaveTitle(`Plotty: ${shown}`);
+  await expect(page).toHaveTitle(title === "" ? PLOTTY : `Plotty: ${title}`);
 }
 
 /** Looks in Setup whether the story is as in the last file, and goes back to the open view. */

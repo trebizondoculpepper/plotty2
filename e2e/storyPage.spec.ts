@@ -116,7 +116,6 @@ test("a very long title fits on a small page", async ({ page }) => {
   await expectAccessible(page);
   await titleField(page).fill("");
   await expectTitle(page, "");
-  await expect(page).toHaveTitle("Plotty: Unnamed story");
 });
 
 /** The numbers on the page, as a screen reader reads them. */
