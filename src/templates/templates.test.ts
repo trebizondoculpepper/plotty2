@@ -129,3 +129,17 @@ test("structures and genres are listed apart, each in their order", () => {
   expect(names("structure")).toEqual(["Trial walk", "Trial play"]);
   expect(names("genre")).toEqual(["Trial errand"]);
 });
+
+test("a murder mystery that was begun before keeps its prompts, as they came or as they were changed", () => {
+  const template = TEMPLATES.find(({ name }) => name === "Murder mystery");
+  if (!template) throw new Error("There is no such template");
+  const fresh = storyFrom(template, "");
+  const at = fresh.scenes.findIndex(({ title }) => title === "The False Lead");
+  for (const prompt of [
+    "What points to the wrong person, and what innocent secret explains it?",
+    "Who lies, and for whom?",
+  ]) {
+    const old = { ...fresh, scenes: fresh.scenes.with(at, { ...fresh.scenes[at], prompt }) };
+    expect(readStory(writeStory(old))).toEqual({ ok: true, story: old, mistakes: [] });
+  }
+});
