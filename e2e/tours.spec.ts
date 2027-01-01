@@ -122,12 +122,12 @@ test("the notes of a scene have a message of their own, before that of the tab",
   await expect(message(page)).toContainText("Each note is an idea too");
   await inTour(page, "Skip all for Notes").click();
   await expect(message(page)).toContainText("Several Inspectors can be open at once.");
-  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 6");
-  // Who has had that one still gets the one about the docks.
+  await expect(tour(page)).toContainText("Guided tour · Inspectors · 1 of 2");
+  // Who has had that one still gets the one about its options.
   await inTour(page, "Dismiss").click();
   await page.reload();
   await view(page, "Wheel").click();
-  await expect(message(page)).toContainText("moves it to the other side of the page");
+  await expect(message(page)).toContainText("has all that you can do with it");
   await inTour(page, "Skip all for Inspectors").click();
   await expect(message(page)).toContainText("Every step can still be undone");
   await inTour(page, "Finish").click();

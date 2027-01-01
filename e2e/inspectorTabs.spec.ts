@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
-import { inspectorNamed, inspectorTab } from "./inspector.ts";
+import { chooseIn, inspectorNamed, inspectorTab, optionsOf } from "./inspector.ts";
 import { button } from "./byName.ts";
 import { example, openScenes } from "./scenes.ts";
 
@@ -143,11 +143,11 @@ test("closing or moving the open one shows the one before it, with what was type
   await expect(tabs(page)).toHaveCount(3);
 
   const mill = "Scene Inspector: Chapter 1, Scene 4 — Mill";
-  await button(page, `Move ${mill} to the left`).click();
+  await chooseIn(optionsOf(page, mill), "Move to the left", "click");
   await expect(tabs(page)).toHaveCount(2);
   await expect(title).toHaveValue("Not saved yet");
   await expect(inspectorNamed(page, mill)).toBeVisible();
-  await button(page, `Move ${mill} to the right`).click();
+  await chooseIn(optionsOf(page, mill), "Move to the right", "click");
   await expect(tabs(page)).toHaveCount(3);
   await button(page, `Close ${mill}`).click();
   await expect(title).toHaveValue("Not saved yet");

@@ -1,0 +1,42 @@
+.button {
+  flex: none;
+}
+
+.popover {
+  box-sizing: border-box;
+  max-width: min(320px, calc(100vw - 16px));
+}
+
+/* The whole of it, however long. It doesn't make the menu wider. */
+.title {
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 16px 6px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.turns {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+
+.turn {
+  display: grid;
+  grid-template-columns: 20px auto;
+  align-content: center;
+  padding-block: 4px;
+}
+
+.tick {
+  grid-row: 1 / 3;
+  align-self: start;
+}
+
+.about {
+  grid-column: 2;
+  font-size: 14px;
+}

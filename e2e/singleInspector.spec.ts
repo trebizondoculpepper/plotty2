@@ -3,7 +3,7 @@ import { expectAccessible } from "./accessible.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { button } from "./byName.ts";
 import { bands } from "./chaptersOnWheel.ts";
-import { inspectorNamed } from "./inspector.ts";
+import { chooseIn, inspectorNamed, optionsOf } from "./inspector.ts";
 import { chooseInMenu } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 
@@ -39,9 +39,7 @@ test.beforeEach(async ({ page }) => {
 test("one Inspector shows what is opened next, where it is", async ({ page }) => {
   await onlyOne(page);
   await openScene(page, "Ash");
-  await scene(page, "Ash")
-    .getByRole("button", { name: /to the left$/ })
-    .click();
+  await chooseIn(optionsOf(scene(page, "Ash")), "Move to the left", "click");
   await openChapter(page, "Storm");
   await expect(any(page)).toHaveCount(1);
   await expect(title(page)).toHaveValue("Storm");
@@ -210,7 +208,7 @@ test("saving the changes of others warns before it replaces newer ones", async (
 test("one that floats stays where it was moved to", async ({ page }) => {
   await onlyOne(page);
   await openScene(page, "Ash");
-  await button(page, "Float Scene Inspector").click();
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
   const handle = any(page).locator("h2 button").first();
   for (let i = 0; i < 5; i += 1) await handle.press("ArrowRight");
   const place = await any(page).boundingBox();

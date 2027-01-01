@@ -1,8 +1,15 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { button } from "./byName.ts";
+import { button, expectSaid } from "./byName.ts";
 import { chooseForChapter } from "./chapterMenu.ts";
-import { inspectorNamed, inspectorTab, keepAcross } from "./inspector.ts";
+import {
+  chooseIn,
+  expectOn,
+  inspectorNamed,
+  inspectorTab,
+  keepAcross,
+  optionsOf,
+} from "./inspector.ts";
 import { loadFile } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
@@ -13,8 +20,12 @@ const snow = (page: Page) => inspectorNamed(page, /^Scene Inspector: .*Snow$/);
 const storm = (page: Page) => inspectorNamed(page, /^Chapter Inspector/);
 const titleIn = (inspector: Locator) =>
   inspector.getByRole("textbox", { name: "Title", exact: true });
-const collapse = (page: Page) => page.getByRole("button", { name: /^Collapse .*Inspector/ });
-const openAgain = (page: Page) => page.getByRole("button", { name: /^Open .*Inspector.* again$/ });
+/** Afterwards the focus is on the button of the menu again. */
+async function collapse(page: Page, how?: "click" | "tap") {
+  await chooseIn(optionsOf(page), "Collapse", how);
+  await expect(optionsOf(page)).toBeFocused();
+}
+const expand = (page: Page, how?: "click" | "tap") => chooseIn(optionsOf(page), "Expand", how);
 const row = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
 
 async function openScene(page: Page, name: string) {
@@ -63,9 +74,9 @@ for (const [side, width] of [
     const title = titleIn(storm(page));
     await title.fill("Not saved yet");
     const before = await box(storm(page));
-    await collapse(page).press("Enter");
-    await expect(openAgain(page)).toBeFocused();
-    await expect(openAgain(page)).toHaveAttribute("aria-expanded", "false");
+    await collapse(page);
+    await expect(optionsOf(page)).toBeFocused();
+    await expectSaid(page, "Chapter Inspector is collapsed.");
     await expect(title).toBeHidden();
     await expect(storm(page)).toContainText("and 1 more");
     const after = await box(storm(page));
@@ -79,8 +90,8 @@ for (const [side, width] of [
     await page.keyboard.press("Escape");
     await expect(storm(page)).toBeVisible();
 
-    await openAgain(page).press("Enter");
-    await expect(collapse(page)).toBeFocused();
+    await expand(page);
+    await expect(optionsOf(page)).toBeFocused();
     await expect(title).toHaveValue("Not saved yet");
     expect(await box(storm(page))).toEqual(before);
     await expect(page.getByRole("tab", { name: "Ash" })).toBeVisible();
@@ -89,9 +100,9 @@ for (const [side, width] of [
 
 test("one that floats collapses to its title, and its scene opens it again", async ({ page }) => {
   await openScene(page, "Ash");
-  await button(page, "Float Scene Inspector").click();
+  await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
   await ash(page).getByRole("button", { name: "Notes", exact: true }).click();
-  await collapse(page).click();
+  await collapse(page, "click");
   expect((await box(ash(page))).height).toBeLessThan(60);
   // It can still be moved out of the way.
   const { x } = await box(ash(page));
@@ -105,14 +116,14 @@ test("one that floats collapses to its title, and its scene opens it again", asy
 test("a collapsed one that follows goes on, and `Escape` in it closes it", async ({ page }) => {
   await row(page, "Ash").click();
   await button(page, "Scene Inspector").click();
-  await collapse(page).press("Enter");
+  await collapse(page);
   await row(page, "Snow").click();
   await expect(snow(page)).toBeVisible();
   await expect(titleIn(snow(page))).toBeHidden();
   // The button above the view opens it.
   await button(page, "Scene Inspector").click();
   await expect(titleIn(snow(page))).toHaveValue("Snow");
-  await collapse(page).press("Enter");
+  await collapse(page);
   await page.keyboard.press("Escape");
   await expect(snow(page)).toHaveCount(0);
 });
@@ -124,7 +135,7 @@ test("closing a collapsed one with changes opens it and asks", async ({ page }) 
     // oxlint-disable-next-line no-await-in-loop -- one after the other
     await test.step(close, async () => {
       if (close === "asked before") await page.keyboard.press("Escape");
-      await collapse(page).press("Enter");
+      await collapse(page);
       if (close === "Close") await button(page, "Close Chapter Inspector").press("Enter");
       else await page.keyboard.press("Escape");
       await expect(storm(page).getByRole("alert")).toHaveText("Some changes aren’t saved.");
@@ -138,8 +149,8 @@ test("closing a collapsed one with changes opens it and asks", async ({ page }) 
 test("turning a tablet keeps the draft, the focus and what is kept", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 768 });
   await chooseForChapter(page, "Storm", "Chapter Inspector");
-  await button(page, "Move Chapter Inspector to the left").click();
-  await button(page, "Keep across tabs: Chapter Inspector").click();
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Move to the left", "click");
+  await chooseIn(optionsOf(page, "Chapter Inspector"), "Keep across tabs", "click");
   await openScene(page, "Ash");
   // It was opened before the other, and has the focus now.
   await titleIn(storm(page)).fill("Not saved yet");
@@ -155,10 +166,9 @@ test("turning a tablet keeps the draft, the focus and what is kept", async ({ pa
     // oxlint-disable-next-line no-await-in-loop
     await expect(titleIn(storm(page))).toHaveValue("Not saved yet");
     // oxlint-disable-next-line no-await-in-loop
-    await expect(button(page, "Keep across tabs: Chapter Inspector")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expectOn(optionsOf(page, "Chapter Inspector"), "Keep across tabs", true);
+    // oxlint-disable-next-line no-await-in-loop
+    await titleIn(storm(page)).focus();
     // oxlint-disable-next-line no-await-in-loop
     expect(await pageWidth(page)).toBeLessThanOrEqual(width);
   }
@@ -173,16 +183,17 @@ test("the focus stays in one that goes from floating to the bottom", async ({ pa
   for (const [i, wanted] of ["Scene Inspector", "Size of Scene Inspector"].entries()) {
     // oxlint-disable-next-line no-await-in-loop -- one after the other
     await test.step(wanted, async () => {
-      if (i === 0) await button(page, "Float Scene Inspector").click();
+      if (i === 0)
+        await chooseIn(optionsOf(page, "Scene Inspector"), "Float over the page", "click");
       await expect(ash(page)).not.toHaveAttribute("data-dock");
       const one = ash(page).getByRole("button", { name: wanted });
       await (i === 0 ? ash(page).locator("h2 button") : one).focus();
       await page.setViewportSize({ width: 700, height: 900 });
       await expect(ash(page)).toHaveAttribute("data-dock", "bottom");
-      await expect(collapse(page)).toBeFocused();
+      await expect(optionsOf(page)).toBeFocused();
       await page.setViewportSize({ width: 900, height: 900 });
       await expect(ash(page)).not.toHaveAttribute("data-dock");
-      await expect(collapse(page)).toBeFocused();
+      await expect(optionsOf(page)).toBeFocused();
     });
   }
 });
@@ -233,7 +244,7 @@ for (const [width, height] of [
     const tabs = page.getByRole("tablist", { name: new RegExp(`^Inspectors .*${side}$`) });
     await tabs.getByRole("tab", { selected: true }).press("ArrowLeft");
     await expect(titleIn(ash(page))).toBeVisible();
-    await collapse(page).press("Enter");
+    await collapse(page);
     // What gets the focus on the page isn't under it.
     await row(page, "Rose").focus();
     await expect(row(page, "Rose")).toBeInViewport({ ratio: 1 });
@@ -241,7 +252,7 @@ for (const [width, height] of [
     const put = await box(ash(page));
     if (side === "bottom") expect(rose.y + rose.height).toBeLessThanOrEqual(put.y);
     else expect(rose.x + rose.width).toBeLessThanOrEqual(put.x);
-    await openAgain(page).press("Enter");
+    await expand(page);
     await expect(titleIn(ash(page))).toHaveValue("Ash");
     expect(await pageWidth(page)).toBeLessThanOrEqual(width);
   });
@@ -256,14 +267,14 @@ test("below the page and collapsed they can be read in every skin", async ({ pag
     await test.step(skin, async () => {
       await page.setViewportSize({ width: 1400, height: 900 });
       await choose(page, skin);
-      await collapse(page).press("Enter");
+      await collapse(page);
       await expectAccessible(page);
       await expectTitleInReach(snow(page));
       await page.setViewportSize({ width: 320, height: 640 });
       await expect(snow(page)).toHaveAttribute("data-dock", "bottom");
       await expectAccessible(page);
       await expectTitleInReach(snow(page));
-      await openAgain(page).press("Enter");
+      await expand(page);
       await expectAccessible(page);
       await expectTitleInReach(snow(page));
     });
@@ -282,9 +293,9 @@ test.describe("with a finger", () => {
       .getByRole("tab", { name: "Ash" })
       .tap();
     await expect(titleIn(ash(page))).toBeVisible();
-    await collapse(page).tap();
+    await collapse(page, "tap");
     await expect(titleIn(ash(page))).toBeHidden();
-    await openAgain(page).tap();
+    await expand(page, "tap");
     await expect(titleIn(ash(page))).toBeVisible();
     await page.setViewportSize({ width: 1400, height: 900 });
     await inspectorTab(page, "right", "Snow").tap();

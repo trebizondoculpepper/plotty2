@@ -1,3 +1,4 @@
+import { chooseIn, optionsOf } from "./inspector.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { FIRST_HUB } from "../src/model/hub.ts";
@@ -160,9 +161,9 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
       await view(page, "Tags").click();
       const tags = page.locator("button[data-tag]:not([data-tag='new'])");
       await tags.first().dblclick();
-      await button(page, "Follow selection: Tag Inspector").click();
+      await chooseIn(optionsOf(page, "Tag Inspector"), "Follow selection", "click");
       await tags.last().click();
-      await button(page, "Follow selection: Tag Inspector").click();
+      await chooseIn(optionsOf(page, "Tag Inspector"), "Follow selection", "click");
       await button(page, "Close Tag Inspector").click();
     },
   ],
@@ -171,9 +172,9 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     async (page) => {
       await view(page, "Tags").click();
       await page.locator("button[data-tag]:not([data-tag='new'])").first().dblclick();
-      await button(page, "Keep across tabs: Tag Inspector").click();
+      await chooseIn(optionsOf(page, "Tag Inspector"), "Keep across tabs", "click");
       await view(page, "Scenes").click();
-      await button(page, "Keep across tabs: Tag Inspector").click();
+      await chooseIn(optionsOf(page, "Tag Inspector"), "Keep across tabs", "click");
       await button(page, "Close Tag Inspector").click();
     },
   ],

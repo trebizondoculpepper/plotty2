@@ -19,6 +19,8 @@ import { keysAreTaken } from "../ui/keys.ts";
 import type { Paint } from "../ui/paint.ts";
 import { PartOfContext } from "../ui/partName.ts";
 import styles from "./FloatingWindow.module.css";
+import { InspectorOptions } from "./InspectorOptions.tsx";
+import { WholeTitle } from "./WholeTitle.tsx";
 
 interface FloatingWindowProps {
   /** What the window is, for a screen reader, whatever its title says. */
@@ -155,10 +157,7 @@ export function FloatingWindow({
 }: FloatingWindowProps) {
   const area = useRef<HTMLElement>(null);
   const heading = useId();
-  const collapsing = inspector
-    ? { isCollapsed: inspector.isCollapsed, turn: inspector.onCollapse }
-    : ownCollapsing;
-  const isCollapsed = collapsing?.isCollapsed ?? false;
+  const isCollapsed = (inspector ?? ownCollapsing)?.isCollapsed ?? false;
   const slot = inspector?.slot ?? 0;
   const stand = inspector?.stand ?? { name, start };
   const { place, move, resize } = useWindowPlace(
@@ -183,7 +182,7 @@ export function FloatingWindow({
     if (!(had instanceof Element) || had.isConnected) return;
     focused.current = null;
     if (document.activeElement !== document.body) return;
-    (area.current?.querySelector<HTMLElement>("[data-collapses]") ?? area.current)?.focus();
+    (area.current?.querySelector<HTMLElement>("[data-options]") ?? area.current)?.focus();
   }, [side]);
 
   const onEscape = useEffectEvent((event: globalThis.KeyboardEvent) => {
@@ -279,7 +278,7 @@ export function FloatingWindow({
       }
     >
       <div data-part="caption" className={styles.bar}>
-        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- "Float" does it with a click or a key */}
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- "Float over the page" does it with a click or a key */}
         <h2 id={heading} onPointerDown={dock ? dragOut : undefined}>
           {dock ? (
             <span
@@ -290,7 +289,7 @@ export function FloatingWindow({
                   : undefined
               }
             >
-              {title}
+              <WholeTitle>{title}</WholeTitle>
             </span>
           ) : (
             <button
@@ -299,52 +298,21 @@ export function FloatingWindow({
               title="Drag this, or press the arrow keys, to move the window"
               {...handle((right, down) => move(x + right, y + down))}
             >
-              {title}
+              <WholeTitle>{title}</WholeTitle>
             </button>
           )}
         </h2>
         {dock && isCollapsed && dock.others > 0 && (
           <small title="More in this dock">and {dock.others} more</small>
         )}
-        {inspector && !isCollapsed && <DockButtons place={inspector} own={own} />}
-        {inspector?.canFollow && !isCollapsed && (
+        {inspector && <InspectorOptions place={inspector} own={own} title={title} />}
+        {!inspector && ownCollapsing && (
           <button
             type="button"
-            data-follows
-            aria-label={`Follow selection: ${own}`}
-            aria-pressed={inspector.follows}
-            title="Follow selection"
-            className={styles.pin}
-            onClick={inspector.onFollow}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M3 2l10.5 5.2-4.6 1.4-2.2 4.6zM9 9l4 4.5" />
-            </svg>
-          </button>
-        )}
-        {inspector && !isCollapsed && (
-          <button
-            type="button"
-            data-keeps
-            aria-label={`Keep across tabs: ${own}`}
-            aria-pressed={inspector.isKept}
-            title="Keep across tabs"
-            className={styles.pin}
-            onClick={inspector.onKeep}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M5 1.5h6M6 1.5v5l-2.5 3h9l-2.5-3v-5M8 9.5v5" />
-            </svg>
-          </button>
-        )}
-        {collapsing && (
-          <button
-            type="button"
-            data-collapses={inspector && ""}
             aria-label={isCollapsed ? `Open ${own} again` : `Collapse ${own}`}
             aria-expanded={!isCollapsed}
             title={isCollapsed ? "Open again" : "Collapse"}
-            onClick={collapsing.turn}
+            onClick={ownCollapsing.turn}
           >
             {isCollapsed ? "+" : "–"}
           </button>
@@ -374,64 +342,5 @@ export function FloatingWindow({
         />
       )}
     </section>
-  );
-}
-
-interface DockButtonsProps {
-  readonly place: InspectorPlace;
-  /** What the names of the buttons say that they are of. */
-  readonly own: string;
-}
-
-/**
- * Two buttons that move an Inspector between its docks and the page. What they do changes with where
- * it is, but they stay the same two, so that the focus stays on them.
- */
-function DockButtons({ place: { dock, onDock }, own }: DockButtonsProps) {
-  if (dock) {
-    if (!dock.onMove || !dock.onFloat) return null;
-    const other = dock.side === "left" ? "right" : "left";
-    return (
-      <>
-        <button
-          type="button"
-          data-moves
-          aria-label={`Move ${own} to the ${other}`}
-          title={`Move to the ${other}`}
-          onClick={dock.onMove}
-        >
-          <span aria-hidden="true">{other === "left" ? "←" : "→"}</span>
-        </button>
-        <button
-          type="button"
-          data-floats
-          aria-label={`Float ${own}`}
-          title="Float over the page"
-          onClick={dock.onFloat}
-        >
-          <span aria-hidden="true">↗</span>
-        </button>
-      </>
-    );
-  }
-  return (
-    <>
-      <button
-        type="button"
-        aria-label={`Dock ${own} at the left`}
-        title="Dock at the left"
-        onClick={() => onDock("left")}
-      >
-        <span aria-hidden="true">⇤</span>
-      </button>
-      <button
-        type="button"
-        aria-label={`Dock ${own} at the right`}
-        title="Dock at the right"
-        onClick={() => onDock("right")}
-      >
-        <span aria-hidden="true">⇥</span>
-      </button>
-    </>
   );
 }

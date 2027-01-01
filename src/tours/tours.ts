@@ -54,34 +54,10 @@ export const TOURS: readonly Tour[] = [
           "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays.",
       },
       {
-        id: "inspector-docks",
-        target: "[data-inspector]:not([hidden]) [data-moves]",
+        id: "inspector-options",
+        target: "[data-inspector]:not([hidden]) [data-options]",
         words:
-          "The arrow in the title of an Inspector moves it to the other side of the page, so that two show at once.",
-      },
-      {
-        id: "inspector-float",
-        target: "[data-inspector]:not([hidden]) [data-floats]",
-        words:
-          "“↗” takes an Inspector out of its place at the side, and so does dragging its title. It then lies over the page, and “⇤” and “⇥” put it back.",
-      },
-      {
-        id: "inspector-tabs",
-        target: "[data-inspector]:not([hidden]) [data-keeps]",
-        words:
-          "An Inspector stays with the tab where you opened it, and is there again when you come back. The pin in its title keeps it across tabs.",
-      },
-      {
-        id: "inspector-follow",
-        target: "[data-inspector]:not([hidden]) [data-follows]",
-        words:
-          "With “Follow selection” in its title, an Inspector goes along with what you select: scenes, chapters, tags or ideas. Without it, it stays, so that you can look at one thing beside another.",
-      },
-      {
-        id: "inspector-collapse",
-        target: "[data-inspector]:not([hidden]) [data-collapses]",
-        words:
-          "“–” in the title of an Inspector puts it aside and gives the page its room. “+” brings it back as it was, with what you haven’t saved. In a narrow window Inspectors open below the page.",
+          "“⋮” in the title of an Inspector has all that you can do with it: move it to the other side, let it float over the page, keep it across tabs, let it follow what you select, or collapse it. Dragging its title takes it out of its place too.",
       },
     ],
   },

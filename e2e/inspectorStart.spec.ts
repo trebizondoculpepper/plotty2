@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { button } from "./byName.ts";
-import { inspectorNamed } from "./inspector.ts";
+import { chooseIn, inspectorNamed, optionsOf } from "./inspector.ts";
 import { chooseInMenu } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
@@ -34,7 +34,11 @@ test("new Inspectors open at the left, and one that is open stays", async ({ pag
   await openScene(page, "Snow");
   await expect(scene(page, "Snow")).toHaveAttribute("data-dock", "left");
   // One that is moved is no choice for the next.
-  await button(page, "Move Scene Inspector: Chapter 1, Scene 2 — Snow to the right").click();
+  await chooseIn(
+    optionsOf(page, "Scene Inspector: Chapter 1, Scene 2 — Snow"),
+    "Move to the right",
+    "click",
+  );
   await openScene(page, "Rose");
   await expect(scene(page, "Rose")).toHaveAttribute("data-dock", "left");
 });
@@ -57,7 +61,7 @@ test("with docking off they float, also after the page was closed", async ({ pag
   await expect(any(page)).toHaveCount(1);
   await expect(any(page)).not.toHaveAttribute("data-dock");
   // One that floats can still be docked by itself.
-  await page.getByRole("button", { name: /^Dock Scene Inspector.* at the right$/ }).click();
+  await chooseIn(optionsOf(page), "Dock at the right", "click");
   await expect(any(page)).toHaveAttribute("data-dock", "right");
 
   await button(page, "Close Scene Inspector").click();
