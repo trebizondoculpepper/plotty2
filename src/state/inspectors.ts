@@ -66,14 +66,19 @@ export const WHOLE_STORY = "story";
 /** A note that left the margin of Text, by the id of its passage, or all of them as one list. */
 export type NotesKind = "note" | "notes";
 
-/** What stands in the docks or floats like an Inspector. The Jotter is about no single thing. */
-export type Kind = Inspected | NotesKind | "jotter";
+/** What is used beside the work, and is about no single thing. */
+export type ToolKind = "jotter" | "stamps";
 
-/** Whether it shows notes of the author, and isn't counted among the Inspectors. */
-export const isAside = (kind: Kind): kind is NotesKind | "jotter" =>
-  kind === "jotter" || kind === "note" || kind === "notes";
+/** What stands in the docks or floats like an Inspector. */
+export type Kind = Inspected | NotesKind | ToolKind;
 
-/** One open Inspector, or the Jotter. Whatever happens in another leaves it as it is. */
+const isTool = (kind: Kind): kind is ToolKind => kind === "jotter" || kind === "stamps";
+
+/** Whether it shows notes of the author or is a tool, and isn't counted among the Inspectors. */
+export const isAside = (kind: Kind): kind is NotesKind | ToolKind =>
+  isTool(kind) || kind === "note" || kind === "notes";
+
+/** One open Inspector, or the Jotter or Stamps. Whatever happens in another leaves it as it is. */
 export interface Inspector {
   readonly key: number;
   readonly kind: Kind;
@@ -334,6 +339,7 @@ function thingsOf(story: Story, kind: Kind): ReadonlySet<string> {
     tag: () => story.tags,
     idea: () => activeIdeas(story),
     jotter: () => [],
+    stamps: () => [],
     note: () => notedPassages(story),
     notes: () => story.scenes,
     "scene-info": () => story.scenes,
@@ -384,19 +390,18 @@ export function inspectClicked(
   );
 }
 
-/** Opens the Jotter, or brings it to this view and to the front. It begins in every view. */
-export function openJotter(
+/** Opens the Jotter or Stamps, or brings it to this view and to the front. It begins in every view. */
+export function openTool(
   all: Inspectors,
   story: Story,
+  kind: ToolKind,
   { from, side }: Pick<Inspector, "from"> & { readonly side: Side | null },
 ): Inspectors {
-  const known = all.find(({ kind }) => kind === "jotter");
-  const jotter = { kind: "jotter", id: null, follows: false } as const;
-  const now = known
-    ? all
-    : add(all, story, jotter, { floats: side === null, side: side ?? "right" });
+  const known = all.find((each) => each.kind === kind);
+  const tool = { kind, id: null, follows: false };
+  const now = known ? all : add(all, story, tool, { floats: side === null, side: side ?? "right" });
   return now.map((each) =>
-    each.kind === "jotter"
+    each.kind === kind
       ? {
           ...each,
           from: opener(each, from),
@@ -597,11 +602,11 @@ function canWait({ kind, follows }: Inspector): boolean {
 
 export const isInfo = (kind: Kind): kind is InfoKind => kind.endsWith("-info");
 
-/** Whether it is about something in the story that is open, or waits for that. The Jotter always is. */
+/** Whether it is about something in the story that is open, or waits for that. A tool always is. */
 export function isShown(one: Inspector, story: Story): boolean {
   // The list of all notes is about no single scene, and belongs to the story all the same.
   const isWhole = one.kind === "notes" && one.id === null && one.origin === originOf(story);
-  return one.kind === "jotter" || isWhole || canWait(one) || hasThing(one, story);
+  return isTool(one.kind) || isWhole || canWait(one) || hasThing(one, story);
 }
 
 /** Whether what it is about is in the story that is open. */

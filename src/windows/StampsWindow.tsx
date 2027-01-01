@@ -7,38 +7,47 @@ import { ADD_USUAL, clearAll, NO_STAMPS } from "../ui/stampScenes.ts";
 import look from "../ui/Stamps.module.css";
 import { count } from "../ui/words.ts";
 import type { ViewProps } from "../view.ts";
-import { FloatingWindow } from "./FloatingWindow.tsx";
+import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
 import styles from "./StampsWindow.module.css";
-import type { Stamping } from "./useStamping.ts";
+import { standOf } from "./inspectorPlaces.ts";
+import { pickedName, type Stamping } from "./useStamping.ts";
 
 interface StampsWindowProps extends Pick<ViewProps, "story" | "change"> {
   readonly stamping: Stamping;
   /** The ids of the scenes that are selected in the open view. */
   readonly selected: readonly string[];
+  readonly focusCount: number;
+  readonly place: InspectorPlace;
+  /** Gives the focus to the first stamp. */
+  readonly onFirst: () => void;
+  readonly onClose: () => void;
 }
 
-const START = { x: 24, y: 120, width: 260, height: 520 };
 const LIMITS = { min: { width: 220, height: 200 }, max: { width: 480, height: 800 } };
 
-/** A sheet of stamps to put on scenes, in any view. */
-export function StampsWindow({ story, change, stamping, selected }: StampsWindowProps) {
+/** A sheet of stamps to put on scenes, beside or over any view. */
+export function StampsWindow(props: StampsWindowProps) {
+  const { story, change, stamping, selected, focusCount, place, onFirst, onClose } = props;
   const hintId = useId();
-  const { picked, pick, words, setWords, dimmedBy, setDimmedBy, said, focusCount } = stamping;
+  const { picked, pick, words, setWords, dimmedBy, setDimmedBy, said } = stamping;
   const scenes = story.scenes.filter(({ id }) => selected.includes(id));
   // Then a stamp goes on all of them at once. One that was picked before can still be put down.
   const isForAll = picked === null && scenes.length > 1;
   const stamps = stampTags(story);
   const text = stamps.find(isTextStamp);
+  const hand = pickedName(story, picked);
   return (
     <FloatingWindow
       label="Stamps"
-      title="STAMPS"
-      name="stamps"
-      start={START}
+      title={hand === null ? "STAMPS" : `STAMPS: ${hand}`}
+      about={hand ?? undefined}
+      {...standOf("stamps")}
       limits={LIMITS}
       focusCount={focusCount}
-      onClose={stamping.close}
-      onEscape={() => (picked === null ? stamping.close() : pick(null))}
+      onClose={onClose}
+      onEscape={() => (picked === null ? onClose() : pick(null))}
+      holdsEscape={picked !== null}
+      inspector={place}
     >
       <div className={styles.sheet}>
         <p aria-hidden="true" className={styles.postage}>
@@ -76,13 +85,14 @@ export function StampsWindow({ story, change, stamping, selected }: StampsWindow
             onClick={() => {
               change(addSix);
               // This button goes, and the first stamp gets the focus.
-              stamping.open();
+              onFirst();
             }}
           >
             {ADD_USUAL}
           </button>
         )}
-        <output className={styles.said}>{said}</output>
+        {/* The page tells a screen reader. */}
+        <p className={styles.said}>{said}</p>
         {text && (
           <label>
             Stamp text (for {stampSign(text)})

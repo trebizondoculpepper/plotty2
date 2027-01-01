@@ -1,3 +1,12 @@
+import {
+  asideOptions,
+  chooseIn,
+  expectOn,
+  expectOptions,
+  inspectorNamed,
+  inspectorTab,
+} from "./inspector.ts";
+import { expectSaid } from "./byName.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
@@ -14,7 +23,7 @@ import { chooseType } from "./tagType.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const card = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
-const sheet = (page: Page) => page.getByRole("region", { name: "Stamps", exact: true });
+const sheet = (page: Page) => inspectorNamed(page, /^Stamps(: |$)/);
 const kind = (page: Page, name: string) => sheet(page).getByRole("button", { name, exact: true });
 const stamps = (page: Page) => page.locator("main [data-stamp]");
 const edit = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
@@ -675,5 +684,189 @@ test.describe("on a phone", () => {
     expect(await isWide()).toBe(false);
     await card(page, "Snow").dispatchEvent("click");
     await expect(stamps(page)).toHaveCount(1);
+  });
+});
+
+test.describe("where the window stands", () => {
+  const star = (page: Page) => page.getByRole("img", { name: "Stamp: Star" });
+
+  test("it docks, floats and collapses with the stamp still in hand", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    await openScenes(page, withSix(example()));
+    await button(page, "Stamps").click();
+    const options = asideOptions(sheet(page));
+    await expectOptions(options, [
+      "Dock left",
+      "Dock right",
+      "Float",
+      "Keep across tabs",
+      "Collapse",
+    ]);
+    await expectOn(options, "Float", true);
+    await expectOn(options, "Keep across tabs", true);
+    await sheet(page).getByRole("combobox", { name: "Dim scenes without" }).selectOption("fix");
+    await kind(page, "Star").click();
+    await expect(inspectorNamed(page, "Stamps: ★ Star")).toBeVisible();
+
+    let number = 0;
+    for (const [place, scene] of [
+      ["Dock left", "Ash"],
+      ["Dock right", "Snow"],
+      ["Float", "Rose"],
+    ] as const) {
+      // Each place after the other, in one window.
+      // oxlint-disable no-await-in-loop
+      await chooseIn(options, place);
+      await expect(options).toBeFocused();
+      await expect(kind(page, "Star")).toHaveAttribute("aria-pressed", "true");
+      // With a click where nothing lies over it, and with the keys.
+      await card(page, scene).focus();
+      await page.keyboard.press("Enter");
+      number += 1;
+      await expect(star(page)).toHaveCount(number);
+      if (place !== "Float") {
+        await card(page, scene).click();
+        await expect(star(page)).toHaveCount(number - 1);
+        await card(page, scene).click();
+        await expect(star(page)).toHaveCount(number);
+      }
+      await expectAccessible(page);
+      // oxlint-enable no-await-in-loop
+    }
+
+    // As a title it still says what a click does.
+    await chooseIn(options, "Dock left");
+    await chooseIn(options, "Collapse");
+    await expect(kind(page, "Star")).toBeHidden();
+    await expect(sheet(page)).toHaveAccessibleName("Stamps: ★ Star");
+    await expectAccessible(page);
+    // What was stamped within a moment is one step of Undo, and this is to be one of its own.
+    await page.waitForTimeout(800);
+    await card(page, "Ash").click();
+    await expect(star(page)).toHaveCount(2);
+    await expectSaid(page, "“Star” taken off Ash.");
+    await undo(page);
+    await expect(star(page)).toHaveCount(3);
+    await expect(page.locator('main [data-dimmed="true"]')).not.toHaveCount(0);
+
+    // The stamp is put down first, also from the page, and the title stays.
+    await card(page, "Ash").focus();
+    await page.keyboard.press("Escape");
+    await expect(sheet(page)).toHaveAccessibleName("Stamps");
+    await card(page, "Ash").click();
+    await expect(star(page)).toHaveCount(3);
+    await expect(card(page, "Ash")).toHaveAttribute("aria-selected", "true");
+    await options.focus();
+    await expect(options).toBeFocused();
+    // The tip of the button, where the focus brought it, takes the key first.
+    if ((await page.locator("[data-tip]").count()) > 0) await page.keyboard.press("Escape");
+    await expect(page.locator("[data-tip]")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(button(page, "Stamps")).toBeFocused();
+    await expect(page.locator('main [data-dimmed="true"]')).not.toHaveCount(0);
+  });
+
+  test("a stamp in hand is put down before an Inspector closes", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    await openScenes(page, withSix(example()));
+    await card(page, "Ash").dblclick();
+    await expect(edit(page)).toBeVisible();
+    await button(page, "Stamps").click();
+    await chooseIn(asideOptions(sheet(page)), "Dock right");
+    await kind(page, "Star").click();
+    // The Inspector lies over the stamps in the same dock. The tab says what is in hand.
+    await inspectorTab(page, "right", "Ash").click();
+    await expect(inspectorTab(page, "right", "Stamps: ★ Star")).toBeVisible();
+    await expectAccessible(page);
+    await card(page, "Snow").click();
+    await expect(star(page)).toHaveCount(1);
+    await card(page, "Snow").focus();
+    await page.keyboard.press("Escape");
+    await expect(inspectorTab(page, "right", "Stamps")).toBeVisible();
+    await expect(inspectorNamed(page, /^Scene Inspector/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(inspectorNamed(page, /^Scene Inspector/)).toHaveCount(0);
+    await expect(sheet(page)).toBeVisible();
+  });
+
+  test("without “Keep across tabs” nothing is stamped elsewhere, and it waits with its stamp", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    await openScenes(page, withSix(example()));
+    await button(page, "Stamps").click();
+    await kind(page, "Star").click();
+    await chooseIn(asideOptions(sheet(page)), "Dock left");
+    await chooseIn(asideOptions(sheet(page)), "Keep across tabs");
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(button(page, "Stamps")).toHaveAttribute("aria-expanded", "false");
+    const fog = page.getByRole("option", { name: "Fog", exact: true });
+    await fog.click({ position: { x: 5, y: 12 } });
+    await expect(fog).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("tab", { name: "Scenes" }).click();
+    await expect(star(page)).toHaveCount(0);
+    await expect(sheet(page)).toHaveAccessibleName("Stamps: ★ Star");
+    await card(page, "Rose").click();
+    await expect(star(page)).toHaveCount(1);
+
+    // The button brings it to another view too, as it is.
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    await button(page, "Stamps").click();
+    await expect(sheet(page)).toHaveAccessibleName("Stamps: ★ Star");
+  });
+
+  test("this device remembers where it was, also after a narrow window", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    await openScenes(page, withSix(example()));
+    await button(page, "Stamps").click();
+    await chooseIn(asideOptions(sheet(page)), "Dock right");
+    await page.setViewportSize({ width: 320, height: 740 });
+    await expect(sheet(page)).toHaveAttribute("data-dock", "bottom");
+    await expectOptions(asideOptions(sheet(page)), ["Keep across tabs", "Collapse"]);
+    await chooseIn(asideOptions(sheet(page)), "Collapse");
+    await page.setViewportSize({ width: 1500, height: 900 });
+    await expectAutosaved(page);
+    await page.reload();
+    await expect(sheet(page)).toHaveAttribute("data-dock", "right");
+    await expect(kind(page, "Star")).toBeHidden();
+    await expect(sheet(page).locator(":focus")).toHaveCount(0);
+    // "Stamps" opens it again, and then closes it.
+    await button(page, "Stamps").click();
+    await expect(kind(page, "Question")).toBeFocused();
+    await button(page, "Stamps").click();
+    await expect(sheet(page)).toHaveCount(0);
+  });
+});
+
+test.describe("with a finger at 320 pixels", () => {
+  test.use({ viewport: { width: 320, height: 740 }, hasTouch: true, isMobile: true });
+
+  test("stamps go on with the window at the bottom, open and collapsed", async ({ page }) => {
+    await openScenes(page, withSix(example()));
+    await button(page, "Stamps").tap();
+    await expect(sheet(page)).toHaveAttribute("data-dock", "bottom");
+    await kind(page, "Star").tap();
+    await expectAccessible(page);
+    const tap = async (name: string) => {
+      await page.evaluate(
+        (id) => document.querySelector(`main [data-scene="${id}"]`)?.scrollIntoView(),
+        name === "Ash" ? "sash" : "srose",
+      );
+      await page.evaluate(() => window.scrollBy({ top: -160, behavior: "instant" }));
+      await card(page, name).tap();
+    };
+    await tap("Ash");
+    await expect(page.getByRole("img", { name: "Stamp: Star" })).toHaveCount(1);
+    await chooseIn(asideOptions(sheet(page)), "Collapse", "tap");
+    await expect(sheet(page)).toContainText("STAMPS: ★ Star");
+    await tap("Rose");
+    await expect(page.getByRole("img", { name: "Stamp: Star" })).toHaveCount(2);
+    await expectAccessible(page);
+    await button(page, "Close Stamps").tap();
+    await card(page, "Rose").tap();
+    await expect(page.getByRole("img", { name: "Stamp: Star" })).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 });

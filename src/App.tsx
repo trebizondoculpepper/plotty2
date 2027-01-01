@@ -131,7 +131,7 @@ import { ChapterInspector } from "./windows/ChapterInspector.tsx";
 import { isBeside } from "./windows/inspectorPlaces.ts";
 import { useInspectors, type OpenInspector } from "./windows/useInspectors.ts";
 import { allChapters } from "./model/placement.ts";
-import { useStamping } from "./windows/useStamping.ts";
+import { pickedName, useStamping } from "./windows/useStamping.ts";
 import { canHaveFocus } from "./ui/canHaveFocus.ts";
 import { count } from "./reports/reports.ts";
 import { viewUse } from "./reports/uses.ts";
@@ -237,6 +237,7 @@ export function App({ views, opened }: AppProps) {
   const [tagTask, setTagTask] = useState<TagTask | null>(null);
   const tagPress = useMenuPress(tagAt, (id, x, y) => setTagTask({ id, x, y }));
   const jotterButton = useRef<HTMLButtonElement>(null);
+  const stampsButton = useRef<HTMLButtonElement>(null);
   const [isListingNotes, setIsListingNotes] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isLookingBack, setIsLookingBack] = useState(false);
@@ -265,10 +266,16 @@ export function App({ views, opened }: AppProps) {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.getElementById(FOLLOWED_ID)?.focus({ preventScroll: true });
   }, [followCount]);
-  const stamping = useStamping({ story, change, turns, focusElsewhere: focusTab });
   /** The ids of the scenes or ideas that are selected in the open view. */
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [takenOut, setTakenOut] = useState<{ readonly id: string } | null>(null);
+  const inspectors = useInspectors(story, openId, current);
+  const stamping = useStamping({
+    story,
+    change,
+    turns,
+    isHere: inspectors.here.some(({ kind }) => kind === "stamps"),
+  });
   const { dimmedBy, setDimmedBy } = stamping;
   const linkCounts = useMemo(() => countLinks(story.ideas), [story.ideas]);
   const filter = useMemo(
@@ -295,7 +302,6 @@ export function App({ views, opened }: AppProps) {
   const open = views.find(({ id }) => id === openId);
   const scene = story.scenes.find(({ id }) => id === current);
 
-  const inspectors = useInspectors(story, openId, current);
   const unfinished = () => [
     ...(inspectors.holdsWork ? ["Changes in an Inspector"] : []),
     ...(hasJotterDrafts() ? ["A new note in the Jotter"] : []),
@@ -634,6 +640,7 @@ export function App({ views, opened }: AppProps) {
 
   function closeInspector(inspector: Inspector) {
     const { kind, from } = inspector;
+    if (kind === "stamps") stamping.pick(null);
     // At once, since what gets the focus can be in the one that shows after this.
     flushSync(() => inspectors.close(inspector));
     // From a scene or a card, back to the one that the window shows by now.
@@ -658,6 +665,8 @@ export function App({ views, opened }: AppProps) {
       focusOr(ideaOnPage(id));
     } else if (kind === "jotter") {
       focusOr(jotterButton.current);
+    } else if (kind === "stamps") {
+      focusOr(stampsButton.current);
     } else if (kind === "tag" && id !== null) {
       // Its name is another element once it stands in the group of another type.
       focusOr(tagOnPage(id));
@@ -666,7 +675,7 @@ export function App({ views, opened }: AppProps) {
 
   function openJotter(page: JotterChoice | null) {
     setJotterPage(page);
-    inspectors.openJotter();
+    inspectors.openTool("jotter");
   }
 
   /** Where the story is read. */
@@ -756,7 +765,7 @@ export function App({ views, opened }: AppProps) {
       windows: {
         "Scene Inspector": openEditor,
         Jotter: () => openJotter(null),
-        Stamps: () => stamping.open(),
+        Stamps: () => inspectors.openTool("stamps"),
         "All notes": () => setIsListingNotes(true),
         "Tag library": () => setIsLibraryOpen(true),
         [GET_INFO]: () => getInfo("story", WHOLE_STORY),
@@ -882,6 +891,19 @@ export function App({ views, opened }: AppProps) {
             current={current}
             chosenChapters={chapterChoice.chosen}
             wantedPage={jotterPage}
+            onClose={onClose}
+          />
+        </ViewGuard>
+      );
+    }
+    if (kind === "stamps") {
+      return (
+        <ViewGuard key={key} name="Stamps">
+          <StampsWindow
+            {...own}
+            stamping={stamping}
+            selected={open?.hasIdeas ? [] : selected}
+            onFirst={() => inspectors.openTool("stamps")}
             onClose={onClose}
           />
         </ViewGuard>
@@ -1082,20 +1104,24 @@ export function App({ views, opened }: AppProps) {
       <button
         ref={jotterButton}
         type="button"
-        aria-expanded={inspectors.seesJotter}
+        aria-expanded={inspectors.seenTool("jotter") !== undefined}
         onClick={() => {
-          const jotter = inspectors.here.find(({ kind }) => kind === "jotter");
-          if (jotter && inspectors.seesJotter) closeInspector(jotter);
+          const jotter = inspectors.seenTool("jotter");
+          if (jotter) closeInspector(jotter);
           else openJotter(null);
         }}
       >
         Jotter
       </button>
       <button
-        ref={stamping.button}
+        ref={stampsButton}
         type="button"
-        aria-expanded={stamping.isOpen}
-        onClick={stamping.isOpen ? stamping.close : stamping.open}
+        aria-expanded={inspectors.seenTool("stamps") !== undefined}
+        onClick={() => {
+          const stamps = inspectors.seenTool("stamps");
+          if (stamps) closeInspector(stamps);
+          else inspectors.openTool("stamps");
+        }}
       >
         Stamps
       </button>
@@ -1163,6 +1189,8 @@ export function App({ views, opened }: AppProps) {
                 </output>
                 <Said>{said}</Said>
                 <Said>{reminder.words}</Said>
+                {/* Its window can be collapsed or behind a tab. */}
+                <Said>{stamping.said}</Said>
                 <output className={styles.unseen}>
                   {turn && (
                     // The same words twice are said twice.
@@ -1198,6 +1226,7 @@ export function App({ views, opened }: AppProps) {
                   else focusInsteadOf(gone);
                 }}
                 inspectors={inspectors.open.map(inspectorWindow)}
+                hand={pickedName(story, stamping.picked)}
                 messages={
                   <Messages
                     all={[...reminder.all, ...notices.all]}
@@ -1347,16 +1376,6 @@ export function App({ views, opened }: AppProps) {
                 focusElsewhere={() => chapterChooser.current?.focus()}
               />
               <TagMenu task={tagTask} onClose={() => setTagTask(null)} onInspect={openTag} />
-              {stamping.isOpen && (
-                <ViewGuard name="Stamps">
-                  <StampsWindow
-                    story={story}
-                    change={change}
-                    stamping={stamping}
-                    selected={open?.hasIdeas ? [] : selected}
-                  />
-                </ViewGuard>
-              )}
               {isLibraryOpen && library && (
                 <Dialog
                   title="Tag library"

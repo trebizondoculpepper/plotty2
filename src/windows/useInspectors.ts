@@ -22,7 +22,7 @@ import {
   isShown,
   isUnsaved,
   openAnother,
-  openJotter,
+  openTool,
   setInspector,
   stillThere,
   turnFollowing,
@@ -34,10 +34,11 @@ import {
   type Inspector,
   type Inspectors,
   type NoteChoice,
+  type ToolKind,
   onTop,
   type Docked,
 } from "../state/inspectors.ts";
-import { keepJotterPlace, readJotterPlace } from "../state/jotterPlace.ts";
+import { keepToolPlace, readToolPlace } from "../state/toolPlace.ts";
 import {
   backInMargin,
   chooseNote,
@@ -76,8 +77,10 @@ interface Asked extends Wanted {
   readonly open: () => void;
 }
 
+const TOOLS: readonly ToolKind[] = ["jotter", "stamps"];
+
 /**
- * The Inspectors that are open over the page, and the Jotter and the notes of Text, which stand and move like them. Which they are belongs to the page, not to the story.
+ * The Inspectors that are open over the page, and the Jotter, Stamps and the notes of Text, which stand and move like them. Which they are belongs to the page, not to the story.
  * Each shows in the view where it was opened, or in all of them when the author keeps it.
  */
 export function useInspectors(
@@ -94,12 +97,13 @@ export function useInspectors(
   const start = { showsNotes, side: newSide, floats: !isDocked };
   const [kept, setKept] = useState<Inspectors>(() => {
     const first = opensAgain ? inspectClicked([], story, null, null, start) : [];
-    const { isOpen, isCollapsed, side } = readJotterPlace();
-    return isOpen
-      ? openJotter(first, story, { from: null, side }).map((each) =>
-          each.kind === "jotter" ? { ...each, isCollapsed } : each,
-        )
-      : first;
+    return TOOLS.reduce<Inspectors>((open, tool) => {
+      const { isOpen, isCollapsed, side } = readToolPlace(tool);
+      if (!isOpen) return open;
+      return openTool(open, story, tool, { from: null, side }).map((each) =>
+        each.kind === tool ? { ...each, isCollapsed } : each,
+      );
+    }, first);
   });
   const { isSingle } = useSingleInspector();
   const there = stillThere(backInMargin(kept, story, view), story);
@@ -107,7 +111,9 @@ export function useInspectors(
   if (all !== kept) setKept(all);
   const only = isSingle ? onlyOne(all, story) : null;
   const jotter = all.find(({ kind }) => kind === "jotter");
-  useEffect(() => keepJotterPlace(jotter), [jotter]);
+  useEffect(() => keepToolPlace("jotter", jotter), [jotter]);
+  const stamps = all.find(({ kind }) => kind === "stamps");
+  useEffect(() => keepToolPlace("stamps", stamps), [stamps]);
   const shown = all.filter((each) =>
     isSingle && !isAside(each.kind) ? each === only : isShown(each, story),
   );
@@ -200,7 +206,7 @@ export function useInspectors(
       isLastUsed: here.every(({ used }) => used <= one.used),
       onUse: () => setKept((now) => onTop(now, key)),
       onDock: (to) => setKept((now) => bringForward(now, key, to)),
-      // The Jotter and the notes have no field that one of them has too.
+      // The Jotter, Stamps and the notes have no field that one of them has too.
       isAlone: here.filter((each) => !isAside(each.kind)).length === 1,
       isOneOfSeveral: here.filter((each) => each.kind === kind).length > 1,
     };
@@ -281,14 +287,15 @@ export function useInspectors(
         setKept((now) => run(now, story, kind, id, { ...details, ...start, from, isHere }));
       });
     },
-    /** Whether the Jotter can be seen in this view, or is collapsed or behind another tab. */
-    seesJotter: here.some(
-      ({ kind, key, isCollapsed }) =>
-        kind === "jotter" && !isCollapsed && docks.get(key)?.isFront !== false,
-    ),
-    openJotter() {
+    /** The Jotter or Stamps, if it can be seen in this view and isn't collapsed or behind another tab. */
+    seenTool: (tool: ToolKind) =>
+      here.find(
+        ({ kind, key, isCollapsed }) =>
+          kind === tool && !isCollapsed && docks.get(key)?.isFront !== false,
+      ),
+    openTool(tool: ToolKind) {
       const from = document.activeElement;
-      setKept((now) => openJotter(now, story, { from, side: readJotterPlace().side }));
+      setKept((now) => openTool(now, story, tool, { from, side: readToolPlace(tool).side }));
     },
     /** Takes a note out of the margin of Text, or gives the focus to its window. */
     detachNote(id: string) {

@@ -18,6 +18,8 @@ interface DocksProps {
   readonly onShow: (key: number) => void;
   /** Those that show. */
   readonly here: readonly Inspector[];
+  /** What the tab of Stamps says too, such as "★ Star", or null. */
+  readonly hand: string | null;
   /** Called when one that had the focus went by itself, such as with Undo. */
   readonly onLost: (inspector: Inspector) => void;
   /** Whether there are any, also out of sight. */
@@ -36,6 +38,7 @@ export function Docks({
   story,
   onShow,
   here,
+  hand,
   onLost,
   hasAny,
   inspectors,
@@ -98,7 +101,11 @@ export function Docks({
                 <DockTabs
                   key={side}
                   side={side}
-                  names={tabNames(story, all)}
+                  names={tabNames(story, all).map((name, i) =>
+                    hand !== null && all[i].kind === "stamps"
+                      ? { ...name, name: `${name.name}: ${hand}` }
+                      : name,
+                  )}
                   {...{ all, front, onShow }}
                 />
               )

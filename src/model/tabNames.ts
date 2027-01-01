@@ -5,7 +5,7 @@ import { sceneWhere } from "./scenePlace.ts";
 import type { Story } from "./story.ts";
 import { chapterTitle, ideaWords, sceneTitle, storyTitle } from "./titles.ts";
 
-/** A scene, a chapter, a tag or an idea, the figures of something, the advice of a guide, a note on a passage by the id of that, all notes, or the Jotter, which is about no single one. */
+/** A scene, a chapter, a tag or an idea, the figures of something, the advice of a guide, a note on a passage by the id of that, all notes, or the Jotter or Stamps, which are about no single one. */
 export interface Thing {
   readonly kind:
     | "scene"
@@ -13,6 +13,7 @@ export interface Thing {
     | "tag"
     | "idea"
     | "jotter"
+    | "stamps"
     | "note"
     | "notes"
     | "guidance"
@@ -65,6 +66,7 @@ const isSame = (one: string, other: string) =>
 
 function nameOf(story: Story, { kind, id }: Thing): string {
   if (kind === "jotter") return "Jotter";
+  if (kind === "stamps") return "Stamps";
   if (kind === "guidance") return "Guidance";
   if (kind === "notes") return "Margin notes";
   if (kind === "note") {
@@ -97,6 +99,7 @@ function noteAt(story: Story, id: string | null) {
 
 function whereIs(story: Story, { kind, id }: Thing): string {
   if (kind === "jotter") return "Notes";
+  if (kind === "stamps") return "Scenes";
   if (kind === "guidance") return "Story structure";
   if (kind === "notes") return "Text";
   if (kind === "note") return `“${noteAt(story, id).words}”`;

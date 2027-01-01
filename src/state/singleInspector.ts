@@ -20,7 +20,7 @@ export interface Wanted {
 }
 
 /**
- * The one that shows when only one may. The Jotter and the notes of Text aren't counted. One that waited for Undo with changes can have come back
+ * The one that shows when only one may. The Jotter, Stamps and the notes of Text aren't counted. One that waited for Undo with changes can have come back
  * beside it, and goes first, since these changes are nowhere else.
  */
 export function onlyOne(all: Inspectors, story: Story): Inspector | null {

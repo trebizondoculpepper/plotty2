@@ -78,6 +78,20 @@ The test is [e2e/tagsByName.spec.ts](../../e2e/tagsByName.spec.ts), where no oth
 
 The tests are in [e2e/stamps.spec.ts](../../e2e/stamps.spec.ts). Pictures: [the window](pictures/stamps-own-window.png), [the menu of a scene](pictures/stamps-own-menu.png), [a card](pictures/stamps-own-card.png), [the wheel](pictures/stamps-own-wheel.png) and [a story without stamps at 320 pixels](pictures/stamps-none-small.png).
 
+### Where the window of stamps stands
+
+Since #926 the window docks like the Jotter. The [plan](https://github.com/trebizondoculpepper/plotty2/issues/926#issuecomment-8289118893) is on the ticket.
+
+| Intent                               | Path                                                    | Keys, pointer, touch                                    | What is said, and the focus                                                                                | Evidence                                                                                                        |
+| ------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| "Stamps to the left", "Let it float" | "Options: Stamps", then "Dock left" or "Float"          | `Return` and the arrow keys, a click or a tap           | "Stamps is at the left now." The focus is on "Options: Stamps"                                             | "it docks, floats and collapses with the stamp still in hand" in [e2e/stamps.spec.ts](../../e2e/stamps.spec.ts) |
+| "Which stamp have I got?"            | The name of the window, its title, or its tab in a dock | Reading                                                 | "Stamps: ★ Star"                                                                                           | The same test, and "a stamp in hand is put down before an Inspector closes"                                     |
+| "Stamp Ash"                          | The scene                                               | `Return`, a click or a tap, at each place and collapsed | "“Star” put on Ash." also while the window is collapsed or behind a tab                                    | The same, and "stamps go on with the window at the bottom, open and collapsed"                                  |
+| "Put it down", "Close it"            | `Escape`, and again                                     | The same stamp again, or "Close Stamps"                 | The name is "Stamps" again. After closing, the focus is on what opened it, on "Stamps", or on the open tab | The first test                                                                                                  |
+| "Only here"                          | "Options: Stamps", then "Keep across tabs"              | The same                                                | "“Keep across tabs” is off for Stamps."                                                                    | "without “Keep across tabs” nothing is stamped elsewhere, and it waits with its stamp"                          |
+
+Pictures: [before](pictures/stamps-place-before-1300.png), [docked](pictures/stamps-place-1300.png), [collapsed](pictures/stamps-place-collapsed-1300.png) and [320 pixels](pictures/stamps-place-320.png). Touch was emulated. No screen reader, speech input or real phone was tried.
+
 ## Results
 
 | Criterion                         | Result     | Evidence                                                                                                                         |

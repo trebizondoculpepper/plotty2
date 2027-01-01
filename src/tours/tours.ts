@@ -55,18 +55,33 @@ export const TOURS: readonly Tour[] = [
   },
   {
     view: null,
+    name: "Stamps",
+    messages: [
+      {
+        id: "stamps-docks",
+        target: "[data-window='stamps']:not([hidden]) [data-options]",
+        words:
+          "“⋮” docks the stamps beside the page, lets them float again, collapses them, or keeps them to this tab. The title says which stamp you have picked, so you can go on stamping while they are collapsed.",
+        narrowWords:
+          "“⋮” collapses the stamps, or keeps them to this tab. The title says which stamp you have picked, so you can go on stamping while they are collapsed.",
+      },
+    ],
+  },
+  {
+    view: null,
     name: "Inspectors",
     messages: [
       {
         id: "inspectors",
-        target: "[data-inspector]:not([data-window='jotter'], [data-window^='margin-note'])",
+        target:
+          "[data-inspector]:not([data-window='jotter'], [data-window='stamps'], [data-window^='margin-note'])",
         words:
           "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays.",
       },
       {
         id: "inspector-options",
         target:
-          "[data-inspector]:not([data-window='jotter'], [data-window^='margin-note'], [hidden]) [data-options]",
+          "[data-inspector]:not([data-window='jotter'], [data-window='stamps'], [data-window^='margin-note'], [hidden]) [data-options]",
         words:
           "“⋮” in the title of an Inspector has all that you can do with it: dock it left or right, let it float over the page, keep it across tabs, let it follow what you select, or collapse it. Dragging its title takes it out of its place too.",
         narrowWords:

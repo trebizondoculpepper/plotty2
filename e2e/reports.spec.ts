@@ -883,8 +883,8 @@ test("stamping several scenes at once is one use, and choosing a stamp is none",
   await cards.first().click();
   await cards.last().click({ modifiers: ["ControlOrMeta"] });
   await page.getByRole("button", { name: "Stamps", exact: true }).click();
-  const sheet = page.getByRole("region", { name: "Stamps", exact: true });
-  await sheet.getByRole("button", { name: own.thing.name }).click();
+  const sheet = page.getByRole("region", { name: /^Stamps/ });
+  await sheet.getByRole("button", { name: own.thing.name, exact: true }).click();
   await expect(sheet).toContainText("put on");
   const stamped = () => uses(sent).filter((use) => use.startsWith("stamp."));
   await expect.poll(stamped, { timeout: 30_000 }).toEqual(["stamp.use"]);
@@ -893,8 +893,8 @@ test("stamping several scenes at once is one use, and choosing a stamp is none",
   await expect.poll(stamped, { timeout: 30_000 }).toEqual(["stamp.use", "stamp.use"]);
   // Picking one up and putting it down changes nothing. The window covers the first scene.
   await cards.last().click();
-  await sheet.getByRole("button", { name: own.thing.name }).click();
-  await sheet.getByRole("button", { name: own.thing.name }).click();
+  await sheet.getByRole("button", { name: own.thing.name, exact: true }).click();
+  await sheet.getByRole("button", { name: own.thing.name, exact: true }).click();
   await waitForAll(page);
   expect(stamped()).toHaveLength(2);
   expect(all(sent, "trace_metric")).not.toContain(SECRET);

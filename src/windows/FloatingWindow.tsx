@@ -39,16 +39,18 @@ interface FloatingWindowProps {
   readonly onClose: () => void;
   /** What Escape does, where it isn't to close the window. */
   readonly onEscape?: () => void;
+  /** Escape is for this one before the others, also while it is put aside, unless another has the focus. */
+  readonly holdsEscape?: boolean;
   readonly children: ReactNode;
   /** The colour of what the window is about. */
   readonly paint?: Paint;
-  /** What an Inspector has, and the Jotter and the notes of Text. They stand in a dock too, and have the same options. */
+  /** What an Inspector has, and the Jotter, Stamps and the notes of Text. They stand in a dock too, and have the same options. */
   readonly inspector?: InspectorPlace;
   /** What stays in sight at its end. */
   readonly footer?: ReactNode;
 }
 
-/** Which of the open Inspectors a window is, or that it is the Jotter or shows notes of Text. */
+/** Which of the open Inspectors a window is, or that it is the Jotter or Stamps or shows notes of Text. */
 export interface InspectorPlace {
   readonly key: number;
   readonly isInspector: boolean;
@@ -160,6 +162,7 @@ export function FloatingWindow({
   focusCount,
   onClose,
   onEscape: escape = onClose,
+  holdsEscape = false,
   children,
   paint,
   inspector,
@@ -199,7 +202,8 @@ export function FloatingWindow({
   }, [side]);
 
   const onEscape = useEffectEvent((event: globalThis.KeyboardEvent) => {
-    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || isBehind) return;
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+    if (isBehind && !holdsEscape) return;
     // A dialog has the key for itself, also one that was opened from this window.
     if (event.target instanceof Element && event.target.closest("dialog")) return;
     const within = event.target instanceof Node && area.current?.contains(event.target);
@@ -207,13 +211,16 @@ export function FloatingWindow({
     if (!within && event.target instanceof Element && event.target.closest("[data-window]")) return;
     // A field elsewhere on the page has its own use for the key.
     if (!within && keysAreTaken(event.target)) return;
+    const isForOther = !holdsEscape && document.querySelector("[data-holds-escape]") !== null;
+    if (!within && isForOther) return;
     // What was put aside stays there.
-    if (!within && inspector?.isCollapsed) return;
+    if (!within && !holdsEscape && inspector?.isCollapsed) return;
     // From the page, the Inspector that was opened last goes first, and then the Jotter and
-    // the other windows.
-    const open = "[data-inspector]:not([data-window='jotter'], [hidden], [data-collapsed])";
+    // Stamps.
+    const open =
+      "[data-inspector]:not([data-window='jotter'], [data-window='stamps'], [hidden], [data-collapsed])";
     const last = [...document.querySelectorAll(open)].at(-1);
-    if (!within && last && last !== area.current) return;
+    if (!within && !holdsEscape && last && last !== area.current) return;
     event.preventDefault();
     escape();
   });
@@ -268,6 +275,7 @@ export function FloatingWindow({
       data-object={inspector?.id ?? undefined}
       data-view-of-several={inspector?.view ?? undefined}
       data-dock={dock?.side}
+      data-holds-escape={holdsEscape || undefined}
       data-collapsed={(inspector && isCollapsed) || undefined}
       tabIndex={-1}
       onBlur={() => {

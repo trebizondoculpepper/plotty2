@@ -37,7 +37,7 @@ const besideMargin = (size: { readonly width: number; readonly height: number })
 /** How far the Jotter stands from the edges of the window at first, in pixels. */
 const EDGE = 16;
 
-/** Where the Jotter, or an Inspector that was opened for a thing of this kind, floats. */
+/** Where the Jotter, Stamps, or an Inspector that was opened for a thing of this kind, floats. */
 export function standOf(kind: Kind): Stand {
   switch (kind) {
     case "jotter": {
@@ -47,6 +47,8 @@ export function standOf(kind: Kind): Stand {
         start: { x: EDGE, y: window.innerHeight - size.height - EDGE, ...size },
       };
     }
+    case "stamps":
+      return { name: kind, start: { x: 24, y: 120, width: 260, height: 520 } };
     // The names are older than the docks, so that what the device remembers still counts.
     case "note":
       return { name: "margin-note-1", start: besideMargin({ width: 320, height: 440 }) };

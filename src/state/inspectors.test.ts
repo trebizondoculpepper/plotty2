@@ -25,7 +25,7 @@ import {
   isShown,
   isUnsaved,
   openAnother,
-  openJotter,
+  openTool,
   setInspector,
   stillThere,
   turnFollowing,
@@ -551,7 +551,7 @@ describe("several about the same thing", () => {
 
 describe("the Jotter", () => {
   const open = (all: Inspectors, story: Story, side: "left" | null = null) =>
-    arrived(openJotter(all, story, { from, side }), "scenes");
+    arrived(openTool(all, story, "jotter", { from, side }), "scenes");
 
   test("floats, shows in every view, and there is only one", () => {
     const { story } = begin();
@@ -575,7 +575,7 @@ describe("the Jotter", () => {
     const [jotter] = open([], story);
     const here = turnKept([jotter], jotter.key, "scenes");
     expect(isIn(here[0], "text")).toBe(false);
-    const both = arrived(openJotter(here, story, { from, side: null }), "text");
+    const both = arrived(openTool(here, story, "jotter", { from, side: null }), "text");
     expect(both).toMatchObject([{ key: jotter.key, isKept: false, views: ["scenes", "text"] }]);
   });
 
@@ -589,6 +589,20 @@ describe("the Jotter", () => {
       ["jotter", null],
     ]);
     expect(keepOnly(all, story, all[0].key)).toHaveLength(2);
+  });
+
+  test("is open beside Stamps, and each has its own place", () => {
+    const { story } = begin();
+    const both = openTool(open([], story, "left"), story, "stamps", { from, side: null });
+    expect(both).toMatchObject([
+      { kind: "jotter", floats: false, side: "left" },
+      { kind: "stamps", floats: true, isKept: true },
+    ]);
+    // Opening one again leaves the other alone.
+    const again = openTool(both, story, "stamps", { from, side: null });
+    expect(again).toHaveLength(2);
+    expect(again[0]).toBe(both[0]);
+    expect(stillThere(both, newStory("Other"))).toBe(both);
   });
 });
 

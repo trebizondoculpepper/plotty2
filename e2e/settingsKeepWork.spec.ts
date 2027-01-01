@@ -291,6 +291,20 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "where Stamps stands, with a stamp in hand",
+    async (page) => {
+      const options = page.getByRole("button", { name: "Options: Stamps" });
+      await view(page, "Scenes").click();
+      await button(page, "Stamps").click();
+      await button(page, "Star").click();
+      await chooseIn(options, "Dock left", "click");
+      await chooseIn(options, "Keep across tabs", "click");
+      await chooseIn(options, "Collapse", "click");
+      await chooseIn(options, "Float", "click");
+      await button(page, "Close Stamps").click();
+    },
+  ],
+  [
     "keeping an Inspector across tabs",
     async (page) => {
       await view(page, "Tags").click();
