@@ -636,7 +636,7 @@ test("a note that is added in the Jotter is a use, and one that is cancelled or 
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
-test("turning both rings is one use, by a drag or a button, and one that is called off isn’t", async ({
+test("turning both rings by dragging is one use, and one that is called off isn’t", async ({
   page,
   baseURL,
 }) => {
@@ -662,7 +662,6 @@ test("turning both rings is one use, by a drag or a button, and one that is call
     await page.mouse.up();
     await page.keyboard.up("Shift");
   }
-  await page.getByRole("button", { name: "Turn both 15° clockwise" }).press("Enter");
   // One ring alone is another thing.
   await at(0);
   await page.mouse.down();
@@ -673,7 +672,7 @@ test("turning both rings is one use, by a drag or a button, and one that is call
   await page.getByRole("button", { name: "View options" }).press("Enter");
   await page.getByRole("switch", { name: "Show rotation controls" }).press("Space");
   const turned = () => uses(sent).filter((use) => use.startsWith("wheel."));
-  const expected = ["wheel.both", "wheel.both", "wheel.controls", "wheel.controls"];
+  const expected = ["wheel.both", "wheel.controls", "wheel.controls"];
   await expect.poll(turned, { timeout: 30_000 }).toEqual(expected);
   await waitForAll(page);
   expect(turned()).toEqual(expected);

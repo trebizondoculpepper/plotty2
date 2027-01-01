@@ -1,3 +1,4 @@
+import { returning } from "./useReset.ts";
 import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
 import { UNTURNED } from "../../storage/screens.ts";
@@ -39,4 +40,14 @@ test("the angle between them stays, and each is from 0 up to 360", async () => {
       }
     }),
   );
+});
+
+test("both rings take the short way, rebound once and settle together", () => {
+  expect(returning(350, 0.39)).toBeCloseTo(355.2);
+  expect(returning(120, 0.39)).toBeCloseTo(58.5);
+  expect(returning(180, 0.39)).toBeCloseTo(271.5);
+  expect(returning(350, 0.78)).toBeCloseTo(0.4);
+  expect(returning(120, 0.78)).toBeCloseTo(357);
+  expect(returning(0, 0.78)).toBe(0);
+  for (const angle of [350, 120, 180]) expect(returning(angle, 1)).toBe(0);
 });

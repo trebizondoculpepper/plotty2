@@ -438,10 +438,10 @@
   }
 }
 
-/* A row for each part of the wheel, and one for the button. */
+/* Two sliders above the shared actions. */
 .corner fieldset {
   display: grid;
-  grid-template-columns: auto minmax(0, 108px) auto auto;
+  grid-template-columns: auto minmax(0, 108px) auto;
   align-items: center;
   gap: 4px;
   margin: 0;
@@ -451,7 +451,7 @@
 
 .corner .hide {
   grid-row: 1;
-  grid-column: 4;
+  grid-column: 3;
   min-width: 28px;
   padding-inline: 4px;
 }
@@ -465,32 +465,28 @@
   min-width: 0;
 }
 
-.both {
-  display: flex;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
-  gap: 4px;
-  align-items: center;
+.corner .reset {
+  grid-row: 3;
+  grid-column: 1;
 }
-
-.both button {
-  padding-inline: 8px;
+.corner .action {
+  grid-row: 3;
+  grid-column: 2 / -1;
 }
-
-.both button:last-child {
-  flex: 1 0 auto;
+.corner fieldset > button {
+  white-space: nowrap;
 }
 
 @container page (min-width: 1180px) {
   .foot[data-beside="true"] {
-    margin-top: -104px;
+    margin-top: -90px;
   }
 }
 
 /* Here the corner has room for all of the box. */
 @container page (min-width: 1320px) {
   .foot[data-beside="true"] {
-    margin-top: -144px;
+    margin-top: -128px;
   }
 }
 

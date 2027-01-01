@@ -1,3 +1,4 @@
+import { takeOver } from "./useReset.ts";
 import { useRef, useState } from "react";
 import { shownScenes } from "../../model/chapters.ts";
 import type { SceneSize } from "../../model/sceneSizes.ts";
@@ -6,19 +7,17 @@ import { bookCircle, outerRing } from "../../model/wheelPlaces.ts";
 import type { ViewProps } from "../../view.ts";
 import { drawn, into, middle, onCircle, type Arc } from "./geometry.ts";
 import type { Turns } from "../../storage/screens.ts";
-import { count } from "../../reports/reports.ts";
-import { turnBoth } from "./turns.ts";
 import { useIdle } from "./useIdle.ts";
 import styles from "./Wheel.module.css";
 
 interface TurningProps extends Pick<ViewProps, "story" | "chosenChapters" | "current"> {
   readonly size: SceneSize;
   readonly turns: Turns;
-  readonly onTurn: (turns: Turns) => void;
-  /** It keeps its room then, so that the page gets no shorter and the wheel stays where it is. */
   readonly isHidden: boolean;
-  /** Takes the box away. With a pointer, the page should stay where it is. */
   readonly onHide: (withPointer: boolean) => void;
+  readonly display: Turns;
+  readonly onReset: () => void;
+  readonly onTurn: (turns: Turns) => void;
 }
 
 /** A scene of one of the two parts, while that isn't turned. */
@@ -32,27 +31,15 @@ interface Place {
   readonly at: number;
 }
 
-/** What turns both without dragging, which Shift does on the rings. */
-const STEPS = [
-  { by: -15, way: "counterclockwise", sign: "↺" },
-  { by: 15, way: "clockwise", sign: "↻" },
-] as const;
-
-const shown = (degrees: number) => Math.round(degrees) % 360;
-
-const isSame = (one: Turns | null, other: Turns) =>
-  one !== null && one.story === other.story && one.unplaced === other.unplaced;
-
 /**
  * Turns the two parts of the wheel of the whole story, each on its own, which changes nothing in the
  * story. Left alone, it lets the wheel behind it through.
  */
 export function Turning(props: TurningProps) {
-  const { story, chosenChapters, current, size, turns, onTurn, isHidden, onHide } = props;
+  const { story, chosenChapters, current, size, turns, onTurn } = props;
   const box = useRef<HTMLDivElement>(null);
+  const home = !turns.story && !turns.unplaced;
   const isIdle = useIdle(box, turns);
-  /** What the buttons for both came to, which is said while it is so. */
-  const [turned, setTurned] = useState<Turns | null>(null);
   const [brought, setBrought] = useState<string | null>(null);
   const isShown = shownScenes(story, chosenChapters);
   const placeOf = (part: keyof Turns, id: string, arc: Arc, at: number): readonly Place[] => {
@@ -73,70 +60,64 @@ export function Turning(props: TurningProps) {
   // The scene can have moved since, also to the other part.
   const atTop = places.find(({ id, part, at }) => id === brought && turns[part] === onCircle(-at));
   return (
-    <div ref={box} data-corner data-idle={isIdle} data-hidden={isHidden} className={styles.corner}>
+    <div
+      ref={box}
+      data-corner
+      data-hidden={props.isHidden}
+      data-idle={isIdle}
+      className={styles.corner}
+    >
       <fieldset aria-label="Turning">
         <Part
           name="Story"
           turn={turns.story}
+          moving={props.display === turns ? undefined : props.display.story}
           top={topOf("story")}
-          onTurn={(to) => onTurn({ ...turns, story: to })}
+          onTurn={(to) => onTurn({ ...props.display, story: to })}
         />
         <Part
           name="Unplaced"
           turn={turns.unplaced}
+          moving={props.display === turns ? undefined : props.display.unplaced}
           top={topOf("unplaced")}
-          onTurn={(to) => onTurn({ ...turns, unplaced: to })}
+          onTurn={(to) => onTurn({ ...props.display, unplaced: to })}
         />
-        <div className={styles.both}>
-          <span aria-hidden="true">Both</span>
-          {STEPS.map(({ by, way, sign }) => (
-            <button
-              key={way}
-              type="button"
-              aria-label={`Turn both 15° ${way}`}
-              title={`Turn both 15° ${way}`}
-              onClick={() => {
-                const to = turnBoth(turns, by);
-                onTurn(to);
-                count("wheel.both");
-                setTurned(to);
-                setBrought(null);
-              }}
-            >
-              <span aria-hidden="true">{sign}</span>
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-label={chosen && `Scene to the top: ${chosen.title}`}
-            title={chosen ? undefined : "Select a scene first"}
-            disabled={!chosen}
-            onClick={() => {
-              if (!chosen) return;
-              onTurn({ ...turns, [chosen.part]: onCircle(-chosen.at) });
-              setBrought(chosen.id);
-              setTurned(null);
-            }}
-          >
-            Scene to the top
-          </button>
-        </div>
+        <button
+          type="button"
+          className={styles.reset}
+          disabled={home}
+          onClick={() => {
+            setBrought(null);
+            props.onReset();
+            box.current?.querySelector("input")?.focus();
+          }}
+        >
+          Reset
+        </button>
+        <button
+          type="button"
+          className={styles.action}
+          aria-label={chosen && `Scene to the top: ${chosen.title}`}
+          title={chosen ? undefined : "Select a scene first"}
+          disabled={!chosen}
+          onClick={() => {
+            if (!chosen) return;
+            onTurn({ ...props.display, [chosen.part]: onCircle(-chosen.at) });
+            setBrought(chosen.id);
+          }}
+        >
+          Scene to the top
+        </button>
         <button
           type="button"
           aria-label="Hide rotation controls"
           title="Hide rotation controls"
           className={styles.hide}
-          // The keys, and some voices, press it without a place.
-          onClick={({ detail }) => onHide(detail > 0)}
+          onClick={({ detail }) => props.onHide(detail > 0)}
         >
           <span aria-hidden="true">×</span>
         </button>
-        <output className={styles.said}>
-          {atTop
-            ? `${atTop.title} is at the top.`
-            : isSame(turned, turns) &&
-              `Story at ${shown(turns.story)}°, Unplaced at ${shown(turns.unplaced)}°.`}
-        </output>
+        <output className={styles.said}>{atTop && `${atTop.title} is at the top.`}</output>
       </fieldset>
     </div>
   );
@@ -145,41 +126,27 @@ export function Turning(props: TurningProps) {
 interface PartProps {
   readonly name: string;
   readonly turn: number;
+  readonly moving: number | undefined;
   /** The title of the scene that is at the top of it. */
   readonly top: string | undefined;
   readonly onTurn: (to: number) => void;
 }
 
-function Part({ name, turn, top, onTurn }: PartProps) {
-  const slider = useRef<HTMLInputElement>(null);
-  const degrees = shown(turn);
+function Part({ name, moving, turn, top, onTurn }: PartProps) {
+  const degrees = Math.round(turn) % 360;
   return (
-    <>
-      <label className={styles.rotate}>
-        {name}
-        <input
-          ref={slider}
-          type="range"
-          aria-label={`Rotate ${name}`}
-          min={0}
-          max={359}
-          value={degrees}
-          aria-valuetext={`${degrees}°${top === undefined ? "" : `, ${top} at the top`}`}
-          onChange={({ target }) => onTurn(target.valueAsNumber)}
-        />
-      </label>
-      <button
-        type="button"
-        aria-label={`Reset ${name}`}
-        disabled={turn === 0}
-        onClick={() => {
-          onTurn(0);
-          // This button can't keep the focus.
-          slider.current?.focus();
-        }}
-      >
-        Reset
-      </button>
-    </>
+    <label className={styles.rotate}>
+      {name}
+      <input
+        type="range"
+        aria-label={`Rotate ${name}`}
+        min={0}
+        max={359}
+        value={degrees}
+        onKeyDown={moving === undefined ? undefined : takeOver(moving, onTurn)}
+        aria-valuetext={`${degrees}°${top === undefined ? "" : `, ${top} at the top`}`}
+        onChange={({ target }) => onTurn(target.valueAsNumber)}
+      />
+    </label>
   );
 }

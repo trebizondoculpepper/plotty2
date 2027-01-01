@@ -13,6 +13,8 @@ import { BookWheel } from "./BookWheel.tsx";
 import { ChapterWheels } from "./ChapterWheels.tsx";
 import { GuideChoice } from "./GuideChoice.tsx";
 import { Turning } from "./Turning.tsx";
+import { UNTURNED } from "../../storage/screens.ts";
+import { useReset } from "./useReset.ts";
 import { turnBoth } from "./turns.ts";
 import { ViewOptions } from "../../ui/ViewOptions.tsx";
 import styles from "./Wheel.module.css";
@@ -39,6 +41,12 @@ export function Wheel(props: ViewProps) {
   const [isByChapter, setIsByChapter] = useState(false);
   const [isInLine, setIsInLine] = useState(false);
   const turns = useSyncExternalStore(wheelTurns.subscribe, wheelTurns.get);
+  const reset = useReset(story);
+  const display = reset.display ?? turns;
+  function turn(to: typeof turns) {
+    reset.cancel();
+    wheelTurns.set(to);
+  }
   const tools = useContext(ToolsContext);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
   const [hasTurning, switchTurning] = useSwitch("wheel-rotation", true);
@@ -72,7 +80,10 @@ export function Wheel(props: ViewProps) {
               <select
                 data-focus-first={settings === "layout" || undefined}
                 value={isByChapter ? "chapters" : "book"}
-                onChange={({ target }) => setIsByChapter(target.value === "chapters")}
+                onChange={({ target }) => {
+                  reset.cancel();
+                  setIsByChapter(target.value === "chapters");
+                }}
               >
                 <option value="book">Book</option>
                 <option value="chapters">{byChapter}</option>
@@ -132,9 +143,10 @@ export function Wheel(props: ViewProps) {
         <BookWheel
           {...props}
           size={size}
-          turns={turns}
-          onTurn={(by) => wheelTurns.set(turnBoth(wheelTurns.get(), by))}
-          onTurnTo={(change) => wheelTurns.set(change(wheelTurns.get()))}
+          turns={display}
+          onTurn={(by) => turn(turnBoth(reset.display ?? wheelTurns.get(), by))}
+          onTurnTo={(change) => turn(change(reset.display ?? wheelTurns.get()))}
+          onInterrupt={reset.display ? () => turn(display) : undefined}
           onGuidance={() => setSettings("guidance")}
         />
       )}
@@ -148,7 +160,12 @@ export function Wheel(props: ViewProps) {
             isHidden={!hasTurning}
             size={size}
             turns={turns}
-            onTurn={wheelTurns.set}
+            display={display}
+            onTurn={turn}
+            onReset={() => {
+              reset.start(display);
+              wheelTurns.set(UNTURNED);
+            }}
             onHide={(withPointer) => {
               // The focus can't stay in what goes, and the gear is where it comes back.
               gear.current?.focus({ preventScroll: withPointer });

@@ -166,12 +166,11 @@ for (const [story, outer] of [
       await page.getByRole("slider", { name: "Rotate Story" }).fill(String((story + 100) % 360));
       await expectAt(page, inRing(174), "Snow");
       await expectAt(page, onTrack(7), "Fog");
-      await button(page, "Reset Unplaced").click();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await button(page, "Reset").click();
       await expectAt(page, (174 + story - outer + 360) % 360, "Snow");
       await expectAt(page, 7, "Fog");
-      await expect(page.getByRole("slider", { name: "Rotate Story" })).toHaveValue(
-        String((story + 100) % 360),
-      );
+      await expect(page.getByRole("slider", { name: "Rotate Story" })).toHaveValue("0");
       await undo(page);
     });
 
