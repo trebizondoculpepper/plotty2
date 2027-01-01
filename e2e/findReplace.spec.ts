@@ -6,7 +6,7 @@ import { withNotes } from "./jotterNotes.ts";
 import { chooseInMenu, expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES, view } from "./skins.ts";
-import { chooseInText } from "./textOptions.ts";
+import { chooseInText, textGear } from "./textOptions.ts";
 
 const panel = (page: Page) => page.getByRole("region", { name: "Find and Replace" });
 const find = (page: Page) => panel(page).getByLabel("Find", { exact: true });
@@ -277,6 +277,11 @@ test("from a match the focus goes to its words, or to the scene that isn’t in 
   await expect(page.getByRole("region", { name: /^Scene Inspector: .*Fog$/ })).toBeVisible();
   await box(page, "Manuscript text").uncheck();
   await box(page, "Précis").check();
+  // Going to the words can have scrolled down, which hides the bar with the gear until scrolling up.
+  await expect(async () => {
+    await page.evaluate(() => window.scrollBy(0, -40));
+    await expect(textGear(page)).toBeVisible({ timeout: 500 });
+  }).toPass();
   await chooseInText(page, "Show précis");
   await inPanel(page, /^Ash/).click();
   await expect(inPanel(page, "Open this scene")).toBeVisible();
