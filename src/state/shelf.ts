@@ -34,3 +34,6 @@ export const latestFirst = (books: readonly Book[]): readonly Book[] =>
 
 /** What came of giving another title to a story that isn't open in this page. */
 export type Renaming = "renamed" | "gone" | "damaged" | "changed" | "refused";
+
+/** What came of putting another story in the place of one that isn't open in this page. */
+export type Replacing = "done" | "damaged" | "changed" | "refused" | "no safety copy";

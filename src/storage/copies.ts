@@ -98,6 +98,14 @@ export function keepInPlace(copy: Copy, base: string | null): Promise<Copy | nul
   });
 }
 
+/** Whether another page has written there since the copy with this mark was. */
+export function isReplaced(id: string, mark: string): Promise<boolean> {
+  return inStore(COPIES, "readonly", async (store) => {
+    const there: unknown = await answer(store.get(id));
+    return isCopy(there) && there.mark !== mark;
+  });
+}
+
 /** Writes down that a file was made of a copy, which is the same copy afterwards. */
 export function noteDownload(
   { id, mark }: Pick<Copy, "id" | "mark">,

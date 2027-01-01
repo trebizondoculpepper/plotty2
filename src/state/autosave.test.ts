@@ -113,17 +113,28 @@ test("two tabs with the same story don't write over each other", async () => {
   await pass();
   const second = await openAsNewTab();
   expect(second.story.title).toBe("Both");
+  const told = vi.fn<(title: string) => void>();
+  first.autosave.whenApart(told);
+  second.autosave.whenApart(told);
   second.autosave.follow(renameStory(second.story, "Second"));
   await pass();
   second.back();
+  expect(told).not.toHaveBeenCalled();
   const later = renameStory(first.story, "First");
   first.autosave.follow(later);
   await pass();
+  expect(told.mock.calls).toEqual([["First"]]);
+  expect(await first.autosave.entries()).toContainEqual(
+    expect.objectContaining({
+      words: "The story changed in another tab too, and is a story of its own from here on.",
+    }),
+  );
   expect((await titles()).toSorted()).toEqual(["First", "Second"]);
   // Each goes on with its own.
   first.autosave.follow(renameStory(later, "First again"));
   await pass();
   expect((await titles()).toSorted()).toEqual(["First again", "Second"]);
+  expect(told).toHaveBeenCalledTimes(1);
   expect((await openStory()).story.title).toBe("First again");
 });
 

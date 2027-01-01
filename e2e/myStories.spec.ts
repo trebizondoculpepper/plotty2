@@ -210,6 +210,39 @@ test("a story that another tab has open is renamed there, and stays one story", 
   await expectTitle(other, "Rain");
 });
 
+test("a story that goes on in two tabs becomes two, and the author is told", async ({
+  page,
+  context,
+}) => {
+  await make(page, ["Ash"]);
+  const other = await context.newPage();
+  await other.setViewportSize({ width: 320, height: 640 });
+  await other.goto("./");
+  await expectTitle(other, "Ash");
+  await rename(page, "Ashes");
+  await expectAutosaved(page);
+
+  // It comes to the front again, and nothing has changed there, so the other tab keeps its story.
+  await other.bringToFront();
+  await other.keyboard.press("ControlOrMeta+s");
+  const told = message(other, "“Ash” changed in another tab too.");
+  await expect(told).toContainText(
+    "Your changes here are kept as a story of their own. Both are in My Stories.",
+  );
+  await expect(other.getByRole("dialog")).toHaveCount(0);
+  await expectAccessible(other);
+  await told.getByRole("button", { name: /^Close message/ }).press("Enter");
+  await expect(told).toHaveCount(0);
+
+  await showMyStories(other);
+  await expect(titlesOnShelf(other)).toHaveText(["Ash", "Ashes"]);
+  await rename(page, "Ashes again");
+  await expectAutosaved(page);
+  await expect(message(page, "changed in another tab")).toHaveCount(0);
+  await page.reload();
+  await expectTitle(page, "Ashes again");
+});
+
 test("a title that the browser refuses in another tab costs nothing there, not even Redo", async ({
   page,
   context,

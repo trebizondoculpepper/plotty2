@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
-import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { addPicture } from "../model/pictures.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { addTag } from "../model/tags.ts";
 import { keepCopy, readCopies } from "../storage/copies.ts";
 import { readStory } from "../storage/readStory.ts";
-import { lastVersion } from "../storage/versions.ts";
+import { writeStory } from "../storage/writeStory.ts";
+import { lastVersion, lastVersions } from "../storage/versions.ts";
 import { openStory } from "./autosave.ts";
 import { changeStory, undo, type History } from "./history.ts";
 import { Pages } from "./pages.ts";
@@ -328,4 +329,121 @@ test("a title that another page asks for goes back when the browser refuses it",
   takeBack.mockImplementation(() => take(before));
   await ask();
   expect(story).toBe(before);
+});
+
+test("a tab that is behind saves no version into the story that went on in another tab", async () => {
+  const { autosave, ash } = await two();
+  await openCopy(autosave, ash);
+  const copy = await autosave.copyOf(ash);
+  const there = (await readCopies()).find(({ id }) => id === ash);
+  expect(copy).toBeNull();
+  if (!there) throw new Error("It is gone");
+  await keepCopy({ ...there, title: "Ashes", writer: "other", mark: "later" }, there.mark);
+
+  const told = vi.fn<(title: string) => void>();
+  autosave.whenApart(told);
+  const saving = autosave.saveVersion();
+  await pass();
+  expect(await saving).toMatchObject({ how: "saved" });
+  expect(told.mock.calls).toEqual([["Ash"]]);
+  expect(await lastVersion(ash)).toBeNull();
+  const copies = await readCopies();
+  expect(copies.find(({ id }) => id === ash)?.title).toBe("Ashes");
+  const own = copies.find(({ id, title }) => id !== ash && title === "Ash");
+  expect((await lastVersion(own?.id ?? ""))?.title).toBe("Ash");
+});
+
+describe("replacing a story that isn’t open", () => {
+  const words = "The story was replaced.";
+  const next = renameStory(newStory(), "New Ash");
+
+  async function begin() {
+    const { autosave, ash, snow } = await two();
+    const copy = await autosave.copyOf(ash);
+    if (!copy) throw new Error("It is gone");
+    const others = async () => (await readCopies()).filter(({ id }) => id !== ash);
+    const title = async () => (await readCopies()).find(({ id }) => id === ash)?.title;
+    return { autosave, ash, snow, copy, others, title };
+  }
+
+  /** What is there when the story has no other copy any more. */
+  async function safetyCopies() {
+    return (await lastVersions([])).filter(({ version }) => version === undefined);
+  }
+
+  test("keeps what was there, as a step of Undo and as a safety copy", async () => {
+    const { autosave, ash, copy, others, title } = await begin();
+    const before = await others();
+    expect(await autosave.replaceStored(copy, next, words)).toBe("done");
+    expect(await title()).toBe("New Ash");
+    expect(await others()).toEqual(before);
+    expect(await safetyCopies()).toMatchObject([{ id: ash, title: "Ash", file: copy.file }]);
+    // The author didn’t save that.
+    expect(await lastVersion(ash)).toBeNull();
+    expect(await shelf(autosave)).toContainEqual({ title: "New Ash", saved: null, isOpen: false });
+    const { history } = await openCopy(autosave, ash);
+    expect(titlesBack(history)).toEqual(["New Ash", "Ash", ""]);
+  });
+
+  test("keeps a safety copy of each state, also of two from the same moment", async () => {
+    const { autosave, ash, copy } = await begin();
+    const other = { ...copy, title: "Other", file: writeStory(next), mark: "other" };
+    expect(await autosave.replaceStored(copy, next, words)).toBe("done");
+    expect(await autosave.replaceStored(other, next, words)).toBe("changed");
+    const kept = await new Promise<readonly unknown[]>((resolve) => {
+      const request = indexedDB.open("plotty-versions");
+      request.addEventListener("success", () => {
+        const rows = request.result.transaction("versions").objectStore("versions").getAll();
+        rows.addEventListener("success", () => resolve(rows.result));
+      });
+    });
+    expect(kept).toHaveLength(2);
+    expect(kept).toContainEqual(expect.objectContaining({ story: ash, file: copy.file }));
+  });
+
+  test("changes nothing when it went on since the author decided", async () => {
+    const { autosave, ash, copy, title } = await begin();
+    expect(await autosave.rename(ash, "Later")).toBe("renamed");
+    expect(await autosave.replaceStored(copy, next, words)).toBe("changed");
+    expect(await title()).toBe("Later");
+  });
+
+  test("changes nothing without the safety copy, and works once there is one", async () => {
+    const { autosave, copy, title } = await begin();
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { put } = IDBObjectStore.prototype;
+    const spy = vi.spyOn(IDBObjectStore.prototype, "put");
+    const only = (refuse: (store: IDBObjectStore) => void) =>
+      spy.mockImplementation(function (this: IDBObjectStore, row: unknown) {
+        if (this.name !== "versions") return put.call(this, row);
+        refuse(this);
+        return put.call(this, { ...Object(row), file: "half of it" });
+      });
+    only(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    expect(await autosave.replaceStored(copy, next, words)).toBe("no safety copy");
+    // The browser says that it kept it, and has something else.
+    only(() => {});
+    expect(await autosave.replaceStored(copy, next, words)).toBe("no safety copy");
+    expect(await title()).toBe("Ash");
+    spy.mockRestore();
+    expect(await autosave.replaceStored(copy, next, words)).toBe("done");
+  });
+
+  test("changes nothing when the browser refuses the new one, or the old can’t be read", async () => {
+    const { autosave, copy, title } = await begin();
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { put } = IDBObjectStore.prototype;
+    const spy = vi.spyOn(IDBObjectStore.prototype, "put");
+    spy.mockImplementation(function (this: IDBObjectStore, row: unknown) {
+      if (this.name === "copies") throw new DOMException("Full", "QuotaExceededError");
+      return put.call(this, row);
+    });
+    expect(await autosave.replaceStored(copy, next, words)).toBe("refused");
+    spy.mockRestore();
+    expect(await title()).toBe("Ash");
+    const damaged = { ...copy, file: "alert(1)" };
+    expect(await autosave.replaceStored(damaged, next, words)).toBe("damaged");
+  });
 });

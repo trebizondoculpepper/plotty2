@@ -7,7 +7,7 @@ import { Search } from "./frame/Search.tsx";
 import { showFound } from "./ui/showFound.ts";
 import { SelectedNames } from "./frame/SelectedNames.tsx";
 import { StoryTitle } from "./frame/StoryTitle.tsx";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import styles from "./App.module.css";
 import { useStillPage } from "./ui/useStillPage.ts";
@@ -298,6 +298,15 @@ export function App({ views, opened }: AppProps) {
       }),
     [autosave, attempt, takeBack],
   );
+  const tellApart = useEffectEvent((title: string) =>
+    tell({
+      kind: "notice",
+      about: "apart",
+      title: `“${title}” changed in another tab too.`,
+      more: ["Your changes here are kept as a story of their own. Both are in My Stories."],
+    }),
+  );
+  useEffect(() => autosave.whenApart((title) => tellApart(title)), [autosave]);
   const editButton = useRef<HTMLButtonElement>(null);
   const [wereWaiting, setWereWaiting] = useState(0);
   if (inspectors.waiting !== wereWaiting) {

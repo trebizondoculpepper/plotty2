@@ -205,7 +205,11 @@ test("what one of two tabs did after they went apart is only in its own list", a
   const deeds = async ({ autosave }: { autosave: Autosave }) =>
     (await autosave.entries()).flatMap((entry) => ("words" in entry ? [entry.words] : []));
   expect(await deeds(first)).toEqual(["Mine.", "Both."]);
-  expect(await deeds(second)).toEqual(["Theirs.", "Both."]);
+  expect(await deeds(second)).toEqual([
+    "The story changed in another tab too, and is a story of its own from here on.",
+    "Theirs.",
+    "Both.",
+  ]);
   const [{ story }] = await savesOf(first.autosave);
   expect(JSON.stringify(await readSaves(story))).not.toContain("Theirs.");
 });
@@ -250,7 +254,9 @@ test("what is undone is marked wherever it is kept, also after two tabs went apa
   await change(second.autosave, renameStory(second.story, "Second"));
   const marks = async ({ autosave }: { autosave: Autosave }) =>
     (await autosave.entries()).flatMap((entry) =>
-      "words" in entry ? [entry.isUndone ?? false] : [],
+      "words" in entry && !entry.words.startsWith("The story changed in another tab")
+        ? [entry.isUndone ?? false]
+        : [],
     );
   // One of them has a copy of its own, in which the entry has another id.
   for (const each of [first, second]) each.autosave.didUndo(id, true);
@@ -297,7 +303,8 @@ test("two tabs that opened a story later both keep all that came before", async 
   const [mine, others] = [await savesOf(first.autosave), await savesOf(second.autosave)];
   expect(mine.slice(2).map(({ at }) => at)).toEqual(past);
   expect(others.slice(1).map(({ at }) => at)).toEqual(past);
-  expect(await readSaves(others[0].story)).toHaveLength(3);
+  // With the entry that says that they went apart.
+  expect(await readSaves(others[0].story)).toHaveLength(4);
 });
 
 test("a last moment that goes on apart keeps what the two had in common", async () => {

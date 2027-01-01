@@ -869,3 +869,23 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/888#issuecommen
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried. A tap in an emulated touch window shows no tip                                                     |
 
 The tests are in [e2e/inspectorTips.spec.ts](../../e2e/inspectorTips.spec.ts).
+
+## A story that went on in two tabs
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/812#issuecomment-8278861336) is on the ticket.
+
+> Save the story. Close message. Open story.
+
+| Spoken intent                               | Target                    | Path                                   | Spoken result                                                                                                   | How it is shown |
+| ------------------------------------------- | ------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------- |
+| "Save the story", in the tab that is behind | –                         | `Cmd`+`S`, or "Save story" in the menu | "“Ash” changed in another tab too. Your changes here are kept as a story of their own. Both are in My Stories." | Test, with keys |
+| "Close message"                             | The button with this name | `Tab` and `Return`, a click or a tap   | The message goes. The focus goes back to where it was                                                           | Test, with keys |
+
+| Criterion                                                        | Result     | Evidence                                                       |
+| ---------------------------------------------------------------- | ---------- | -------------------------------------------------------------- |
+| 1.4.10 Reflow                                                    | Pass       | The message is checked in a window 320 by 640 pixels, with axe |
+| 2.2.1 Timing                                                     | Pass       | As for every notice. What it says is in History too            |
+| 4.1.3 Status messages                                            | Pass       | It is a status like every notice, and takes no focus           |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                         |
+
+The test is in [e2e/myStories.spec.ts](../../e2e/myStories.spec.ts).
