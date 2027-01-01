@@ -218,3 +218,35 @@ The tests are in [e2e/marginNotes.spec.ts](../../e2e/marginNotes.spec.ts).
 | 3.2.2 On input                    | Pass       | A switch moves neither the focus nor the line that is read, at 1300 and at 320 pixels                                                      |
 | 4.1.2 Name, role, value           | Pass       | The tests find each switch by its role, name and state                                                                                     |
 | By voice, or with a screen reader | Unverified | No screen reader, no speech input and no real touch screen was tried                                                                       |
+
+## Find and Replace
+
+> Find "clock" in one chapter, leave one out, replace the others, and take it back.
+
+| Spoken intent                          | Target                                                                                                   | Path                                     | Spoken result                                                                 | How it is shown |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------- | --------------- |
+| "Find and replace"                     | The button in the bar, expanded or not                                                                   | `Tab` and `Return`, a click or a tap     | The focus is in "Find"                                                        | Test            |
+| "Find clock"                           | The field "Find"                                                                                         | Typing                                   | "5 matches in the whole book. Searched: Manuscript text."                     | Test            |
+| "Only this chapter", "also the précis" | Radio buttons with the title of the chapter and the scene, and checkboxes. What can't be chosen says why | Arrow keys and `Space`, a click or a tap | The new number                                                                | Test            |
+| "Next", "Previous"                     | Two buttons. `Return` in "Find" is "Next"                                                                | `Return`, a click or a tap               | "2 of 5: " with the scene, the text and the words around. The focus stays     | Test            |
+| "Go to these words"                    | The button at the match that was chosen                                                                  | The same                                 | The focus is in the text, with the words selected                             | Test            |
+| "Leave this one out"                   | "Include match 3", described by its words                                                                | `Space`, a click or a tap                | Not checked. "Replace all" has a smaller number                               | Test            |
+| "Replace", "Replace all"               | Two buttons, which stay where they are when nothing is left                                              | `Return`, a click or a tap               | What was replaced, what was left out, and which is next. The focus stays      | Test            |
+| "Why is this left out?"                | The words below the match, which describe it and its checkbox                                            | Reading                                  | That it cuts through the passage of a note, or that the note is elsewhere too | Test            |
+| "Close"                                | "Close Find and Replace"                                                                                 | `Escape`, a click or a tap               | The focus is on the button in the bar                                         | Test            |
+
+### Results
+
+| Criterion                         | Result     | Evidence                                                                                                                                                         |
+| --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships      | Pass       | [The tests](../../e2e/findReplace.spec.ts) find a region with a heading, three groups with names and a list                                                      |
+| 1.4.1 Use of colour               | Pass       | The match that was chosen has a line at its side, `aria-current` and a button of its own                                                                         |
+| 1.4.3 Contrast                    | Pass       | `expectAccessible` in every skin, with a match that is left out. It can't measure the words that are marked in the text: these have the colours of a main button |
+| 1.4.10 Reflow                     | Pass       | A test at 320 pixels: all four buttons are inside the window, and nothing is cut off at the side. In a low window the panel scrolls as one                       |
+| 2.1.1 Keyboard                    | Pass       | The tests open, replace, answer the question and close with keys                                                                                                 |
+| 2.4.3 Focus order                 | Pass       | The focus stays on "Replace", also after the question, and goes back to the bar when the panel closes                                                            |
+| 3.2.2 On input                    | Pass       | Typing and choosing only change the list                                                                                                                         |
+| 3.3.4 Error prevention            | Pass       | Each match can be seen first, and one Undo takes all of them back                                                                                                |
+| 4.1.2 Name, role, value           | Pass       | The tests find each control by its role, name and state                                                                                                          |
+| 4.1.3 Status messages             | Pass       | Both messages are in live regions, which are on the page before they have words                                                                                  |
+| By voice, or with a screen reader | Unverified | No screen reader, no speech input and no real touch screen was tried                                                                                             |

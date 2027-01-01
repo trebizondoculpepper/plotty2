@@ -178,6 +178,12 @@ export const TOURS: readonly Tour[] = [
         words:
           "This is a note on the words with the same number. Click it to write in it, or click the highlighted words to find it. It shows in Ideas too.",
       },
+      {
+        id: "find-and-replace",
+        target: "[data-finds]",
+        words:
+          "“Find and Replace” changes a word in a scene, a chapter or the whole book. You see each place first, and can leave some out.",
+      },
     ],
   },
 ];

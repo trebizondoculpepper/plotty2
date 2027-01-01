@@ -620,6 +620,30 @@ test("turning both rings is one use, by a drag or a button, and one that is call
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("replacing words is one use, for one or for all at once, and finding them isn’t", async ({
+  page,
+  baseURL,
+}) => {
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Text" }).click();
+  await page.getByRole("button", { name: "Find and Replace" }).click();
+  const panel = page.getByRole("region", { name: "Find and Replace" });
+  await panel.getByLabel("Find", { exact: true }).fill(SECRET);
+  await panel.getByRole("button", { name: "Next" }).click();
+  await panel.getByLabel("Replace with").fill(`${SECRET} ${SECRET}`);
+  await panel.getByRole("button", { name: "Replace", exact: true }).click();
+  await panel.getByRole("button", { name: /^Replace all/ }).press("Enter");
+  // Nothing is left for it.
+  await panel.getByRole("button", { name: "Replace all (0)" }).press("Enter");
+  const replaced = () => uses(sent).filter((use) => use.startsWith("text."));
+  await expect.poll(replaced, { timeout: 30_000 }).toEqual(["text.replace", "text.replace"]);
+  await waitForAll(page);
+  expect(replaced()).toEqual(["text.replace", "text.replace"]);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("keeping an Inspector across tabs is a use, and letting it go isn’t", async ({
   page,
   baseURL,

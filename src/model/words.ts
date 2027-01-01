@@ -14,10 +14,14 @@ export function isIn(text: string, words: string): boolean {
  * a keyboard types the first and most texts have the second.
  */
 export function patternOf(words: string, flags = ""): RegExp | null {
-  const wanted = words
-    .trim()
+  const wanted = literally(words.trim());
+  return wanted === "" ? null : new RegExp(`(${wanted})`, `iu${flags}`);
+}
+
+/** Some words as a pattern that finds only them, with either kind of quotes. */
+export function literally(words: string): string {
+  return words
     .replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")
     .replace(/['‘’]/g, "['‘’]")
     .replace(/["“”]/g, '["“”]');
-  return wanted === "" ? null : new RegExp(`(${wanted})`, `iu${flags}`);
 }

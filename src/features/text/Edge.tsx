@@ -3,19 +3,21 @@ import styles from "./Edge.module.css";
 import { STEP, WIDTHS } from "./useContentsWidth.ts";
 
 interface EdgeProps {
+  /** What it is the edge of, such as "the contents". */
+  readonly of: string;
   readonly width: number;
   readonly controls: string;
   readonly onWidth: (width: number) => void;
 }
 
-/** The edge of the contents, which is dragged or moved with the arrow keys. */
-export function Edge({ width, controls, onWidth }: EdgeProps) {
+/** The edge of what is beside the text, which is dragged or moved with the arrow keys. */
+export function Edge({ of, width, controls, onWidth }: EdgeProps) {
   const drag = useRef<{ readonly x: number; readonly width: number } | null>(null);
   return (
     // One that can have the focus is a control, although the linter doesn't know it.
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <hr
-      aria-label="Width of the contents"
+      aria-label={`Width of ${of}`}
       aria-orientation="vertical"
       aria-controls={controls}
       aria-valuenow={width}

@@ -34,6 +34,20 @@ const chooseGuideNow = chooseGuidance;
 const SETTINGS: readonly (readonly [string, Try])[] = [
   ["another skin", (page) => choose(page, "Neon")],
   [
+    "looking for words in Text, without replacing any",
+    async (page) => {
+      await view(page, "Text").click();
+      await button(page, "Find and Replace").click();
+      const panel = page.getByRole("region", { name: "Find and Replace" });
+      await panel.getByLabel("Find", { exact: true }).fill("e");
+      await panel.getByLabel("Replace with").fill("x");
+      await button(page, "Next").click();
+      for (const box of await panel.getByRole("group").getByRole("checkbox").all())
+        await box.click();
+      await button(page, "Close Find and Replace").click();
+    },
+  ],
+  [
     "the computer’s own pointers",
     async (page) => {
       await chooseInMenu(page, "System settings");

@@ -63,6 +63,12 @@
   }
 }
 
+/* Where "Find and Replace" is. It changes nothing in the text. */
+.book ::highlight(found-words) {
+  background-color: var(--action);
+  color: var(--action-text);
+}
+
 .nothing {
   padding: 48px 16px;
   color: var(--text-quiet);

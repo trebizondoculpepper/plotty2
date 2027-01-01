@@ -30,6 +30,7 @@ export const USES = [
   "settings.inspectors",
   "version.save",
   "export.markdown",
+  "text.replace",
 ] as const;
 
 export type Use = (typeof USES)[number];

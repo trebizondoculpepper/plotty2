@@ -46,6 +46,7 @@ import {
 } from "../model/pictures.ts";
 import { allChapters } from "../model/placement.ts";
 import { recolor } from "../model/recolor.ts";
+import { findMatches, REPLACE_FIELDS, replaceMatches } from "../model/replaceWords.ts";
 import { addSceneAt, moveScenes, stepScenes, type SceneSpot } from "../model/sceneOrder.ts";
 import {
   type Became,
@@ -408,6 +409,18 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
       { scene: scene(story.scenes), tag: tag(story.tags) },
       { scene: other(story.scenes), tag: more(story.tags) },
     ]),
+  ),
+  edit(
+    "replace words",
+    null,
+    [fc.constantFrom("a", "e", " ", "the"), fc.constantFrom("", "x", "a & b"), fc.boolean()],
+    (story, sought, to, isWholeWords) => {
+      const matches = findMatches(story, {
+        ...{ words: sought, to, isWholeWords, isCaseMatched: false, fields: REPLACE_FIELDS },
+        scope: { kind: "book", hasUnplaced: true },
+      });
+      return replaceMatches(story, matches, to);
+    },
   ),
   edit("edit an idea", null, [pick, rich], (story, idea, text) =>
     editIdea(story, idea(story.ideas), { text }),

@@ -345,7 +345,7 @@ The author can give any scene any colour, and colours have no meaning of their o
 ## Undo
 
 - Every change to the story can be undone and redone, whichever view made it. Opening a story and starting over can be undone too.
-- Changes made less than 0.7 seconds apart are undone together.
+- Changes made less than 0.7 seconds apart are undone together. What [Find and Replace](text.md#find-and-replace) changes at one press is always a step of its own.
 - A change right after Undo or Redo is a step of its own, and clears what could be redone.
 - There is no limit to the steps. They are [kept with the autosaved copy](page-frame.md#what-undo-keeps), so they are still there after the page was closed.
 - Selection, filters, open windows and settings aren't part of the story and aren't undone.

@@ -45,18 +45,23 @@ import { useSaid } from "../../ui/useSaid.ts";
 import { Contents } from "./Contents.tsx";
 import { Draft, type NotesInText } from "./Draft.tsx";
 import { Edge } from "./Edge.tsx";
+import { FindReplace } from "./FindReplace.tsx";
 import { MarginNotes } from "./MarginNotes.tsx";
 import styles from "./Text.module.css";
 import { TextSettings } from "./TextSettings.tsx";
 import { useLook, type Look } from "./useLook.ts";
 import { useContentsWidth } from "./useContentsWidth.ts";
+import { useFinding } from "./useFinding.ts";
 import { useIsWide } from "./useIsWide.ts";
 import { useRead } from "./useRead.ts";
 import { useSamePlace } from "./useSamePlace.ts";
 import { divisionOf, isImplicit } from "../../model/storyKind.ts";
 
-/** Here the contents lie over the text, as in the styles. */
-const OVER_TEXT = "(max-width: 700px)";
+/** Whether a panel lies over the text. The styles decide that by the room between the docks. */
+function liesOverText(panel: string): boolean {
+  const element = document.getElementById(panel);
+  return element !== null && getComputedStyle(element).position === "fixed";
+}
 
 /** How wide the page has to be for notes beside the text, in pixels. */
 const BESIDE_FROM = 880;
@@ -77,6 +82,12 @@ export function Text(props: ViewProps) {
   const [width, setWidth] = useContentsWidth();
   const contents = useId();
   const contentsButton = useRef<HTMLButtonElement>(null);
+  const findPanel = useId();
+  const findButton = useRef<HTMLButtonElement>(null);
+  const [isFinding, setIsFinding] = useState(false);
+  const finding = useFinding(story, current, isFinding);
+  // They have the same place, and the contents come back there.
+  const panel = isFinding ? "find" : hasContents ? "contents" : null;
   // Reading starts below it.
   const topHeight = useTopHeight();
   const top = topHeight ?? 0;
@@ -104,7 +115,7 @@ export function Text(props: ViewProps) {
   const isEmpty =
     (chapters.length === 0 || isImplicit(story)) &&
     chapters.every(({ scenes }) => scenes.length === 0);
-  const [read, go] = useRead(page, top, hasContents, followedId);
+  const [read, go] = useRead(page, top, panel === "contents", followedId);
   const column = useRef<HTMLDivElement>(null);
   const isBeside = useIsWide(column, BESIDE_FROM);
   const [note, setNote] = useState<NoteChoice | null>(null);
@@ -149,7 +160,7 @@ export function Text(props: ViewProps) {
       onOpen(id);
       return;
     }
-    if (window.matchMedia(OVER_TEXT).matches) closeContents();
+    if (liesOverText(contents)) closeContents();
     // A mouse leaves the text as it is, since the focus shows the title.
     if (withKeys) sceneInText(id)?.focus({ preventScroll: true });
   }
@@ -158,6 +169,16 @@ export function Text(props: ViewProps) {
     switchContents();
     contentsButton.current?.focus({ preventScroll: true });
   }
+
+  function closeFinding() {
+    setIsFinding(false);
+    findButton.current?.focus({ preventScroll: true });
+  }
+
+  const inText = useMemo(
+    () => new Set(chapters.flatMap(({ scenes }) => scenes.map(({ scene }) => scene.id))),
+    [chapters],
+  );
 
   function add(chapter = story.chapters.find(({ id }) => isChapterShown(chosenChapters, id))?.id) {
     const edit = attempt(story, change, (now) => addScene(now, chapter ?? null));
@@ -176,11 +197,24 @@ export function Text(props: ViewProps) {
         <button
           ref={contentsButton}
           type="button"
-          aria-expanded={hasContents}
-          aria-controls={hasContents ? contents : undefined}
-          onClick={switchContents}
+          aria-expanded={panel === "contents"}
+          aria-controls={panel === "contents" ? contents : undefined}
+          onClick={() => {
+            setIsFinding(false);
+            if (!isFinding || !hasContents) switchContents();
+          }}
         >
           Contents
+        </button>
+        <button
+          ref={findButton}
+          type="button"
+          data-finds
+          aria-expanded={isFinding}
+          aria-controls={isFinding ? findPanel : undefined}
+          onClick={() => setIsFinding(!isFinding)}
+        >
+          Find and Replace
         </button>
         <span>Total {count(words, "word")}</span>
         {unplaced > 0 && (
@@ -216,8 +250,29 @@ export function Text(props: ViewProps) {
           }}
         />
       )}
-      <div className={styles.columns} data-contents={hasContents}>
-        {hasContents && (
+      <div className={styles.columns} data-contents={panel !== null}>
+        {isFinding && (
+          <>
+            <FindReplace
+              id={findPanel}
+              story={story}
+              change={change}
+              onOpen={onOpen}
+              onInspectIdea={props.onInspectIdea}
+              finding={finding}
+              isOnPage={(scene, field) =>
+                inText.has(scene) && (field === "text" || (field === "precis" && look.hasPrecis))
+              }
+              covered={top + barHeight}
+              onLeave={() => {
+                if (liesOverText(findPanel)) closeFinding();
+              }}
+              onClose={closeFinding}
+            />
+            <Edge of="Find and Replace" width={width} controls={findPanel} onWidth={setWidth} />
+          </>
+        )}
+        {panel === "contents" && (
           <>
             <Contents
               id={contents}
@@ -233,7 +288,7 @@ export function Text(props: ViewProps) {
               width={width}
               onWidth={setWidth}
             />
-            <Edge width={width} controls={contents} onWidth={setWidth} />
+            <Edge of="the contents" width={width} controls={contents} onWidth={setWidth} />
           </>
         )}
         <div ref={column} className={styles.page}>

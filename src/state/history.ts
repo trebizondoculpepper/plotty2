@@ -48,19 +48,27 @@ export function ofThisBook({ past, story, future }: Pick<History, "past" | "stor
   return { stories: [...own, story, ...after], at: own.length };
 }
 
-/** Changes the story at a time in milliseconds. An edit that gives the same story is no step. */
-export function changeStory(history: History, edit: (story: Story) => Story, at: number): History {
+/**
+ * Changes the story at a time in milliseconds. An edit that gives the same story is no step. One
+ * that stands alone is a step of its own, however soon it follows another or is followed.
+ */
+export function changeStory(
+  history: History,
+  edit: (story: Story) => Story,
+  at: number,
+  isAlone = false,
+): History {
   const { past, story: before, changedAt } = history;
   const edited = edit(before);
   if (edited === before) return history;
   const story = keepAngles(before, edited);
   if (story !== originOf(before)) origins.set(story, originOf(before));
-  const together = changedAt !== null && at - changedAt < TOGETHER;
+  const together = !isAlone && changedAt !== null && at - changedAt < TOGETHER;
   return {
     past: together ? past : [...past, before],
     story,
     future: [],
-    changedAt: at,
+    changedAt: isAlone ? null : at,
   };
 }
 

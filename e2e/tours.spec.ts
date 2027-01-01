@@ -98,7 +98,7 @@ test("each view explains itself once, over the page and without moving it", asyn
   await view(page, "Text").click();
   await expect(message(page)).toContainText("Click below a scene’s title and write its text");
   await expectAccessible(page);
-  await inTour(page, "Dismiss").click();
+  await inTour(page, "Skip all for this tab").click();
 
   await page.reload();
   for (const name of ["Wheel", "Intensity", "Text"]) {
@@ -150,6 +150,9 @@ test("whoever knows Text already hears of the notes in its margin once", async (
   await openScenes(page, withTag());
   await view(page, "Text").click();
   await inTour(page, "Dismiss").click();
+  await expect(message(page)).toContainText("“Find and Replace” changes a word");
+  await expectAccessible(page);
+  await inTour(page, "Finish").click();
   await expect(tour(page)).toHaveCount(0);
   const text = page.getByRole("textbox", { name: "Main text of Ash", exact: true });
   await text.fill("The clock");

@@ -42,9 +42,9 @@ export function useStory(opened: History) {
     start,
   );
   const { story, past, future } = history;
-  const change = useCallback((edit: (story: Story) => Story) => {
+  const change = useCallback((edit: (story: Story) => Story, isAlone?: boolean) => {
     const at = Date.now();
-    step(inHistory((now) => changeStory(now, edit, at)));
+    step(inHistory((now) => changeStory(now, edit, at, isAlone)));
   }, []);
   return {
     story,

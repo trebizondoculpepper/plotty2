@@ -57,7 +57,7 @@ A place where the words can't go is off and says why, such as "This is the first
 
 ## The bar
 
-It stands above the page, with "Contents" and "Total N words", which counts the main texts that are shown. At its right end is the gear for the [Text settings](#text-settings). It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`. When the view opens at a scene by itself, the bar stays.
+It stands above the page, with "Contents", "Find and Replace" and "Total N words", which counts the main texts that are shown. At its right end is the gear for the [Text settings](#text-settings). It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`. When the view opens at a scene by itself, the bar stays.
 
 `Delete`, `U` and the arrow keys never act on scenes here. Outside a text, the arrow keys, `Space` and `Page Down` scroll the page. There is no menu for scenes.
 
@@ -88,6 +88,31 @@ A list of chapters and scenes at the left. "Contents" in the bar shows and hides
 - Clicking a chapter's heading folds or unfolds it in the list. The page isn't folded. "Fold all" and "Unfold all" do it for every chapter.
 - The edge of the list can be dragged, and moved with the arrow keys when it has the focus. "Narrower" and "Wider" at the top of the list do the same with a click. The list is 180 to 800 pixels wide and starts at 300. The text always keeps at least 300.
 - What is folded, the width, and whether the list shows are remembered on this device.
+
+## Find and Replace
+
+"Find and Replace" in the bar opens a panel at the left, in the place of the contents, and the focus goes to "Find". Opening one of the two closes the other, and the contents come back when the panel closes. Its width is that of the contents. In a window up to 700 pixels wide it lies over the text. "×" and `Escape` close it, and the focus goes back to the button. What was typed and chosen stays while the view is open.
+
+The [search](finding.md#search) in the top bar only reads. This is the one place that changes words in many texts.
+
+**What is searched.** Words are looked for as they were typed, within one text at a time. "Match case" and "Whole words" are off at first.
+
+- **Where:** "The whole book" at first, or this chapter or this scene, each with its title. In a play the chapter is the act. They are those of the [scene that was clicked](#the-scene-that-was-clicked). One that isn't there can't be chosen and says why, and when it goes away later nothing is searched, never something larger. The unplaced scenes are left out, unless "With the unplaced scenes" is ticked for the whole book.
+- **Texts:** the main texts at first, the précis, and the notes in the [Jotter](finding.md#jotter) on what is searched, in any combination. A note on several things counts once. Titles, tags, other ideas, resolved notes and notes that are only on a passage are never searched.
+
+The panel says how many matches there are, where, and in which texts. It changes at once with the story and with what is chosen.
+
+**The list** shows each match with its scene, its text and the words around it. It shows 100, and more with a button. A tick takes a match out of "Replace all". Choosing one, "Next" and "Previous" show it in the text, where its words are marked, and the focus stays. `Return` in "Find" is "Next". At the one that was chosen, "Go to these words" takes the focus to them and selects them. Where the text isn't on the page, that is "Open this scene" or "Open this note".
+
+**Replacing.** "Replace" changes the match that was chosen, and goes on to the next. "Replace all" changes every match with a tick, and its name has their number. Each is one step for Undo, with the formats and the passages of notes, however soon it follows another change. The new words have the format of the first letter that they replace. A match inside the passage of a note stays in that passage. After "Replace all" the new words are left out, also when they contain the old ones, so that a second press doesn't change them again.
+
+Some matches are never part of "Replace all". They say why, and "Replace" asks first:
+
+- A match that is only partly in the passage of a note. The note stays, and the new words belong to its passage.
+- A match that is all of a passage, when nothing takes its place. The note stays without a passage.
+- A match in a note that is also on something which isn't searched. It changes there too.
+
+When a text has changed since the matches were found, nothing is replaced, and the panel says so.
 
 ## Checks
 

@@ -1,0 +1,182 @@
+.panel {
+  position: sticky;
+  /* Below the bar of the view, which comes and goes. */
+  top: calc(var(--top) + 56px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  box-sizing: border-box;
+  height: calc(100dvh - var(--top) - 80px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.panel > header {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+}
+
+.top {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.top label {
+  display: grid;
+  gap: 2px;
+}
+
+.top input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.buttons button {
+  padding: 0 10px;
+}
+
+.said,
+.found {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.said:empty {
+  /* It stays on the page, or its first words would not be said. */
+  height: 0;
+  margin-top: -8px;
+}
+
+.rest {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+}
+
+.rest fieldset {
+  display: grid;
+  min-width: 0;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+
+.rest legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.rest label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 28px;
+}
+
+.rest input {
+  flex: none;
+}
+
+.rest label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rest small,
+.rest label:has(:disabled) {
+  color: var(--text-quiet);
+}
+
+.rest ol {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rest li {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+  border-inline-start: 4px solid transparent;
+  padding-inline-start: 4px;
+}
+
+.rest li[data-active="true"] {
+  border-color: var(--action);
+}
+
+.rest li > input {
+  width: 24px;
+  height: 24px;
+  margin: 4px 0;
+}
+
+.rest li > div {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.rest li button[aria-describedby],
+.rest li button[id] {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-color: transparent;
+  padding: 4px 6px;
+  font-weight: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.rest li button[id] > * {
+  display: block;
+}
+
+/* A window that is low has no room for two parts. */
+@media (max-height: 560px) {
+  .panel {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .rest {
+    overflow-y: visible;
+  }
+}
+
+/* Without room beside the text it lies over it. */
+@container page (max-width: 700px) {
+  .panel {
+    position: fixed;
+    inset: var(--top) calc(48px + var(--dock-right)) var(--below, 0px) var(--dock-left);
+    z-index: 4;
+    height: auto;
+    border-radius: 0 8px 0 0;
+    box-shadow: 0 8px 28px var(--window-shadow);
+  }
+}

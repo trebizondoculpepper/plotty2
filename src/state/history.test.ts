@@ -65,6 +65,13 @@ test("changes 0.7 seconds apart are two steps", () => {
   expect(undo(history).story.title).toBe("B");
 });
 
+test("a change that stands alone is a step of its own, whatever comes right before or after it", () => {
+  const alone = changeStory(changeStory(start, rename("B"), 1000), rename("C"), 1001, true);
+  const after = changeStory(alone, rename("D"), 1002);
+  expect(undo(after).story.title).toBe("C");
+  expect(undo(undo(after)).story.title).toBe("B");
+});
+
 test("a change right after undo or redo is a step of its own", () => {
   const two = changeStory(changeStory(start, rename("B"), 1000), rename("C"), 3000);
   expect(undo(changeStory(undo(two), rename("D"), 3100)).story.title).toBe("B");
