@@ -4,10 +4,11 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { addPicture } from "../model/pictures.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { addTag } from "../model/tags.ts";
-import { keepCopy, readCopies } from "../storage/copies.ts";
+import { deleteCopies, keepCopy, readCopies } from "../storage/copies.ts";
 import { readStory } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 import { lastVersion, lastVersions } from "../storage/versions.ts";
+import { keepSnapshot } from "../storage/snapshots.ts";
 import { openStory } from "./autosave.ts";
 import { changeStory, undo, type History } from "./history.ts";
 import { Pages } from "./pages.ts";
@@ -486,5 +487,52 @@ describe("a safety copy of the story that is open", () => {
     expect(await autosave.keepBefore(ash)).toBe("changed");
     expect(await autosave.keepBefore("another")).toBe("changed");
     expect(await safetyCopies()).toEqual([]);
+  });
+});
+
+describe("earlier states", () => {
+  test("come from all three places, the newest first, and each can be read", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    await autosave.saveVersion();
+    await pass();
+    await autosave.keepBefore(ash);
+    const copy = (await readCopies()).find(({ id }) => id === ash);
+    if (!copy) throw new Error("It is gone");
+    await keepSnapshot({ ...copy, title: "Kept", mark: "snapshot" }, Date.now());
+    const { all, isWhole } = await autosave.earlier(ash);
+    expect(isWhole).toBe(true);
+    expect(all.map(({ kind }) => kind).toSorted()).toEqual(["before", "kept", "saved"]);
+    expect(all.map(({ at }) => at)).toEqual(all.map(({ at }) => at).toSorted((a, b) => b - a));
+    const states = await Promise.all(all.map(autosave.earlierState));
+    expect(states.every((state) => state !== null && readStory(state.file).ok)).toBe(true);
+    expect(await autosave.earlier("another")).toEqual({ all: [], isWhole: true });
+  });
+
+  test("one that was saved can go, and the story is as if it had never been saved", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    await autosave.saveVersion();
+    await pass();
+    expect(autosave.getState().version?.isNow).toBe(true);
+    const [version] = (await autosave.earlier(ash)).all;
+    expect(await autosave.deleteEarlier(ash, version)).toBe("deleted");
+    expect(autosave.getState().version).toBeNull();
+    expect(await autosave.earlierState(version)).toBeNull();
+    expect((await readCopies()).some(({ id }) => id === ash)).toBe(true);
+  });
+
+  test("the last thing that the browser has of a story stays", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    await autosave.saveVersion();
+    await pass();
+    const [version] = (await autosave.earlier(ash)).all;
+    await deleteCopies();
+    expect(await autosave.deleteEarlier(ash, version)).toBe("last");
+    expect(await lastVersion(ash)).not.toBeNull();
   });
 });

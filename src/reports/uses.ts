@@ -37,6 +37,7 @@ export const USES = [
   "version.save",
   "file.load",
   "file.replace",
+  "version.restore",
   "story.open-copy",
   "stories.rename",
   "export.markdown",

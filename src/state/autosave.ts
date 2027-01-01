@@ -39,9 +39,12 @@ import {
   lastVersion,
   lastVersions,
   versionTimes,
+  versionsIn,
+  versionWith,
+  deleteVersion,
   type Version,
 } from "../storage/versions.ts";
-import { deleteSnapshots, keepSnapshot } from "../storage/snapshots.ts";
+import { deleteSnapshots, keepSnapshot, snapshotsIn, snapshotWith } from "../storage/snapshots.ts";
 import { bringIn, type Skipped } from "../storage/olderCopies.ts";
 import {
   dropScreens,
@@ -74,7 +77,14 @@ import {
 } from "../storage/undo.ts";
 import { changeStory, newHistory, ofThisBook, restoredHistory, type History } from "./history.ts";
 import { Pages } from "./pages.ts";
-import { bookOf, latestFirst, type Book, type Renaming, type Replacing } from "./shelf.ts";
+import {
+  bookOf,
+  latestFirst,
+  type Book,
+  type Earlier,
+  type Renaming,
+  type Replacing,
+} from "./shelf.ts";
 import { detailsOf } from "../reports/details.ts";
 import type { Details } from "../storage/saves.ts";
 import { asking, type Try } from "./asking.ts";
@@ -753,6 +763,54 @@ export class Autosave {
     // It can be a story that was open here, whose last changes are on their way.
     await this.queue;
     return (await this.otherCopies()).find((copy) => copy.id === id) ?? null;
+  };
+
+  /** The earlier states of a story, the newest first. `isWhole` is false when some can't be read. */
+  readonly earlier = async (
+    id: string,
+  ): Promise<{ readonly all: readonly Earlier[]; readonly isWhole: boolean }> => {
+    const [versions, snapshots] = await Promise.allSettled([versionsIn(id), snapshotsIn(id)]);
+    const all: readonly Earlier[] = [
+      ...(versions.status === "fulfilled" ? versions.value : []).map(({ key, at, isSafety }) => ({
+        ...{ key, at },
+        kind: isSafety ? ("before" as const) : ("saved" as const),
+      })),
+      ...(snapshots.status === "fulfilled" ? snapshots.value : []).map((each) => ({
+        ...each,
+        kind: "kept" as const,
+      })),
+    ];
+    return {
+      all: all.toSorted((a, b) => b.at - a.at),
+      isWhole: [versions, snapshots].every(({ status }) => status === "fulfilled"),
+    };
+  };
+
+  /** What is in one of them, or null when it is gone or can't be read. */
+  readonly earlierState = ({ key, kind }: Earlier) =>
+    (kind === "kept" ? snapshotWith(key) : versionWith(key)).catch(() => null);
+
+  /**
+   * Deletes a version that the author saved, for good. The last thing that the browser has of a story
+   * stays, or the story would be gone.
+   */
+  readonly deleteEarlier = async (
+    id: string,
+    { key, at }: Earlier,
+  ): Promise<"deleted" | "last" | "refused"> => {
+    try {
+      const hasCopy = (await readCopies()).some((copy) => copy.id === id);
+      if (!(await deleteVersion(id, key, hasCopy))) return "last";
+      const { own } = this;
+      if (own.id === id && own.version?.at === at) {
+        const last = await lastVersion(id);
+        own.version = last && { at: last.savedAt, story: null };
+        this.lookAtFile();
+      }
+      return "deleted";
+    } catch {
+      return "refused";
+    }
   };
 
   /**

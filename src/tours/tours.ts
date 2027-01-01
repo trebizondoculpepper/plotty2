@@ -94,10 +94,10 @@ export const TOURS: readonly Tour[] = [
           "“Save story” keeps the story as it is now, and nothing that you change later touches that. It is in the menu too, or press Ctrl+S, on a Mac ⌘S. Autosave goes on beside it.",
       },
       {
-        id: "my-stories",
+        id: "my-stories-versions",
         target: "[data-tour='open-story']",
         words:
-          "“Open story” shows all stories in this browser as books on a shelf. There you can also rename and download them. It is in the menu too.",
+          "“Open story” shows all stories in this browser as books on a shelf. There you can also rename and download them, and get an earlier version back. It is in the menu too.",
       },
     ],
   },

@@ -34,6 +34,8 @@ import { endWelcome, isWelcomed, turnTours } from "./state/tours.ts";
 import { writeOnce } from "./frame/pencil.ts";
 import { lastParts, useFiles } from "./frame/useFiles.ts";
 import { UploadConflict } from "./frame/UploadConflict.tsx";
+import { useReplacing } from "./frame/useReplacing.ts";
+import type { Restoring } from "./frame/Versions.tsx";
 import { useUpload } from "./frame/useUpload.ts";
 import { KeepFirst } from "./frame/KeepFirst.tsx";
 import { MyStories } from "./frame/MyStories.tsx";
@@ -291,11 +293,28 @@ export function App({ views, opened }: AppProps) {
     ],
   });
   const { asked } = myStories;
-  const uploading = useUpload({
-    ...{ autosave, files, myStories },
+  const replacing = useReplacing({
+    autosave,
+    onOpenCopy: files.openCopy,
     onReplace: replaceThis,
+  });
+  const uploading = useUpload({
+    ...{ autosave, files, myStories, replacing },
     onSave: versions.saveOther,
   });
+
+  /** Puts an earlier state in the place of its story. */
+  function restore({ book, story: earlier, words, onFailed }: Restoring) {
+    const title = `“${storyTitle(earlier)}” is as it was then.`;
+    const more = [`${words}. Undo brings back what was there before.`];
+    myStories.openNext(
+      replacing.opening({
+        ...{ book, story: earlier, onFailed, use: "version.restore" },
+        words: "An earlier version took the place of the story.",
+        onOpened: () => tell({ kind: "notice", about: "my-stories", title, more }),
+      }),
+    );
+  }
   // Another tab gives this story another title, and it has to be there before it is kept.
   useEffect(
     () =>
@@ -351,7 +370,7 @@ export function App({ views, opened }: AppProps) {
     setIdeaDraft("");
   }
 
-  /** Puts a file in the place of the story, as a step that Undo takes back. */
+  /** Puts a file or an earlier state in the place of the story, as a step that Undo takes back. */
   function replaceThis(other: Story) {
     edits.settle();
     // It has to be there before it is saved.
@@ -1316,6 +1335,12 @@ export function App({ views, opened }: AppProps) {
                 onOpen={myStories.open}
                 onRename={myStories.rename}
                 onDownload={myStories.download}
+                onRestore={restore}
+                onGiveUp={() => {
+                  if (replacing.isBusy()) return false;
+                  myStories.giveUp();
+                  return true;
+                }}
                 onClose={myStories.close}
               />
             )}
