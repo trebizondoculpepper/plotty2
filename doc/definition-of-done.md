@@ -6,6 +6,16 @@ The implementer looks at them while planning the work and again before review. A
 
 **Show each thing once.** The checks on GitHub, the sections of the pull request and the pages in `doc/accessibility/` are the evidence. Link to them instead of repeating them, and don't copy this list into tickets. Where a point has nothing to do with the change, half a sentence says why. One sentence can cover several points: "Only documentation, so 2 to 5, 9, 11 and 12 don't apply."
 
+## Why the feature matters
+
+For a new or changed feature, record **why** on the ticket before choosing a solution. A sentence or two is enough. What is the writer trying to do, what gets in the way, and what should become possible? Reuse a clear goal or example already on the ticket. If the goal is inferred, identify it as an assumption.
+
+Use the Five Whys when a request describes a control but leaves its purpose unclear. Stop when the answer helps distinguish between designs. Check whether an existing component can meet the need. If the design changes, record the reason for the change alongside the decision.
+
+For example, a writer needs to consult a citation while drafting another chapter, then return to the exact quotation. A floating note helps with the first task. Keeping its passage link intact makes the second possible.
+
+At review, try the writer’s example against the proposed change. Link to the rationale instead of copying it. For a documentation-only design change without a ticket, record the reason in the pull request.
+
 ## What every change meets
 
 1. **The agreed scope is met.** For a designer’s documentation-only change without a ticket, the pull request states the scope and criteria. Each acceptance criterion has the code that meets it, and a test or something else that shows it. A ticket without a list of criteria still says what must be true afterwards, and each of those counts.
