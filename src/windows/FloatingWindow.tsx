@@ -9,6 +9,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { Button } from "react-aria-components/Button";
 import { inspectorId } from "../frame/tabIds.ts";
 import type { Docked, Side } from "../state/inspectors.ts";
 import type { Place } from "../storage/device.ts";
@@ -20,6 +21,7 @@ import type { Paint } from "../ui/paint.ts";
 import { PartOfContext } from "../ui/partName.ts";
 import styles from "./FloatingWindow.module.css";
 import { InspectorOptions } from "./InspectorOptions.tsx";
+import { Tip } from "./Tip.tsx";
 import { WholeTitle } from "./WholeTitle.tsx";
 
 interface FloatingWindowProps {
@@ -173,6 +175,7 @@ export function FloatingWindow({
   );
   const dock = inspector?.dock ?? null;
   const isBehind = dock?.isFront === false || inspector?.isElsewhere === true;
+  const strip = dock && isCollapsed && dock.side !== "bottom" ? dock.side : null;
   const own = inspector?.isOneOfSeveral && about !== undefined ? `${label}: ${about}` : label;
 
   useEffect(() => {
@@ -312,7 +315,7 @@ export function FloatingWindow({
         {dock && isCollapsed && dock.others > 0 && (
           <small title="More in this dock">and {dock.others} more</small>
         )}
-        {inspector && <InspectorOptions place={inspector} own={own} title={title} />}
+        {inspector && <InspectorOptions place={inspector} {...{ own, title, strip }} />}
         {!inspector && ownCollapsing && (
           <button
             type="button"
@@ -324,9 +327,21 @@ export function FloatingWindow({
             {isCollapsed ? "+" : "–"}
           </button>
         )}
-        <button type="button" aria-label={`Close ${own}`} onClick={onClose}>
-          ×
-        </button>
+        {inspector ? (
+          <Tip words="Close" strip={strip}>
+            <Button
+              aria-label={`Close ${own}`}
+              onPress={onClose}
+              render={(props) => <button {...props} aria-describedby={undefined} />}
+            >
+              ×
+            </Button>
+          </Tip>
+        ) : (
+          <button type="button" aria-label={`Close ${own}`} onClick={onClose}>
+            ×
+          </button>
+        )}
       </div>
       {/* It stays, so that opening it again shows what was there. */}
       <div data-part="content" className={styles.content} hidden={isCollapsed}>

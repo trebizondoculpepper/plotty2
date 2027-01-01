@@ -14,6 +14,7 @@ import { loadFile } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 
+const tip = (page: Page) => page.locator("[data-tip]");
 const ofAsh = "Scene Inspector: Chapter 1, Scene 1 — Ash";
 const ash = (page: Page) => inspectorNamed(page, ofAsh);
 const snow = (page: Page) => inspectorNamed(page, /^Scene Inspector: .*Snow$/);
@@ -124,6 +125,11 @@ test("a collapsed one that follows goes on, and `Escape` in it closes it", async
   await button(page, "Scene Inspector").click();
   await expect(titleIn(snow(page))).toHaveValue("Snow");
   await collapse(page);
+  // The focus is on "⋮" again, and its tip goes first.
+  await expect(tip(page)).toHaveText("Inspector options");
+  await page.keyboard.press("Escape");
+  await expect(tip(page)).toHaveCount(0);
+  await expect(snow(page)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(snow(page)).toHaveCount(0);
 });
@@ -137,7 +143,11 @@ test("closing a collapsed one with changes opens it and asks", async ({ page }) 
       if (close === "asked before") await page.keyboard.press("Escape");
       await collapse(page);
       if (close === "Close") await button(page, "Close Chapter Inspector").press("Enter");
-      else await page.keyboard.press("Escape");
+      else {
+        await expect(tip(page)).toBeVisible();
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
+      }
       await expect(storm(page).getByRole("alert")).toHaveText("Some changes aren’t saved.");
       await expect(button(page, "Keep editing")).toBeFocused();
       await page.keyboard.press("Enter");

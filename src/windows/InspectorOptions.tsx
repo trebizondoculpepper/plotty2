@@ -4,10 +4,12 @@ import { Menu, MenuItem, MenuSection, MenuTrigger } from "react-aria-components/
 import { Popover } from "react-aria-components/Popover";
 import { Text } from "react-aria-components/Text";
 import menu from "../ui/SceneMenu.module.css";
+import type { Side } from "../state/inspectors.ts";
 import { Said } from "../ui/Said.tsx";
 import { useSaid } from "../ui/useSaid.ts";
 import type { InspectorPlace } from "./FloatingWindow.tsx";
 import styles from "./InspectorOptions.module.css";
+import { Tip } from "./Tip.tsx";
 
 interface InspectorOptionsProps {
   readonly place: InspectorPlace;
@@ -15,6 +17,8 @@ interface InspectorOptionsProps {
   readonly own: string;
   /** The whole title, which the bar can have cut off. */
   readonly title: string;
+  /** See `Tip`. */
+  readonly strip: Side | null;
 }
 
 interface Option {
@@ -48,7 +52,7 @@ function movesOf({ dock, onDock }: InspectorPlace, own: string): readonly Option
  * The button for all that can be done with an Inspector but closing it. It is the same one wherever
  * the Inspector is, so that the focus comes back to it.
  */
-export function InspectorOptions({ place, own, title }: InspectorOptionsProps) {
+export function InspectorOptions({ place, own, title, strip }: InspectorOptionsProps) {
   const heading = useId();
   const [said, say] = useSaid();
   const { isCollapsed, onCollapse, isKept, onKeep, canFollow, follows, onFollow } = place;
@@ -83,16 +87,18 @@ export function InspectorOptions({ place, own, title }: InspectorOptionsProps) {
   return (
     <>
       <MenuTrigger>
-        <Button
-          data-options
-          // The guided tour explains what is there.
-          data-has-another={onAnother !== null || undefined}
-          aria-label={`Inspector options: ${own}`}
-          className={styles.button}
-          render={(props) => <button {...props} title="Inspector options" />}
-        >
-          <span aria-hidden="true">⋮</span>
-        </Button>
+        <Tip words="Inspector options" strip={strip}>
+          <Button
+            data-options
+            // The guided tour explains what is there.
+            data-has-another={onAnother !== null || undefined}
+            aria-label={`Inspector options: ${own}`}
+            className={styles.button}
+            render={(props) => <button {...props} aria-describedby={undefined} />}
+          >
+            <span aria-hidden="true">⋮</span>
+          </Button>
+        </Tip>
         <Popover placement="bottom end" className={`${menu.popover} ${styles.popover}`}>
           <p id={heading} className={styles.title}>
             {title}

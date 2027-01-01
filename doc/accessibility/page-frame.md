@@ -829,3 +829,30 @@ At a zoom of 400% the bar at the top would take half of the window (#825). The [
 | 2.4.11 Focus not obscured               | Pass       | By the bar, in the four views above. The open dock below the page is another matter, see [above](#inspectors-in-a-narrow-window) |
 | 1.4.10 Reflow                           | Unverified | 320 × 256 stands for a zoom of 400%. The zoom of a browser itself wasn't tried                                                   |
 | Screen reader, speech input, real phone | Unverified | None of them was tried                                                                                                           |
+
+## Tips for the signs of an Inspector
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/888#issuecomment-8278554664) is on the ticket.
+
+> What are the three dots? And the cross? Close it.
+
+| Spoken intent              | Target                                                 | Path                        | Spoken result                                                                        | How it is shown               |
+| -------------------------- | ------------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------ | ----------------------------- |
+| "What are the three dots?" | "Inspector options: …", with the name of the Inspector | `Tab`, or the pointer on it | The name, as before. The tip "Inspector options" is only seen                        | Test, with keys and the mouse |
+| "What is the cross?"       | "Close …", with the same name                          | `Tab`, or the pointer on it | The name, as before. The tip "Close" is only seen                                    | Test, with keys and the mouse |
+| "Take that tip away"       | –                                                      | `Escape`                    | Nothing. The Inspector stays, and the focus too. `Escape` again closes the Inspector | Test, with keys               |
+
+![An Inspector docked at the right. The focus is on the cross, and below it stands “Close” in a small box.](pictures/inspector-tip-close.png)
+
+![A window 320 pixels wide with a collapsed Inspector at the bottom. The focus is on the three dots, and above them stands “Inspector options”.](pictures/inspector-tip-320.png)
+
+| Criterion                                                        | Result     | Evidence                                                                                                                   |
+| ---------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.3 Contrast                                                   | Pass       | The colours of text on the page, which every skin has. Checked with axe in the skin that Plotty starts with                |
+| 1.4.10 Reflow                                                    | Pass       | At 320 by 800 pixels the tip is whole inside the window, in a test                                                         |
+| 1.4.13 Content on hover or focus                                 | Pass       | It can be closed with `Escape`, pointed at, and stays. Tested docked at the left, right and bottom, floating and collapsed |
+| 2.1.1 Keyboard                                                   | Pass       | The focus shows the tip at once, in the same test                                                                          |
+| 4.1.2 Name, role, value                                          | Pass       | The names are as before, and no description repeats them                                                                   |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried. A tap in an emulated touch window shows no tip                                                     |
+
+The tests are in [e2e/inspectorTips.spec.ts](../../e2e/inspectorTips.spec.ts).
