@@ -102,7 +102,9 @@ test("the keyboard alone reaches every tool", async ({ page }) => {
   await tool(page, "Clear the format").focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
-  await expect(tool(page, "A, colours")).toBeFocused();
+  await expect(tool(page, "Highlight")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(tool(page, "Text colour")).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(tool(page, "1. Numbered list")).toBeFocused();
   await tool(page, "Bold").focus();

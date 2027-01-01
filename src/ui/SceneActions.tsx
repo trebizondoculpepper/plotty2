@@ -480,7 +480,8 @@ export function SceneActions({
               : stampTags(story).map((tag) => stampItem(ids, scenes, tag)),
         },
         {
-          label: several("Colour", ids.length),
+          label:
+            ids.length === 1 ? "Change colour" : `Change colour of ${count(ids.length, "scene")}`,
           none: "Automatic colour",
           color: sharedColor(scenes),
           pick: (color: Color | null) =>

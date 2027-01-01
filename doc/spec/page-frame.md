@@ -70,7 +70,7 @@ The title of the page, which shows on the browser's own tab, is "Plotty: Cindere
 
 When "Clear filters" or "Clear filter" is pressed, it goes away with the filter. Then "Nothing is filtered now." is said for a screen reader, and the focus is on the tab of the open view.
 
-There is no button for [Colours](shared-windows.md#colours) at the top. It opens from what has the colour.
+There is no button for [colours](shared-windows.md#colours) at the top. They open from what has the colour.
 
 - The **title** of the story is the main heading, at the top left, or "Unnamed story" while it is empty. It takes at most 240 pixels, so that the search, the tabs and the buttons keep their places. A longer one is cut off with "…", and shows whole while the pointer rests on it. It is changed in [Setup](story-page.md#title). The word "Plotty" isn't on the page.
 - **"Clear unused beats (N)"** has a row of its own below the top bar. It removes the beats of a template that weren't touched, as defined in [Story model](story-model.md#beats-of-a-template). It shows only when there are any. Undo brings them back.
@@ -422,7 +422,7 @@ Right-click the heading of a chapter in Scenes, or its band on the wheel, in the
 | "Add scene"                  | Only for an [unplaced chapter](story-model.md#chapters): adds a "New Card" at its end, selects it, and opens it                                                                                                                                          |
 | "Add note…"                  | [Writes down a note](ideas.md#a-note-on-a-scene-a-chapter-or-a-tag), which is an idea that is linked to the chapter. The chapter keeps the focus                                                                                                         |
 | "Link existing idea…"        | [Links an idea](ideas.md#belonging-to-a-scene-or-chapter) from the board to the chapter                                                                                                                                                                  |
-| "Colour"                     | Opens the [colours beside the menu](shared-windows.md#colours-in-a-menu). When the chapter is one of several chosen ones, it says "Colour 3 chapters" and is for all of them                                                                             |
+| "Change colour"              | Opens the [colours beside the menu](shared-windows.md#colours-in-a-menu). When the chapter is one of several chosen ones, it says "Change colour of 3 chapters" and is for all of them                                                                   |
 | "Move earlier", "Move later" | Moves it one place in the order of the story, with its scenes. It says where it is now, and the chapter keeps the focus                                                                                                                                  |
 | "Move to…"                   | Asks with two lists where it goes: "In the book" or "Unplaced", and at the start or after which other one. Unplaced and with scenes, it can also get an [angle on the outer track](wheel.md#unplaced-chapters-on-the-wheel). The chapter keeps the focus |
 | "Delete…"                    | Opens the [question](#deleting-a-chapter)                                                                                                                                                                                                                |
@@ -467,7 +467,7 @@ Above every view: "This view" and its name, the view's own switches, and these t
 | **The Scene Inspector** | Opens the one that [follows the clicks](shared-windows.md#scene-inspector), or closes it                      |
 | **Word meter**          | See below                                                                                                     |
 
-While more than one scene or idea is selected in the view, all of them stand in the place of the scene name, scenes in the order of the view and ideas in the order in which they were made, each with its whole title and a dot in its own colour. Before them, "Colour 3 scenes" opens [Colours](shared-windows.md#colours) for all of them. The names stay in one row, so that selecting moves nothing on the page. Where they need more space, the row scrolls sideways, also with the arrow keys once it has the focus.
+While more than one scene or idea is selected in the view, all of them stand in the place of the scene name, scenes in the order of the view and ideas in the order in which they were made, each with its whole title and a dot in its own colour. Before them, "Colour 3 scenes" opens the [colours](shared-windows.md#colours) for all of them. The names stay in one row, so that selecting moves nothing on the page. Where they need more space, the row scrolls sideways, also with the arrow keys once it has the focus.
 
 The scene that was last clicked is shared by all views. Changing the view keeps it.
 
@@ -482,7 +482,7 @@ A bar for arranging the app. Everything in it is remembered on this device. Whil
 - **"⚙ Tabs"** opens a list of the views: "Drag a row or use the arrows to reorder. Untick to move a tab into the More menu. The dot marks the tab that opens first. Saved in this browser." It has "Reset to default" and "Done". A view in the More menu can still be the one that opens first.
 - **Wheel:** "Left", "Centre", "Right" and a size from 40% to 160%. While Set up is open the wheel can also be dragged on the Wheel tab, as described in [Wheel](wheel.md#place-and-size).
 - **Show:** "Outer track" and "Word meter". Hiding a part of the page never changes the story.
-- **"Reset layout"** puts the wheel, the Jotter, the Scene Inspector, Colours, Stamps, the Tag Inspector, the Idea Inspector and the hidden parts back as they were at first. It doesn't touch the tabs or the story.
+- **"Reset layout"** puts the wheel, the Jotter, the Scene Inspector, Stamps, the Tag Inspector, the Idea Inspector and the hidden parts back as they were at first. It doesn't touch the tabs or the story.
 - **"Done"** closes it.
 
 ## The welcome
@@ -549,7 +549,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 - **Earlier states** of each story, which [Plotty keeps by itself](#earlier-states-that-plotty-keeps) for up to 30 days.
 - **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, whether the author is reminded to save, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, the tag it was filtered by, and the two angles of the [Wheel](wheel.md#turning), as in [Coming back](#coming-back), what came of [saving it](#history), and [what can be undone](#what-undo-keeps).
-- **Windows and panels:** place and size of the Jotter, Colours, Stamps, the floating [margin notes](text.md#all-notes-as-one-list-that-floats) and [single ones](text.md#one-note-in-a-window-of-its-own) and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. Whether the Jotter is docked, at which side, and whether it is collapsed are kept too. Where an Inspector is docked, or whether it floats, isn’t: each opens where [System settings](#system-settings) say. Of the Inspectors only a Scene Inspector that follows opens again with the page, and waits for a scene. No Inspector is kept across tabs then, and the Jotter is. All notes and dialogs always start closed.
+- **Windows and panels:** place and size of the Jotter, Stamps, the floating [margin notes](text.md#all-notes-as-one-list-that-floats) and [single ones](text.md#one-note-in-a-window-of-its-own) and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. Whether the Jotter is docked, at which side, and whether it is collapsed are kept too. Where an Inspector is docked, or whether it floats, isn’t: each opens where [System settings](#system-settings) say. Of the Inspectors only a Scene Inspector that follows opens again with the page, and waits for a scene. No Inspector is kept across tabs then, and the Jotter is. All notes and dialogs always start closed.
 - **Scenes:** folded chapters in Cards and List.
 - **The Scene Inspector:** whether the main text is folded.
 - **The Scene and Chapter Inspectors:** whether the [linked ideas](ideas.md#linked-ideas) are folded.

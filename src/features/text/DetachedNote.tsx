@@ -12,7 +12,7 @@ import { ToPassage } from "./ToPassage.tsx";
 import type { Detached } from "./useDetached.ts";
 
 interface DetachedNoteProps
-  extends Pick<ViewProps, "story" | "change">, Pick<NoteActions, "onOpenInIdeas" | "onColor"> {
+  extends Pick<ViewProps, "story" | "change">, Pick<NoteActions, "onOpenInIdeas"> {
   readonly of: Detached;
   readonly onPassage: (scene: Scene, note: PassageNote) => void;
   /** Attaches the note to what is selected in its scene, or says why not. */

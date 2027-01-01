@@ -2,26 +2,25 @@ import type { Story } from "../model/story.ts";
 import { ideaWords, sceneTitle } from "../model/titles.ts";
 import { quarters } from "../model/quarters.ts";
 import { ideaPaint, scenePaint, type Paint } from "../ui/paint.ts";
+import { PartColor } from "../ui/PartColor.tsx";
 import { count } from "../ui/words.ts";
+import type { ViewProps } from "../view.ts";
 import styles from "./SelectedNames.module.css";
 
-interface SelectedNamesProps {
-  readonly story: Story;
+interface SelectedNamesProps extends Pick<ViewProps, "story" | "change"> {
   /** The ids of the scenes or ideas that are selected. */
   readonly ids: readonly string[];
   readonly hasIdeas: boolean;
-  /** Opens Colours for all of them. */
-  readonly onColor: () => void;
 }
 
 /** Says what a command would change while more than one thing is selected. */
-export function SelectedNames({ story, ids, hasIdeas, onColor }: SelectedNamesProps) {
+export function SelectedNames({ story, change, ids, hasIdeas }: SelectedNamesProps) {
   const things = count(ids.length, hasIdeas ? "idea" : "scene");
   return (
     <>
-      <button type="button" onClick={onColor}>
+      <PartColor {...{ story, change, ids }} part={hasIdeas ? "ideas" : "scenes"}>
         Colour {things}
-      </button>
+      </PartColor>
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- so that the arrow keys can scroll it */}
       <section aria-label={`${things} selected`} tabIndex={0} className={styles.names}>
         <ul>

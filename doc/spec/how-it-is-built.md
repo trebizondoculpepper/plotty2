@@ -70,7 +70,7 @@ The owner asked for popular, well-designed components to reuse, so that the app 
 ### Not chosen
 
 - **[visx](https://github.com/airbnb/visx)** for drawing. It is good, free and works with React 19, but it wraps the same d3 mathematics, and nothing has been added to it since June 2026. Using d3 directly leaves one thing less to depend on.
-- **[Base UI](https://base-ui.com/react/overview/about)** for menus and dialogs. It is a close second, also free, without a look, and well maintained. React Aria was chosen when a colour picker was still planned. The [Colours window](shared-windows.md#colours) turned out to be a plain table of buttons.
+- **[Base UI](https://base-ui.com/react/overview/about)** for menus and dialogs. It is a close second, also free, without a look, and well maintained. React Aria was chosen when a colour picker was still planned. The [colours](shared-windows.md#colours) turned out to be a plain table of buttons.
 - **[Pragmatic drag and drop](https://atlassian.design/components/pragmatic-drag-and-drop/about)** by Atlassian, which the old app uses. It is smaller and says that it works on phones too, but it builds on the browser's own dragging. It is the one to fall back on.
 
 ### Doubts

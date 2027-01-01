@@ -1,6 +1,6 @@
 # Scenes: accessibility
 
-The [plan and evidence](index.md) for [Scenes](../spec/scenes.md): Overview, Cards and List. The windows that open from it, such as the Scene Inspector, Colours and the tag library, have their own pages or follow in #148.
+The [plan and evidence](index.md) for [Scenes](../spec/scenes.md): Overview, Cards and List. The windows that open from it, such as the Scene Inspector and the tag library, have their own pages or follow in #148.
 
 ## Main journey
 

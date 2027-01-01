@@ -36,6 +36,7 @@ import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
 import { standOf } from "./inspectorPlaces.ts";
 import styles from "./IdeaInspector.module.css";
 import { DirectLinks } from "./DirectLinks.tsx";
+import { PartColor } from "../ui/PartColor.tsx";
 import { IdeaLinks } from "./IdeaLinks.tsx";
 import { IdeaPassages } from "./IdeaPassages.tsx";
 import { Sketch } from "./Sketch.tsx";
@@ -44,7 +45,7 @@ import type { Pen } from "./useDrawing.ts";
 
 interface IdeaInspectorProps extends Pick<
   ViewProps,
-  "story" | "change" | "onOpen" | "onOpenChapter" | "onOpenTag" | "onNoteColor"
+  "story" | "change" | "onOpen" | "onOpenChapter" | "onOpenTag"
 > {
   readonly idea: Idea;
   readonly place: InspectorPlace;
@@ -115,7 +116,7 @@ interface IdeaPartsProps extends Omit<
 
 function IdeaParts(props: IdeaPartsProps) {
   const { story, change, idea, nextType, onMade, pen, onPen } = props;
-  const { onOpen, onOpenChapter, onOpenTag, onNoteColor, onGoTo, onGone } = props;
+  const { onOpen, onOpenChapter, onOpenTag, onGoTo, onGone } = props;
   const { id } = idea;
   const [news, setNews] = useState("");
   const [isAdding, setIsAdding] = useState(false);
@@ -215,9 +216,9 @@ function IdeaParts(props: IdeaPartsProps) {
       />
       <Pictures heading="h3" story={story} change={change} of={id} />
       <div className={styles.row}>
-        <button type="button" onClick={() => onNoteColor(id)}>
+        <PartColor {...{ story, change }} part="ideas" ids={[id]}>
           Colour
-        </button>
+        </PartColor>
         <button
           type="button"
           onClick={() => {

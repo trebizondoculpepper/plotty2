@@ -135,7 +135,6 @@ export function Detail(props: DetailProps) {
         story={story}
         change={change}
         onOpen={onOpen}
-        onSceneColor={props.onSceneColor}
         scene={scene}
         before={own[i - 1]?.id}
         after={own[i + 1]?.id}

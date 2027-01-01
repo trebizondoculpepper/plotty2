@@ -65,8 +65,6 @@ interface NoteProps {
   readonly note: NoteChoice | null;
   readonly onNote: (note: NoteChoice | null) => void;
   readonly onOpenInIdeas: (id: string) => void;
-  /** Opens the colours for a note. */
-  readonly onNoteColor: (id: string) => void;
   /** Whether the column with the notes is open, and what opens or closes it. */
   readonly showsNotes: boolean;
   readonly turnNotes: () => void;
@@ -85,7 +83,6 @@ interface SceneInspectorProps extends Pick<ViewProps, "story" | "change">, NoteP
   readonly onClose: () => void;
   /** Takes the title that the scene had. */
   readonly onDeleted: (title: string) => void;
-  readonly onColor: (id: string) => void;
 }
 
 const LIMITS = { min: { width: 320, height: 160 }, max: { width: 1000, height: 1000 } };
@@ -99,7 +96,6 @@ export function SceneInspector({
   focusCount,
   onClose,
   onDeleted,
-  onColor,
   onInspectIdea,
   ...notes
 }: SceneInspectorProps) {
@@ -129,10 +125,11 @@ export function SceneInspector({
           dot={
             paint && (
               <ColorDot
+                {...{ story, change, id: scene.id }}
+                part="scenes"
                 name="this scene"
                 color={scene.color}
                 paint={paint}
-                onClick={() => onColor(scene.id)}
               />
             )
           }
@@ -155,7 +152,7 @@ interface SceneFieldsProps extends Pick<ViewProps, "story" | "change">, NoteProp
 }
 
 function SceneFields(props: SceneFieldsProps) {
-  const { story, change, scene, onDeleted, note, onNote, onOpenInIdeas, onNoteColor } = props;
+  const { story, change, scene, onDeleted, note, onNote, onOpenInIdeas } = props;
   const { showsNotes, turnNotes, wantedText } = props;
   const { id, title, chapter, prompt, precis, text } = scene;
   const keep = (words: Partial<SceneWords>, named?: readonly string[]) =>
@@ -333,7 +330,6 @@ function SceneFields(props: SceneFieldsProps) {
               chosen={note}
               onChoose={onNote}
               onOpenInIdeas={onOpenInIdeas}
-              onColor={onNoteColor}
               onReattach={reattach}
               onGone={(words) => {
                 setSaid(words);

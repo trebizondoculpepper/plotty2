@@ -1,14 +1,3 @@
-.color {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-}
-
-.color > div {
-  width: 100%;
-  max-width: 400px;
-}
-
 .swatch {
   display: inline-block;
   width: 16px;

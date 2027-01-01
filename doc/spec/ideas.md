@@ -13,7 +13,7 @@ The view has four areas: the tools at the top, the board, a row below it with wh
 - The new card lands at a random spot in the part of the board that can be seen, at least 20 pixels from its edges.
 - With no cards the board says "No ideas yet. Type one above."
 
-The colours of the types are in [Appearance](appearance.md#ideas). A card can have a colour of its own from the Colours window, which then says "Idea" instead of "Scene". The type stays as it was. "Automatic colour" goes back to the type's colour.
+The colours of the types are in [Appearance](appearance.md#ideas). A card can have a colour of its own from the [labels](shared-windows.md#colours). The type stays as it was. "Automatic colour" goes back to the type's colour.
 
 ### From a passage
 
@@ -54,7 +54,7 @@ Tidy up and Shuffle are each one step of Undo.
 - From the keyboard, `Return` selects the card that has the focus, also while "Select several" is ticked, and again opens its Inspector. `Space` adds or removes it. By touch, while "Select several" is ticked, a tap adds or removes a card.
 - With two cards selected that aren't linked, "Link 2 cards" [links](#linking-ideas) them.
 - With two or more cards selected, "Resolve N cards" [resolves](#resolved) them all.
-- With two or more cards selected, "Colour" opens the [Colours window](shared-windows.md#colours) for them. For one, "Colour" is in its menu and its Inspector.
+- With two or more cards selected, "Colour" opens the [colours](shared-windows.md#colours) for them. For one, "Change colour" is in its menu, and "Colour" in its Inspector.
 - What can be done with the selected cards stands in a row below the board, so that nothing moves under the pointer when a card is selected. It keeps its height while a card is dragged, so that the places to drop it stay where they are. For one card it has "Idea Inspector" and "Move to…". With none it says "Click or tap a card to select it. A double click opens it, to write or sketch on it."
 - With two or more cards selected, "Merge N cards" makes one new card: the words of all of them on lines of their own, in the order they were selected, their sketches on top of each other, and the type, colour and place of the first. It also gets their tags, and the scenes and tags that they became. The originals are under [Resolved](#resolved), with "Merged" as the reason. An eraser stroke of a later one also takes away from those before it. If the sketches together are too large, only that of the first idea that has one is kept. A line says "N ideas merged. The first ones are under Resolved, and Undo brings them back."
 
@@ -144,7 +144,7 @@ From the idea it goes the other way. Its [Inspector](#the-idea-inspector) has th
 
 **"Add note…"** is the one way to write down something about one of these, and what it makes is an idea. It is in the menu of a scene and of a chapter, in their Inspectors under [Linked ideas](#linked-ideas), and in the [Tag Inspector](tags.md#the-tag-inspector) under "On ideas". The [Jotter](finding.md#each-note-is-an-idea) and the card of a scene have the same as "Add note" in their list of notes, and the book has it only there. Words of a précis or a main text have ["+ Add note"](writing-text.md#a-note-on-a-passage-becomes-an-idea), which opens the note beside them at once.
 
-The window "Note on “The flight”" has one [note field](writing-text.md) and the buttons "Save" and "Cancel". It has no text colour, since the window Colours can't be used while it is open.
+The window "Note on “The flight”" has one [note field](writing-text.md) and the buttons "Save" and "Cancel". Of the colours for words it has only the quick ones, since it is for a short note.
 
 - **"Save"** makes one idea of the type Event, [without a place](#ideas-without-a-place) on the board, and links it to the scene or chapter, or gives it the tag. Both are one step for Undo. Its first line is its title, as of every idea.
 - **"Save" without words** makes nothing and closes the window, as "Cancel" and `Escape` do. A click outside doesn't close it, since what was typed would be lost.

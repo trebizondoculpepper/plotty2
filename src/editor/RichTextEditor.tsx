@@ -3,7 +3,6 @@ import { createNodeFromContent, type Editor } from "@tiptap/core";
 import { Node } from "@tiptap/pm/model";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import {
-  use,
   useEffect,
   useEffectEvent,
   useId,
@@ -18,7 +17,6 @@ import type { Passage, PassageNote } from "../model/passages.ts";
 import type { NameFinder, Suggestion } from "../model/findNames.ts";
 import type { RichText } from "../model/story.ts";
 import { useSwitch } from "../state/useSwitch.ts";
-import { TextColoringContext } from "./coloring.ts";
 import { extensions } from "./extensions.ts";
 import { NameBox, NameSwitches, Suggestions, type NamedTag } from "./NameBox.tsx";
 import {
@@ -90,6 +88,8 @@ interface RichTextEditorProps {
   readonly size: "page" | "note" | "paper";
   /** Whether quotes and dashes can be turned as they are typed. Without it, all but notes have that. */
   readonly hasSmartQuotes?: boolean;
+  /** Whether it has all colours for words, and not only the quick ones. */
+  readonly hasPickers?: boolean;
   /** The id of what else a screen reader says about it. */
   readonly describedBy?: string;
   /** What is wrong with it, by the id of the words that say so. */
@@ -118,6 +118,7 @@ export function RichTextEditor({
   onChange,
   size,
   hasSmartQuotes = size !== "note",
+  hasPickers = true,
   describedBy,
   problem,
   isFirst = false,
@@ -132,7 +133,6 @@ export function RichTextEditor({
   const header = useRef<HTMLDivElement>(null);
   const height = useHeight(header);
   const [smart, turnSmart] = useSwitch("smart-quotes", true);
-  const coloring = use(TextColoringContext);
   const [made] = useState(() => extensions(placeholder));
   /** What the story had last, as far as the editor knows. */
   const known = useRef(value);
@@ -143,8 +143,6 @@ export function RichTextEditor({
   const isNote = (id: string) => passages?.known.includes(id) ?? false;
   const clean = (html: string) =>
     cleanRichText(html, { passages: (id) => (isNote(id) ? id : null) });
-
-  const field = (which: Editor) => ({ editor: which, hasHighlights: size !== "note" });
 
   const listId = useId();
   const [showsAll, setShowsAll] = useState(false);
@@ -235,10 +233,6 @@ export function RichTextEditor({
         class: styles.text,
       },
     },
-    onSelectionUpdate({ editor: which }) {
-      // The Undo button changes a text too, which says nothing about what the author selects.
-      if (which.isFocused) coloring?.onSelect(field(which), !which.state.selection.empty);
-    },
     onUpdate({ editor: changed, transaction }) {
       known.current = clean(changed.getHTML());
       const accepted = acceptedBy(transaction);
@@ -324,9 +318,6 @@ export function RichTextEditor({
   const toChoose = phrases.filter((name) => name.tags.length > 1 && !name.tags.some(isLinked));
   const meant = (ids: readonly string[]) => tags.filter(({ id }) => ids.includes(id));
 
-  const onGone = useEffectEvent((which: Editor) => coloring?.onGone(which));
-  useEffect(() => () => onGone(editor), [editor]);
-
   const find = () => selectedPassage(editor, isNote);
   const goTo = (id: string) => goToPassage(editor, id);
   /** Does something with the selected words, or gives the hint why it can't. */
@@ -354,7 +345,7 @@ export function RichTextEditor({
             return "";
           })
         }
-        onColor={coloring && ((withKeys) => coloring.onOpen(field(editor), withKeys))}
+        colors={!hasPickers ? [] : size === "note" ? ["text"] : ["text", "highlight"]}
         names={
           phrases.length > 0 && (
             <button type="button" aria-expanded={showsAll} onClick={() => setShowsAll(!showsAll)}>

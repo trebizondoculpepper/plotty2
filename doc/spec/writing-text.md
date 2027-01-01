@@ -10,15 +10,16 @@ There are three sizes of the same editor:
 
 ## Tools
 
-| Tool      | What it does                                                                                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **B I U** | Bold, italic, underline. Also `Cmd`+`B`, `I` and `U`. Pressing again takes it off                                                                                 |
-| **•**     | Turns the paragraphs into a bulleted list, or back                                                                                                                |
-| **1.**    | The same with a numbered list                                                                                                                                     |
-| **A**     | Opens the [Colours window](shared-windows.md#colours) on Text                                                                                                     |
-| **▸**     | Shows or hides a strip of six quick colours beside A: Default, Red, Green, Blue, Purple and Grey. Whether it shows is remembered on this device. It starts hidden |
-| **Clear** | Takes the formatting off the selected words                                                                                                                       |
-| **“”**    | Turns smart quotes on or off. It starts on and is remembered on this device                                                                                       |
+| Tool            | What it does                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **B I U**       | Bold, italic, underline. Also `Cmd`+`B`, `I` and `U`. Pressing again takes it off                                                                                 |
+| **•**           | Turns the paragraphs into a bulleted list, or back                                                                                                                |
+| **1.**          | The same with a numbered list                                                                                                                                     |
+| **Text colour** | The [colours](shared-windows.md#colours) for the selected words                                                                                                   |
+| **Highlight**   | The colours for what is behind the selected words. Only in a main text                                                                                            |
+| **▸**           | Shows or hides a strip of six quick colours beside A: Default, Red, Green, Blue, Purple and Grey. Whether it shows is remembered on this device. It starts hidden |
+| **Clear**       | Takes the formatting off the selected words                                                                                                                       |
+| **“”**          | Turns smart quotes on or off. It starts on and is remembered on this device                                                                                       |
 
 - Tools act on the selection and keep it. The page keeps the focus.
 - In a list, `Tab` moves an item in and `Shift`+`Tab` moves it out. Elsewhere `Tab` leaves the editor.

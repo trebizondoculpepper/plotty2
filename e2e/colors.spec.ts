@@ -1,11 +1,4 @@
-import {
-  chapterBox,
-  chapterChooser,
-  chapterList,
-  chooseChapters,
-  closeChapterList,
-} from "./chapterBar.ts";
-import { expectAutosaved } from "./autosaved.ts";
+import { chapterChooser, chapterList, closeChapterList } from "./chapterBar.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
@@ -14,18 +7,20 @@ import { hsl } from "../src/theme/colors.ts";
 import { expectAccessible } from "./accessible.ts";
 import { inspectIdea } from "./inspector.ts";
 import { example, openScenes } from "./scenes.ts";
-import { chooseInMenu } from "./open.ts";
+import { chooseInMenu, expectCan } from "./open.ts";
+import { pick, picker } from "./picker.ts";
 
 const PINK = hsl(325, 72, 77);
 const BLUE = hsl(215, 72, 93);
+const PINK_NAME = "Deep pink";
+const BLUE_NAME = "Pale blue";
+const TEXT_COLOR = "Text colour of the selected words";
+const HIGHLIGHT = "Highlight of the selected words";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const row = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
-const sheet = (page: Page) => page.getByRole("region", { name: "Colours", exact: true });
-const swatch = (page: Page, name: string) => sheet(page).getByRole("button", { name, exact: true });
-const pink = (page: Page) => swatch(page, "Deep pink");
-const blue = (page: Page) => swatch(page, "Pale blue");
-const part = (page: Page, name: string) => sheet(page).getByRole("tab", { name });
+const swatch = (page: Page, name: string) =>
+  page.getByRole("dialog").getByRole("button", { name, exact: true });
 const view = (page: Page, name: string) =>
   page.getByRole("tablist", { name: "Views" }).getByRole("tab", { name });
 const edit = (page: Page) => page.getByRole("region", { name: "Scene Inspector" });
@@ -71,17 +66,12 @@ test.describe("on a wide screen", () => {
   }) => {
     await openScenes(page);
     const before = await drawn(page, '[data-scene="sash"]', "backgroundColor");
-    // Nothing was clicked yet, so there is nothing to colour.
-    await button(page, "Colour of Home").click();
-    await part(page, "Scene").click();
-    await expect(sheet(page)).toContainText("Click a scene to choose what to recolour");
-    await expect(pink(page)).toHaveAttribute("aria-disabled", "true");
-    await expectAccessible(page);
     await row(page, "Ash").click({ position: { x: 100, y: 4 } });
-    await expect(sheet(page)).toContainText("Recolouring: Ash");
+    const dot = button(page, "Colour of the scene clicked last");
+    await dot.click();
     await expect(swatch(page, "Automatic colour")).toHaveAttribute("aria-pressed", "true");
-    await pink(page).click();
-    await expect(pink(page)).toHaveAttribute("aria-pressed", "true");
+    await expectAccessible(page);
+    await pick(page, "Colour of Ash", PINK_NAME);
     expectNear(await drawn(page, '[data-scene="sash"]', "backgroundColor"), channels(PINK));
     await row(page, "Snow").click({ position: { x: 100, y: 4 } });
     expectNear(await drawn(page, '[data-scene="sash"]', "borderTopColor"), channels(PINK, 0.7));
@@ -97,42 +87,79 @@ test.describe("on a wide screen", () => {
     expectNear(await drawn(page, 'g[data-scene="sash"] > path', "fill"), channels(PINK));
     await expectAccessible(page);
 
-    // The same colour again takes it off, and so does the button.
     await page.clock.runFor(1000);
-    await pink(page).click();
     await view(page, "Scenes").click();
     await button(page, "Overview").click();
+    await dot.click();
+    await expect(swatch(page, PINK_NAME)).toHaveAttribute("aria-pressed", "true");
+    // The one that is on stays on.
+    await pick(page, "Colour of Ash", PINK_NAME);
+    expect(await own(page, '[data-scene="sash"]')).toBe(PINK);
+    await dot.click();
+    await pick(page, "Colour of Ash", "Automatic colour");
     expect(await drawn(page, '[data-scene="sash"]', "backgroundColor")).toEqual(before);
     await undo(page);
     expect(await own(page, '[data-scene="sash"]')).toBe(PINK);
-    await page.clock.runFor(1000);
-    await swatch(page, "Automatic colour").click();
-    expect(await drawn(page, '[data-scene="sash"]', "backgroundColor")).toEqual(before);
   });
 
-  test("all selected scenes change, or only the one whose dot is pressed", async ({ page }) => {
+  test("a dot changes its own scene, and the button for the selection all of it", async ({
+    page,
+  }) => {
     await openScenes(page);
     await row(page, "Rose").click({ position: { x: 100, y: 4 } });
     // Beside the title, since a field would keep the key.
     await row(page, "Ash").click({ position: { x: 3, y: 3 }, modifiers: ["ControlOrMeta"] });
     await button(page, "Scene Inspector").click();
     await edit(page).getByRole("button", { name: "Colour of this scene" }).click();
-    await expect(sheet(page)).toContainText("Recolouring: 2 scenes");
-    await blue(page).click();
+    await pick(page, "Colour of Ash", BLUE_NAME);
     expect(await own(page, '[data-scene="sash"]')).toBe(BLUE);
-    expect(await own(page, '[data-scene="srose"]')).toBe(BLUE);
-    await undo(page);
-    await expect(page.locator('main [data-paint="own"]')).toHaveCount(0);
+    await expect(page.locator('main [data-scene][data-paint="own"]')).toHaveCount(1);
+    await expect(page.locator('main [aria-selected="true"][data-scene]')).toHaveCount(2);
+    await page.clock.runFor(1000);
 
+    await button(page, "Colour 2 scenes").click();
+    // They differ, so none is on.
+    await expect(picker(page, "Colour of 2 scenes").locator('[aria-pressed="true"]')).toHaveCount(
+      0,
+    );
+    await expect(swatch(page, "Automatic colour")).toBeFocused();
+    await expectAccessible(page);
+    await pick(page, "Colour of 2 scenes", PINK_NAME);
+    expect(await own(page, '[data-scene="sash"]')).toBe(PINK);
+    expect(await own(page, '[data-scene="srose"]')).toBe(PINK);
+    await undo(page);
+    expect(await own(page, '[data-scene="sash"]')).toBe(BLUE);
+    expect(await own(page, '[data-scene="srose"]')).toBe("");
     await button(page, "Close Scene Inspector").click();
 
-    // In Detail the dot of a card is about that card, whatever was clicked before.
+    // In Detail the dot of a card is about that card, and doesn't make it the one clicked last.
     await button(page, "Detail").click();
     await button(page, "Colour of Snow").click();
-    await expect(sheet(page)).toContainText("Recolouring: Snow");
-    await pink(page).click();
-    await expect(page.locator('main article[data-paint="own"]')).toHaveCount(1);
+    await pick(page, "Colour of Snow", PINK_NAME);
+    await expect(button(page, "Colour of Snow")).toBeFocused();
     expect(await own(page, 'article[data-scene="ssnow"]')).toBe(PINK);
+    await expect(page.locator('main article[data-paint="own"]')).toHaveCount(2);
+  });
+
+  test("a click or Escape outside changes nothing, and two Inspectors keep their own", async ({
+    page,
+  }) => {
+    await openScenes(page);
+    await row(page, "Ash").click({ position: { x: 100, y: 4 } });
+    const dot = button(page, "Colour of the scene clicked last");
+    await dot.click();
+    await page.mouse.click(700, 900);
+    await expect(picker(page, "Colour of Ash")).toHaveCount(0);
+    await expect(dot).toBeFocused();
+    await button(page, "Scene Inspector").click();
+    const own = edit(page).getByRole("button", { name: "Colour of this scene" });
+    await own.press("Enter");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Escape");
+    await expect(picker(page, "Colour of Ash")).toHaveCount(0);
+    await expect(own).toBeFocused();
+    await expect(edit(page)).toBeVisible();
+    await expectCan(page, "Undo", false);
   });
 
   test("a chapter has a colour on its tab and its headings, and its scenes don't", async ({
@@ -140,10 +167,8 @@ test.describe("on a wide screen", () => {
   }) => {
     await openScenes(page);
     await button(page, "Colour of Storm").click();
-    await expect(part(page, "Chapter")).toHaveAttribute("aria-selected", "true");
-    await expect(sheet(page)).toContainText("Recolouring: Storm");
     await expect(swatch(page, "No colour")).toHaveAttribute("aria-pressed", "true");
-    await blue(page).click();
+    await pick(page, "Colour of Storm", BLUE_NAME);
     const colored = chapterList(page).locator('[data-paint="own"]');
     await chapterChooser(page).click();
     await expect(colored).toHaveCount(1);
@@ -153,22 +178,13 @@ test.describe("on a wide screen", () => {
     expect(await own(page, '[data-column="cstorm"] header')).toBe(BLUE);
     await expectAccessible(page);
 
-    // The chapter bar chooses too, and then several can change.
-    await chooseChapters(page, "Arrival");
-    await expect(sheet(page)).toContainText("Recolouring: Arrival");
-    await chooseChapters(page, "Arrival", "Home");
-    await expect(sheet(page)).toContainText("Recolouring: 2 chapters");
-    await pink(page).click();
-    await chapterChooser(page).click();
-    await expect(colored).toHaveCount(3);
-    await chapterBox(page, "All chapters").check();
-    await closeChapterList(page);
-    await expect(sheet(page)).toContainText("Choose a chapter, or press");
+    for (const name of ["Arrival", "Home"]) {
+      await button(page, `Colour of ${name}`).click();
+      await pick(page, `Colour of ${name}`, PINK_NAME);
+    }
     await button(page, "Detail").click();
     await expect(page.locator('[data-paint="own"]:is(h2, :has(> h2))')).toHaveCount(3);
     await expectAccessible(page);
-    // The window can lie over the gear of the wheel.
-    await sheet(page).getByRole("button", { name: "Close" }).click();
     await view(page, "Wheel").click();
     await chooseLayout(page, "By chapter");
     await expect(page.locator('[data-paint="own"]:is(h2, :has(> h2))')).toHaveCount(3);
@@ -179,46 +195,59 @@ test.describe("on a wide screen", () => {
     await openScenes(page, withText());
     await row(page, "Ash").click({ position: { x: 100, y: 4 } });
     await button(page, "Scene Inspector").click();
-    await button(page, "Colour of the scene clicked last").click();
-    await expect(part(page, "Scene")).toHaveAttribute("aria-selected", "true");
+    const tool = (name: string) =>
+      edit(page)
+        .getByRole("toolbar", { name: "Format of Main text" })
+        .getByRole("button", { name, exact: true });
+    const selection = () => page.evaluate(() => getSelection()?.toString());
+    await main(page).click();
+    await page.keyboard.press("ControlOrMeta+ArrowUp");
+    await page.keyboard.press("Home");
+    await tool("Text colour").click();
+    await expect(edit(page)).toContainText("Select some words first");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
     await main(page)
       .getByText("Slow")
       .dblclick({ position: { x: 30, y: 8 } });
-    await expect(part(page, "Text")).toHaveAttribute("aria-selected", "true");
-    await expect(sheet(page)).toContainText("Recolouring: selected text");
-    await swatch(page, "Red").click();
+    await tool("Text colour").click();
+    const marked = () =>
+      page.evaluate(() => [...(CSS.highlights.get("words-to-color") ?? [])].map(String));
+    expect(await marked()).toEqual(["Slow"]);
+    await expectAccessible(page);
+    await pick(page, TEXT_COLOR, "Red");
+    expect(await marked()).toEqual([]);
     await expect(main(page).locator('span[style*="color"]')).toHaveText("Slow");
     await expect(main(page)).toBeFocused();
-    await expect(swatch(page, "Red")).toHaveAttribute("aria-pressed", "true");
-    await swatch(page, "Teal").click();
-    await expect(swatch(page, "Teal")).toHaveAttribute("aria-pressed", "true");
-    expect(await page.evaluate(() => getSelection()?.toString())).toBe("Slow");
+    await expect.poll(selection).toBe("Slow");
+    await tool("Text colour").click();
+    await expect(swatch(page, "Red")).toBeFocused();
+    await pick(page, TEXT_COLOR, "Teal");
+    await tool("Highlight").click();
     await expectAccessible(page);
-    await part(page, "Highlight").click();
-    await expect(sheet(page)).toContainText("Highlighting: selected text");
-    await swatch(page, "Yellow, shade 1 of 3").click();
+    await pick(page, HIGHLIGHT, "Yellow, shade 1 of 3");
     await expect(main(page).locator('span[style*="background-color"]')).toHaveText("Slow");
-    await swatch(page, "No highlight").click();
+    await expect.poll(selection).toBe("Slow");
+    await tool("Highlight").click();
+    await pick(page, HIGHLIGHT, "No highlight");
     await expect(main(page).locator('span[style*="background-color"]')).toHaveCount(0);
-    await part(page, "Text").click();
-    await swatch(page, "Default").click();
+    await expect(main(page).locator('span[style*="color"]')).toHaveText("Slow");
+    await tool("Text colour").click();
+    await pick(page, TEXT_COLOR, "Default");
     await expect(main(page).locator("span[style]")).toHaveCount(0);
+    // What is typed now takes the place of the words that are still selected.
+    await expect(main(page)).toBeFocused();
+    await expect.poll(selection).toBe("Slow");
+    await page.keyboard.type("Thick");
+    await expect(main(page)).toHaveText("Thick fog came.");
 
     // A précis can't have highlights.
-    const precis = edit(page).getByRole("textbox", { name: "Précis" });
-    await precis.click();
-    await page.keyboard.type("Fog");
-    await page.keyboard.press("ControlOrMeta+a");
-    await part(page, "Highlight").click();
-    await expect(sheet(page)).toContainText("Select words in a main text to highlight them");
-    await button(page, "Close Scene Inspector").click();
-    await row(page, "Snow").click({ position: { x: 100, y: 4 } });
-    await expect(sheet(page)).toContainText("Recolouring: Snow");
+    const precis = edit(page).getByRole("toolbar", { name: "Format of Précis" });
+    await expect(precis.getByRole("button", { name: "Text colour" })).toHaveCount(1);
+    await expect(precis.getByRole("button", { name: "Highlight" })).toHaveCount(0);
   });
 
-  test("A in the tools opens the window for its words, also with the keyboard", async ({
-    page,
-  }) => {
+  test("words are coloured with the keys alone", async ({ page }) => {
     await openScenes(page, withText());
     await row(page, "Ash").click({ position: { x: 100, y: 4 } });
     await button(page, "Scene Inspector").click();
@@ -227,13 +256,7 @@ test.describe("on a wide screen", () => {
       .dblclick({ position: { x: 30, y: 8 } });
     const tool = edit(page)
       .getByRole("toolbar", { name: "Format of Main text" })
-      .getByRole("button", { name: "A, colours" });
-    await tool.click();
-    await expect(sheet(page)).toContainText("Recolouring: selected text");
-    await expect(main(page)).toBeFocused();
-    await button(page, "Close Colours").click();
-    await expect(sheet(page)).toHaveCount(0);
-
+      .getByRole("button", { name: "Text colour" });
     await tool.focus();
     await page.keyboard.press("Enter");
     await expect(swatch(page, "Default")).toBeFocused();
@@ -247,8 +270,7 @@ test.describe("on a wide screen", () => {
     await page.keyboard.press("Home");
     await page.keyboard.press("Enter");
     await expect(main(page).locator('span[style*="color"]')).toHaveText("Slow");
-    await page.keyboard.press("Escape");
-    await expect(sheet(page)).toHaveCount(0);
+    await expect(picker(page, TEXT_COLOR)).toHaveCount(0);
     await expect(tool).toBeFocused();
     await expect(edit(page)).toBeVisible();
   });
@@ -266,34 +288,16 @@ test.describe("on a wide screen", () => {
     await idea("Moth").click();
     await inspectIdea(page, idea("Moth"));
     await button(page, "Colour").click();
-    await expect(part(page, "Idea")).toHaveAttribute("aria-selected", "true");
-    await expect(sheet(page)).toContainText("Recolouring: 1 idea");
-    await button(page, "Close Colours").click();
+    await expect(picker(page, "Colour of Moth")).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(button(page, "Colour")).toBeFocused();
     await idea("Lamp").click({ modifiers: ["Shift"] });
     await selected.getByRole("button", { name: "Colour", exact: true }).click();
-    await expect(sheet(page)).toContainText("Recolouring: 2 ideas");
-    await pink(page).click();
+    await pick(page, "Colour of 2 ideas", PINK_NAME);
     await expect(page.locator('.react-flow__node [data-paint="own"]')).toHaveCount(2);
     await expectAccessible(page);
     await undo(page);
     await expect(page.locator('.react-flow__node [data-paint="own"]')).toHaveCount(0);
-  });
-
-  test("the window and the colours are there after a reload", async ({ page }) => {
-    await openScenes(page);
-    await button(page, "Colour of Home").click();
-    await pink(page).click();
-    await page.clock.runFor(3000);
-    await expectAutosaved(page);
-    await page.reload();
-    await expect(sheet(page)).toBeVisible();
-    await chapterChooser(page).click();
-    await expect(page.locator('[data-chapter="chome"]')).toHaveAttribute("data-paint", "own");
-    await closeChapterList(page);
-    // Nothing on this page opened it, so the focus can't go back there.
-    await button(page, "Close Colours").click();
-    await expect(view(page, "Scenes")).toBeFocused();
   });
 
   test("a dark colour in a file is shown pale enough to read on", async ({ page }) => {
@@ -316,13 +320,15 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   test("a finger chooses a colour", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
     await openScenes(page);
     await button(page, "Detail").tap();
     await button(page, "Colour of Ash").tap();
-    await expect(sheet(page)).toContainText("Recolouring: Ash");
+    await expect(picker(page, "Colour of Ash")).toBeInViewport({ ratio: 1 });
     await expectAccessible(page);
-    await pink(page).tap();
+    await swatch(page, PINK_NAME).tap();
     expect(await own(page, 'article[data-scene="sash"]')).toBe(PINK);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await expect(picker(page, "Colour of Ash")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 });

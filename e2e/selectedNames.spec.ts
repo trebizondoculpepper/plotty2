@@ -45,8 +45,7 @@ test("every selected scene shows with its own title and colour", async ({ page }
   // The button colours all that are named.
   await bar(page).getByRole("button", { name: "Colour 3 scenes" }).focus();
   await page.keyboard.press("Enter");
-  const colors = page.getByRole("region", { name: "Colours" });
-  await expect(colors).toContainText("3 scenes");
+  await expect(page.getByRole("dialog", { name: "Colour of 3 scenes" })).toBeVisible();
   await page.keyboard.press("Escape");
 
   await add(page, "srose");

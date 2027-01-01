@@ -8,7 +8,7 @@ The [tag filter](shared-windows.md#tag-filter) is above both. The view follows t
 
 The board reads down one column and then on to the next at its right. Chapters run from left to right, and time runs from top to bottom in each.
 
-Each chapter is a column, 280 pixels wide, in the order of the story. When only one chapter shows, its column may be up to 640 wide. The heading has a "⋮⋮" grip, the chapter's title, a square button for its colour, which opens [Colours](shared-windows.md#colours) on that chapter, and the number of scenes. The column holds the chapter's scenes in story order.
+Each chapter is a column, 280 pixels wide, in the order of the story. When only one chapter shows, its column may be up to 640 wide. The heading has a "⋮⋮" grip, the chapter's title, a square button for its colour, which opens the [colours](shared-windows.md#colours) for that chapter, and the number of scenes. The column holds the chapter's scenes in story order.
 
 **The columns stand in two groups.** "In the book" begins at the left edge. "Unplaced" ends at the right edge, and grows leftward. Each has its name in small letters above it and a tint of its own, made from the colours of the skin, and the colour that an author gives a chapter stays as it is. Between them is what is left of the width. When there isn't enough, both groups scroll sideways together. A screen reader finds each as a region with that name.
 

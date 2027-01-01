@@ -195,7 +195,6 @@ export function Overview(props: ViewProps) {
       chapter={chapter}
       scenes={inColumn(chapter.id)}
       isFolded={isFolded(chapter.id)}
-      onColor={() => props.onChapterColor(chapter.id)}
       onChapterMenu={props.onChapterMenu}
       onFold={canFold ? () => fold(chapter.id) : null}
       onStep={(by) => step(chapter.id, by)}

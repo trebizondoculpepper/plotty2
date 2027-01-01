@@ -345,7 +345,7 @@ for (const width of [1280, 320]) {
     const orange = await paint();
     for (const color of ["Deep blue", "No colour"]) {
       await openChapterMenu(page, "Storm");
-      await page.getByRole("menuitem", { name: /^Colour: / }).click();
+      await page.getByRole("menuitem", { name: /^Change colour: / }).click();
       await page.getByRole("menuitemradio", { name: color, exact: true }).click();
       await expect(page.getByRole("menu")).toHaveCount(0);
       if (color === "No colour") await expect.poll(paint).toBe(orange);

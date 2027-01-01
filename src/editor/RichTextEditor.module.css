@@ -36,6 +36,18 @@
   vertical-align: middle;
 }
 
+/* A line below the letter, and a field behind it. */
+.letter {
+  border-bottom: 3px solid var(--action);
+}
+
+.highlight {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--action);
+  color: var(--action-text);
+}
+
 .text {
   box-sizing: border-box;
   border: 1px solid var(--text-quiet);
@@ -95,7 +107,8 @@
 }
 
 /* A part of a longer page, which has the look. */
-.paper:not(:focus-within) .head {
+/* The focus is in the colours while they are open, which stand beside a button in here. */
+.paper:not(:focus-within, :has([data-picking="true"])) .head {
   display: none;
 }
 
@@ -202,6 +215,11 @@
   position: relative;
   min-width: 0;
   anchor-scope: --names;
+}
+
+.field ::highlight(words-to-color) {
+  background-color: var(--action);
+  color: var(--action-text);
 }
 
 .anchor {

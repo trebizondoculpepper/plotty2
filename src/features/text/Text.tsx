@@ -414,7 +414,6 @@ export function Text(props: ViewProps) {
                       change={change}
                       onOpen={onOpen}
                       onIdea={props.onIdea}
-                      onNoteColor={props.onNoteColor}
                       hasNotes={noted.has(each.scene.id)}
                       noteAbove={notesAbove.get(each.scene.id) ?? null}
                       note={note}
@@ -457,7 +456,6 @@ export function Text(props: ViewProps) {
           story={story}
           change={change}
           onOpenInIdeas={props.onIdea}
-          onColor={props.onNoteColor}
           onPassage={(scene, of) => {
             const parts = sceneParts.current.get(scene.id);
             // The scene can be one that doesn't show in the text.
@@ -538,7 +536,7 @@ interface SceneParts {
 interface SceneTextProps
   extends
     ReadScene,
-    Pick<ViewProps, "story" | "change" | "onOpen" | "onIdea" | "onNoteColor" | "onCurrent">,
+    Pick<ViewProps, "story" | "change" | "onOpen" | "onIdea" | "onCurrent">,
     Pick<MarginNotesProps, "isDetached" | "onDetached" | "onDetach"> {
   /** Where each scene puts its own, by its id. */
   readonly parts: RefObject<Map<string, SceneParts>>;
@@ -751,7 +749,6 @@ function SceneText(props: SceneTextProps) {
             covered={covered}
             onRoom={setRoom}
             onOpenInIdeas={props.onIdea}
-            onColor={props.onNoteColor}
             onReattach={(id) => {
               const problem = reattach(id);
               if (problem !== null) showHint(problem);

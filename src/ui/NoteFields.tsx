@@ -7,14 +7,13 @@ import { attempt } from "../state/attempt.ts";
 import { unlinkFromPassage } from "./ideaActions.ts";
 import type { ViewProps } from "../view.ts";
 import styles from "./NoteFields.module.css";
+import { PartColor } from "./PartColor.tsx";
 import { Said } from "./Said.tsx";
 import { useSaid } from "./useSaid.ts";
 import { WebLinks } from "./WebLinks.tsx";
 
 export interface NoteActions {
   readonly onOpenInIdeas: (id: string) => void;
-  /** Opens the colours for a note. */
-  readonly onColor: (id: string) => void;
   /** Gets the id of the passage. */
   readonly onReattach: (id: string) => void;
   /** Called when a note is unlinked, resolved or deleted, whose button had the focus. Gets the words for it. */
@@ -94,13 +93,14 @@ export function NoteFields({ story, change, note, isAlone = false, ...actions }:
             Re-attach
           </button>
         )}
-        <button
-          type="button"
-          aria-label={`Colour of the note on ${passage}`}
-          onClick={() => actions.onColor(id)}
+        <PartColor
+          {...{ story, change }}
+          part="ideas"
+          ids={[id]}
+          label={`Colour of the note on ${passage}`}
         >
           Colour
-        </button>
+        </PartColor>
         <button
           type="button"
           aria-label={`Open in Ideas: the note on ${passage}`}

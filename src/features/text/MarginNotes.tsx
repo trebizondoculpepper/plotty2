@@ -117,7 +117,7 @@ export function MarginNotes(props: MarginNotesProps) {
           >
             {isOpen ? (
               <OpenNote
-                {...{ story, change, onOpenInIdeas: props.onOpenInIdeas, onColor: props.onColor }}
+                {...{ story, change, onOpenInIdeas: props.onOpenInIdeas }}
                 {...{ onReattach: props.onReattach, onGone: props.onGone, onRoom, hint }}
                 isAtPassage={chosen.why !== "margin"}
                 note={note}

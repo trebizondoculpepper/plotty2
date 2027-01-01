@@ -329,7 +329,7 @@ test("a chapter has a menu, which changes no selection", async ({ page }) => {
     "Chapter Inspector",
     "Add note…",
     "Link existing idea…",
-    /^Colour/,
+    /^Change colour/,
     "Move earlier",
     "Move later",
     "Move to…",
@@ -373,7 +373,7 @@ test("the chapters on the wheel have the same menu, also with the keys", async (
   await expect(bands.getByRole("button", { name: "Arrival, 2 scenes" })).toBeFocused();
   await expectScenes(page, "Rose", "Ash", "Snow", "Fog");
   await page.keyboard.press("Enter");
-  await page.getByRole("menuitem", { name: "Colour: No colour" }).press("Enter");
+  await page.getByRole("menuitem", { name: "Change colour: No colour" }).press("Enter");
   await page.keyboard.press("Enter");
   await expect(bands.getByRole("button", { name: "Arrival, 2 scenes" })).toBeFocused();
 });

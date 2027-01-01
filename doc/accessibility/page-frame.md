@@ -1,6 +1,6 @@
 # The page around the views: accessibility
 
-The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, choosing chapters, the menu, the kind of story, Export Markdown, the example stories, and opening Colours. What the views share, such as saving, undo and the question before deleting, is in [the last part](#what-the-views-share).
+The [plan and evidence](index.md) for [the page around the views](../spec/page-frame.md). So far it covers coming back to a story, choosing chapters, the menu, the kind of story, Export Markdown, the example stories, and opening the colours. What the views share, such as saving, undo and the question before deleting, is in [the last part](#what-the-views-share).
 
 ## Coming back to the last view
 
@@ -79,24 +79,24 @@ The test is [e2e/chapters.spec.ts](../../e2e/chapters.spec.ts).
 
 One gap stays: when a chapter is ticked, nothing says that "All chapters" isn't any more. The button says the choice once the list is closed.
 
-## The menu, and opening Colours
+## The menu, and opening the colours
 
 > Open the menu. Save the story. Never mind. Clear the filters. Colour this chapter.
 
 ### Actions
 
-| Spoken intent                | Target                                                                                                     | Path                                                                   | Spoken result                                                         | How it is shown |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------- |
-| "Open the menu"              | The button "Menu", the last in the top bar                                                                 | `Return`, `Space` or `↓`, a click or a tap                             | The menu opens on "New story"                                         | Test            |
-| "Download the story"         | "Download story" in the menu, beside "New story", "Upload story", "Export Markdown" and "System settings"  | The arrow keys, `Home`, `End` or the first letters, then `Return`      | What it did as a button. When a window closes, the focus is on "Menu" | Test            |
-| "Never mind"                 | The open menu                                                                                              | `Escape`, or a click beside it                                         | The focus is on "Menu"                                                | Test            |
-| "Clear the filters"          | "Clear filters", which is only there while there is something to clear                                     | `Return`, a click or a tap                                             | "Nothing is filtered now." The focus is on the tab of the open view   | Test            |
-| "Colour this scene"          | "Colour of the scene clicked last"                                                                         | `Return`, a click or a tap                                             | The window Colours takes the focus: "Recolouring: Ash"                | Test            |
-| "Colour these chapters"      | "Colour: No colour" in the menu of a chapter, or "Colour 2 chapters" in that of one of several chosen ones | The same                                                               | The colours open beside it, as in [Colour labels](colors.md)          | Test            |
-| "Which scenes are selected?" | The region "3 scenes selected" in "This view", which lists them                                            | `Tab`, then the arrow keys where it scrolls; reading the list; a swipe | Each title, in a list                                                 | Test            |
-| "Colour them"                | "Colour 3 scenes" before it                                                                                | `Return`, a click or a tap                                             | The window Colours takes the focus: "Recolouring: 3 scenes"           | Test            |
-| "Colour these ideas"         | "Colour" in the region "Selected ideas"                                                                    | The same                                                               | "Recolouring: 1 idea"                                                 | Test            |
-| "Close Colours"              | "Close Colours", or `Escape`                                                                               | The same                                                               | The focus is on what opened it, or on the tab of the open view        | Test            |
+| Spoken intent                | Target                                                                                                                      | Path                                                                   | Spoken result                                                         | How it is shown |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------- |
+| "Open the menu"              | The button "Menu", the last in the top bar                                                                                  | `Return`, `Space` or `↓`, a click or a tap                             | The menu opens on "New story"                                         | Test            |
+| "Download the story"         | "Download story" in the menu, beside "New story", "Upload story", "Export Markdown" and "System settings"                   | The arrow keys, `Home`, `End` or the first letters, then `Return`      | What it did as a button. When a window closes, the focus is on "Menu" | Test            |
+| "Never mind"                 | The open menu                                                                                                               | `Escape`, or a click beside it                                         | The focus is on "Menu"                                                | Test            |
+| "Clear the filters"          | "Clear filters", which is only there while there is something to clear                                                      | `Return`, a click or a tap                                             | "Nothing is filtered now." The focus is on the tab of the open view   | Test            |
+| "Colour this scene"          | "Colour of the scene clicked last"                                                                                          | `Return`, a click or a tap                                             | The dialog "Colour of Ash" takes the focus                            | Test            |
+| "Colour these chapters"      | "Change colour: No colour" in the menu of a chapter, or "Change colour of 2 chapters" in that of one of several chosen ones | The same                                                               | The colours open beside it, as in [Colour labels](colors.md)          | Test            |
+| "Which scenes are selected?" | The region "3 scenes selected" in "This view", which lists them                                                             | `Tab`, then the arrow keys where it scrolls; reading the list; a swipe | Each title, in a list                                                 | Test            |
+| "Colour them"                | "Colour 3 scenes" before it                                                                                                 | `Return`, a click or a tap                                             | The dialog "Colour of 3 scenes" takes the focus                       | Test            |
+| "Colour these ideas"         | "Colour" in the region "Selected ideas"                                                                                     | The same                                                               | The dialog "Colour of 2 ideas"                                        | Test            |
+| "Close the colours"          | `Escape`, or a click outside                                                                                                | The same                                                               | The focus is on what opened it                                        | Test            |
 
 The tests are [e2e/menu.spec.ts](../../e2e/menu.spec.ts), [e2e/colors.spec.ts](../../e2e/colors.spec.ts), [e2e/selectedNames.spec.ts](../../e2e/selectedNames.spec.ts) and [e2e/tagFilter.spec.ts](../../e2e/tagFilter.spec.ts).
 

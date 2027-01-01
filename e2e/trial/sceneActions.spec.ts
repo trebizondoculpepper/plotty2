@@ -47,7 +47,7 @@ test("a right click opens a menu for that scene, which the keys go through", asy
     "Add note…",
     "Link existing idea…",
     /^Stamps/,
-    /^Colour/,
+    /^Change colour/,
     "Move to…",
     "Unplace",
     "Delete",
@@ -94,7 +94,7 @@ test("the menu is for all selected scenes when the scene is one of them", async 
   await scene(page, 3).click({ button: "right" });
   await expect(page.getByRole("menuitem")).toHaveText([
     /^Stamp 3 scenes/,
-    /^Colour 3 scenes/,
+    /^Change colour of 3 scenes/,
     "Move 3 scenes to…",
     "Unplace 2 scenes",
     "Delete 3 scenes",
@@ -106,7 +106,7 @@ test("the menu is for all selected scenes when the scene is one of them", async 
   await scene(page, 3).click({ button: "right" });
   await expect(page.getByRole("menuitem")).toHaveText([
     /^Stamp 3 scenes/,
-    /^Colour 3 scenes/,
+    /^Change colour of 3 scenes/,
     "Move 3 scenes to…",
     "Delete 3 scenes",
   ]);

@@ -216,7 +216,7 @@ An Inspector shows everything about one thing, and changes it. The [Scene Inspec
 | **An Inspector:** everything about one thing                   | The Scene, Chapter, Tag and Idea Inspector                  | In a dock or floating. The page and the others stay usable. It can be collapsed, and keeps what isn't saved                                                                  |
 | **A [dialog](#telling-what-happened):** a question or a choice | "Delete “Storm”?", "Some changes aren’t saved", "New story" | Over everything, and keeps the focus until it is answered or closed. Nothing behind it can be used                                                                           |
 | **The [Jotter](finding.md#jotter):** notes beside the work     | On a scene, a chapter or the book                           | In a dock or floating, with the options of an Inspector. It floats at first, and stays open in every view. It isn’t counted as [the one Inspector](#one-inspector-at-a-time) |
-| **A tool:** used beside the work                               | [Colours and Stamps](shared-windows.md)                     | Always floats, at every width, and the page stays usable. It has no "Keep across tabs", since it belongs to no view                                                          |
+| **A tool:** used beside the work                               | [Stamps](shared-windows.md#stamps)                          | Always floats, at every width, and the page stays usable. It has no "Keep across tabs", since it belongs to no view                                                          |
 
 What belongs to one thing goes into its Inspector, and never into a dialog of its own.
 

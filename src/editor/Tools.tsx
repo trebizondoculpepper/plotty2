@@ -4,6 +4,7 @@ import { useSwitch } from "../state/useSwitch.ts";
 import { NAMED_TEXT_COLORS } from "../theme/palettes.ts";
 import { useHint } from "../ui/useHint.ts";
 import styles from "./RichTextEditor.module.css";
+import { HighlightColor, TextColor } from "./TextColor.tsx";
 
 const QUICK_COLORS = NAMED_TEXT_COLORS.filter(({ name }) =>
   ["Default", "Red", "Green", "Blue", "Purple", "Grey"].includes(name),
@@ -19,8 +20,8 @@ interface ToolsProps {
   readonly onMove?: () => string;
   /** Asks which idea the selected words go to, or gives a hint. */
   readonly onLinkIdea?: () => string;
-  /** Opens the Colours window, and says whether the keyboard asked for it. */
-  readonly onColor: ((withKeys: boolean) => void) | null;
+  /** Which of the colours beside the quick ones it has. */
+  readonly colors: readonly ("text" | "highlight")[];
   /** The button for the names of tags, in a field where they are found. */
   readonly names?: ReactNode;
   /** Not every field has them. */
@@ -34,7 +35,7 @@ export function Tools({
   onAddNote,
   onLinkIdea,
   onMove,
-  onColor,
+  colors: pickers,
   names,
   smartQuotes,
 }: ToolsProps) {
@@ -83,16 +84,8 @@ export function Tools({
       <Tool name="1. Numbered list" on={now.numbers} onUse={() => run().toggleOrderedList().run()}>
         1.
       </Tool>
-      {onColor && (
-        <button
-          type="button"
-          aria-label="A, colours"
-          title="Colours"
-          onClick={({ detail }) => onColor(detail === 0)}
-        >
-          <span aria-hidden="true">A</span>
-        </button>
-      )}
+      {pickers.includes("text") && <TextColor editor={editor} onHint={showHint} />}
+      {pickers.includes("highlight") && <HighlightColor editor={editor} onHint={showHint} />}
       <button type="button" aria-label="Quick colours" aria-expanded={colors} onClick={turnColors}>
         <span aria-hidden="true">{colors ? "◂" : "▸"}</span>
       </button>

@@ -37,7 +37,8 @@ import {
   type Pair,
 } from "../../model/ideaLinks.ts";
 import { hiddenPaths } from "../../model/ideaPaths.ts";
-import type { Idea, Story, StoryEdit } from "../../model/story.ts";
+import { recolor } from "../../model/recolor.ts";
+import type { Color, Idea, Story, StoryEdit } from "../../model/story.ts";
 import { ideaWords, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { Said } from "../../ui/Said.tsx";
@@ -104,7 +105,7 @@ export function Ideas(props: ViewProps) {
 }
 
 function IdeasOnBoard(props: ViewProps) {
-  const { story, change, wantedIdea, madeIdea, onOpen, onSelected, onSelectedColor } = props;
+  const { story, change, wantedIdea, madeIdea, onOpen, onSelected } = props;
   const { ideaColor, onIdeaColor, ideaDraft: text, onIdeaDraft: setText } = props;
   const { ideaType: type, onIdeaType: setType, onInspectIdea } = props;
   const [isGrid, setIsGrid] = useState(false);
@@ -447,13 +448,11 @@ function IdeasOnBoard(props: ViewProps) {
           run: () => afterMenu(() => setLinking({ kind: "to", id })),
         },
         {
-          label: "Colour…",
-          run: () =>
-            afterMenu(() => {
-              // The window of the colours gives the focus back to the card.
-              ideaOnPage(id)?.focus();
-              onSelectedColor();
-            }),
+          label: "Change colour",
+          none: "Automatic colour",
+          color: story.ideas.find((idea) => idea.id === id)?.color ?? null,
+          pick: (color: Color | null) =>
+            attempt(story, change, (now) => recolor(now, "ideas", [id], color)),
         },
         { label: "Resolve", run: () => resolve([id]) },
       ].filter((item) => item !== false),
@@ -706,7 +705,7 @@ function IdeasOnBoard(props: ViewProps) {
               : null
           }
           onMove={all.length > 1 ? () => setMoving(chosen[0]) : null}
-          onColor={onSelectedColor}
+          {...{ story, change }}
           onResolve={() => {
             resolve(chosen);
             box.current?.focus();

@@ -1,9 +1,11 @@
 import type { Ref } from "react";
 import type { Idea } from "../../model/story.ts";
 import { ideaWords } from "../../model/titles.ts";
+import { PartColor } from "../../ui/PartColor.tsx";
+import type { ViewProps } from "../../view.ts";
 import styles from "./Ideas.module.css";
 
-interface SelectedIdeasProps {
+interface SelectedIdeasProps extends Pick<ViewProps, "story" | "change"> {
   readonly ref: Ref<HTMLElement>;
   /** Its height while a card is dragged, whatever is selected then. */
   readonly height: number | undefined;
@@ -18,7 +20,6 @@ interface SelectedIdeasProps {
   readonly onInspect: (id: string) => void;
   /** Asks for its place among the others, if there are any. */
   readonly onMove: (() => void) | null;
-  readonly onColor: () => void;
   readonly onResolve: () => void;
   readonly onMerge: () => void;
 }
@@ -26,7 +27,7 @@ interface SelectedIdeasProps {
 /** What can be done on the board with the selected cards. The Idea Inspector has the rest. */
 export function SelectedIdeas(props: SelectedIdeasProps) {
   const { ref, height, selected, hidden, hiddenLinks, onLink, onInspect, onMove } = props;
-  const { onColor, onResolve, onMerge } = props;
+  const { story, change, onResolve, onMerge } = props;
   const [idea] = selected;
   return (
     <section
@@ -72,9 +73,9 @@ export function SelectedIdeas(props: SelectedIdeasProps) {
             <button type="button" onClick={onMerge}>
               Merge {selected.length} cards
             </button>
-            <button type="button" onClick={onColor}>
+            <PartColor {...{ story, change }} part="ideas" ids={selected.map(({ id }) => id)}>
               Colour
-            </button>
+            </PartColor>
             <button type="button" onClick={onResolve}>
               Resolve {selected.length} cards
             </button>

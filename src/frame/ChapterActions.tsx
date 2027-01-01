@@ -189,7 +189,9 @@ export function ChapterActions(props: ChapterActionsProps) {
             run: () => open(() => onTask({ what: "idea", id, isNew: false })),
           },
           {
-            label: isOneOfSeveral ? `Colour ${count(colored.length, division.one)}` : "Colour",
+            label: isOneOfSeveral
+              ? `Change colour of ${count(colored.length, division.one)}`
+              : "Change colour",
             none: "No colour",
             color: sharedColor(colored),
             pick: (color) =>

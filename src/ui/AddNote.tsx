@@ -1,5 +1,4 @@
 import { useId, useState } from "react";
-import { TextColoringContext } from "../editor/coloring.ts";
 import { RichTextEditor } from "../editor/RichTextEditor.tsx";
 import type { NoteTarget } from "../model/ideas.ts";
 import { toPlainText } from "../model/richText.ts";
@@ -43,17 +42,15 @@ export function AddNote({ story, change, link, name, onSaid, onClose }: AddNoteP
           onClose();
         }}
       >
-        {/* The window Colours can't be used while this one is open. */}
-        <TextColoringContext value={null}>
-          <RichTextEditor
-            label="Note"
-            size="note"
-            isFirst
-            placeholder="Jot something down..."
-            value={words}
-            onChange={setWords}
-          />
-        </TextColoringContext>
+        <RichTextEditor
+          label="Note"
+          size="note"
+          hasPickers={false}
+          isFirst
+          placeholder="Jot something down..."
+          value={words}
+          onChange={setWords}
+        />
       </form>
     </Dialog>
   );

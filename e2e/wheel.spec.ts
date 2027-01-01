@@ -162,7 +162,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
     "Add note…",
     "Link existing idea…",
     /^Stamps/,
-    /^Colour/,
+    /^Change colour/,
     "Move to…",
     "Unplace",
     "Delete",
@@ -184,7 +184,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
     "Add note…",
     "Link existing idea…",
     /^Stamps/,
-    /^Colour/,
+    /^Change colour/,
     "Move to…",
     "Delete",
   ]);

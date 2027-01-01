@@ -2,7 +2,7 @@
 
 Windows and menus that work the same in several views: the Scene Inspector, Colours, Stamps, the filters and the scene menu.
 
-Colours and Stamps float over the page. So does the [Jotter](finding.md#jotter) until the author docks it, and the [Inspectors](common-rules.md#inspectors) once the author takes them out of their dock. Each is dragged by its title and sized by its lower right corner, or with the arrow keys while one of these has the focus. It stays within reach when the window changes size, and comes to the front when it is clicked. The view behind stays usable.
+Stamps floats over the page. So does the [Jotter](finding.md#jotter) until the author docks it, and the [Inspectors](common-rules.md#inspectors) once the author takes them out of their dock. Each is dragged by its title and sized by its lower right corner, or with the arrow keys while one of these has the focus. It stays within reach when the window changes size, and comes to the front when it is clicked. The view behind stays usable.
 
 ## Scene Inspector
 
@@ -14,7 +14,7 @@ This is where an author works on a scene: its title, its tags, a rough [précis]
 
 It holds, from top to bottom:
 
-- The title and its colour dot, which opens Colours.
+- The title and its [colour dot](#colours).
 - A menu "Chapter" with "Unplaced", every placed chapter, and the unplaced ones, such as "Unplaced: The Ball". Choosing one moves the scene to the end of it.
 - "Words". For a scene with text this shows the count and can't be typed in.
 - "↑" and "↓" for a placed scene, which move it one place earlier or later, as `Cmd`+arrow keys do.
@@ -32,43 +32,32 @@ It stands in the [dock](common-rules.md#inspectors) at the right. Where it float
 
 ## Colours
 
-One window for every colour in the story. It opens from what it colours:
+A colour is chosen in a small picker beside the button that was pressed. It opens from what it colours, and says what that is: "Colour of The storm", "Colour of 3 scenes".
 
-- a scene's colour dot, which stands above every view for the scene clicked last, in the Scene Inspector and on the cards of Detail,
-- a chapter's square in [Scenes](scenes.md#overview),
-- "Colour" below the board for several selected cards in [Ideas](ideas.md), in the Idea Inspector, and beside each [note on a passage](writing-text.md#the-notes-column), which is an idea too,
-- "Colour…" in the right-click menu of an idea,
-- A in the text tools.
+| Button                                                                                                                      | What it colours                                             | To go back           |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------- |
+| A scene's colour dot: above every view for the scene clicked last, in the Scene Inspector and on the cards of Detail        | That scene alone, also when it is one of several selected   | "Automatic colour"   |
+| "Colour 3 scenes", before the [names of what is selected](page-frame.md#the-bar-of-the-view)                                | All selected scenes or ideas                                | "Automatic colour"   |
+| A chapter's square in [Scenes](scenes.md#overview)                                                                          | That chapter                                                | "No colour"          |
+| "Colour" in the Idea Inspector, and beside each [note on a passage](writing-text.md#the-notes-column), which is an idea too | That idea: its card, its notes and the passages they are on | "Automatic colour"   |
+| "Colour" below the board in [Ideas](ideas.md)                                                                               | The selected ideas                                          | "Automatic colour"   |
+| "Colour: Teal" in the [Tag Inspector](tags.md)                                                                              | That tag                                                    | "Colour of its type" |
+| "Text colour" in the [text tools](writing-text.md)                                                                          | The selected words                                          | "Default"            |
+| "Highlight" in the text tools of a main text                                                                                | The background of the selected words                        | "No highlight"       |
 
-Closing it gives the focus back to what opened it, or to the tab of the open view when that is gone. Whether it is open and where it is are remembered on this device. It starts near the top right.
-
-It has four tabs. The heading says what a click will change, and a line below it which colour that has now: "Colour: Teal", "Automatic colour", "Several colours", or "Colour: another one" for a colour from an older file. A screen reader says it when it changes.
-
-Scenes, chapters, ideas and notes share the [32 labels](appearance.md#labels), and so do [tags](tags.md), which have them in their own window. The labels have no meaning of their own. The author decides what each stands for.
-
-| Tab           | What it colours                                                                              | Heading                                                                                                     | To go back         |
-| ------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------ |
-| **Scene**     | The scene whose dot was clicked, or else the selected scenes, or else the scene last clicked | "Recolouring: The storm" or "Recolouring: 3 scenes", or "Click a scene to choose what to recolour"          | "Automatic colour" |
-| **Chapter**   | The chapter whose square was pressed, or else the chosen chapters                            | "Recolouring: Arrival" or "2 chapters", or "Choose a chapter, or press a chapter’s colour square in Scenes" | "No colour"        |
-| **Text**      | The selected words                                                                           | "Recolouring: selected text"                                                                                | "Default"          |
-| **Highlight** | The background of the selected words, in a main text                                         | "Highlighting: selected text"                                                                               | "No highlight"     |
-
-- In Ideas the first tab is "Idea": "Recolouring: 2 ideas", or "Click an idea to choose what to recolour".
-- If the scene whose dot was clicked is one of several that are selected, all of them change.
-- Clicking the colour that is already on goes back to automatic or none.
-- Selecting words while Scene is open goes to Text. Clicking a scene goes back to Scene.
-- The words stay selected while a colour is chosen, so several can be tried.
-- With no words selected, Text says "Select words to choose what to recolour", and Highlight "Select words in a main text to highlight them". Whenever there is nothing to colour, the colours can't be clicked.
-- The colour that is on has a "✓". With several scenes, chapters or ideas, it shows only when all have the same one.
-- `Tab` reaches one colour of the table, and the arrow keys, `Home` and `End` the others. A with the keyboard goes to the window, and `Escape` closes it and goes back. With the pointer, the text keeps the focus.
+- **A choice colours at once and closes the picker.** It is one step of Undo, also for several things. The focus goes back to the button. `Escape` or a click outside closes it without a change.
+- Nothing that is clicked or selected changes what an open picker is for, and a choice changes no selection.
+- Below its name stands the colour of now: "Colour: Teal", "Automatic colour", "Several colours", or "Colour: another one" for a colour from an older file. The one that is on has a "✓" and the focus at first. When several things have different ones, none is on. Choosing the one that is on changes nothing.
+- `Tab` reaches one colour of the table, and the arrow keys, `Home` and `End` the others.
+- **In a text** the selected words stay marked while the picker is open, and selected afterwards. After a press with the pointer the focus goes back to the text, and after one with the keys to the button. With no words selected nothing opens, and the tools say "Select some words first".
+- Scenes, chapters, ideas, notes and tags share the [32 labels](appearance.md#labels). The labels have no meaning of their own. The author decides what each stands for.
 - The Scene Inspector has the scene's colour round its title. A chapter without a colour has a square with a line across.
 - The palettes are in [Appearance](appearance.md#palettes). A chapter's colour shows on its tab, its headings and its squares. It doesn't change its scenes.
-
-Each choice is one step of Undo.
+- The [Chapter Inspector](page-frame.md#chapter-inspector) shows the labels in itself, since "Save" keeps its changes together.
 
 ### Colours in a menu
 
-"Colour" in the menu of a [scene](#scene-menu) or a [chapter](page-frame.md#chapter-menu) shows the colour of now in a small square, and opens the 32 labels beside it, with "Automatic colour" or, for chapters, "No colour" as the last choice. A click colours at once and closes the menu. The window Colours doesn't open.
+"Change colour" in the menu of a [scene](#scene-menu), a [chapter](page-frame.md#chapter-menu) or an [idea](ideas.md) shows the colour of now in a small square, and opens the 32 labels beside it, with "Automatic colour" or, for chapters, "No colour" as the last choice. A click colours at once and closes the menu. In the menu of one of several selected scenes, or of several chosen chapters, it says "Change colour of 3 scenes" and is for all of them.
 
 - The colour of now has a "✓". The square is empty, with a dashed line, when several things have different ones.
 - The name of the colour under the pointer, or with the focus, stands below the colours.
@@ -152,7 +141,7 @@ Overview, List, Storyboard and Wheel have this menu. In [Intensity](intensity.md
 
 ## Checks
 
-- With scenes A and B selected, clicking A's colour dot and a colour changes both. Clicking C's dot instead changes only C.
+- With scenes A and B selected, A's colour dot changes only A, and both stay selected. "Colour 2 scenes", or "Change colour of 2 scenes" in the menu of either, changes both, and one Undo takes that back.
 - With a stamp picked, clicking a scene in List stamps it and leaves the selection as it was.
 - With A, B and C selected and B taken out again, choosing Star stamps A and C, and one Undo takes both off.
 - Filtering by a tag, going to Wheel and pressing "Clear filters" shows every scene in full again.

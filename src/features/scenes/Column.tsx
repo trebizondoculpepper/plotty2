@@ -47,7 +47,6 @@ interface ChapterColumnProps extends ColumnProps {
   /** Null for a chapter that is alone, which can't be folded. */
   readonly onFold: (() => void) | null;
   readonly onStep: (by: 1 | -1) => void;
-  readonly onColor: () => void;
   readonly onChapterMenu: ViewProps["onChapterMenu"];
 }
 
@@ -70,7 +69,7 @@ export function Group({ name, isOutside = false, children }: GroupProps) {
 
 /** A chapter with its scenes, which can be moved as a whole. */
 export function ChapterColumn(props: ChapterColumnProps) {
-  const { chapter, onFold, onStep, onColor, onChapterMenu, ...rest } = props;
+  const { chapter, onFold, onStep, onChapterMenu, ...rest } = props;
   const { moveProps, side, handleRef } = useMovableChapter(chapter.id);
   const title = chapterTitle(chapter, rest.story);
   const name = `${title} (${rest.scenes.length})`;
@@ -113,11 +112,14 @@ export function ChapterColumn(props: ChapterColumnProps) {
             <ChapterMenuButton id={chapter.id} title={title} onChapterMenu={onChapterMenu} />
             {!rest.isFolded && (
               <ColorDot
+                story={rest.story}
+                change={rest.change}
+                part="chapters"
+                id={chapter.id}
                 name={title}
                 color={chapter.color}
                 paint={ownPaint(chapter.color)}
                 isSquare
-                onClick={onColor}
               />
             )}
           </>

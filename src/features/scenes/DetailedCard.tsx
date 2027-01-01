@@ -44,10 +44,7 @@ import look from "./SceneCard.module.css";
 import { TitleField } from "./TitleField.tsx";
 import { divisionOf } from "../../model/storyKind.ts";
 
-interface DetailedCardProps extends Pick<
-  ViewProps,
-  "story" | "change" | "onOpen" | "onSceneColor"
-> {
+interface DetailedCardProps extends Pick<ViewProps, "story" | "change" | "onOpen"> {
   readonly scene: Scene;
   /** The scenes next to it in its group, by their ids. */
   readonly before: string | undefined;
@@ -128,10 +125,11 @@ export function DetailedCard(props: DetailedCardProps) {
           <SceneGrip gripRef={gripRef} />
           <TitleField story={story} change={change} scene={scene} />
           <ColorDot
+            {...{ story, change, id }}
+            part="scenes"
             name={name}
             color={scene.color}
             paint={paint}
-            onClick={() => props.onSceneColor(id)}
           />
           {step("up", before === undefined ? null : { before })}
           {step("down", after === undefined ? null : { after })}

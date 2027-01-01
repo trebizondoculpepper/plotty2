@@ -180,7 +180,6 @@ export function ChapterInspector(props: ChapterInspectorProps) {
             table={LABELS}
             label="Labels"
             color={draft.color ? draft.color.to : chapter.color}
-            isOff={false}
             onPick={(color) => edit("color", color)}
           />
         </Part>

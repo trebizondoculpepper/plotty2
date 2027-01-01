@@ -4,7 +4,7 @@ import { textOn } from "../theme/colors.ts";
 import type { NamedColor, Table } from "../theme/palettes.ts";
 import styles from "./Palette.module.css";
 
-interface PaletteProps {
+export interface PaletteProps {
   /** Says what a click will change, or what to do first. Left out where that is plain. */
   readonly heading?: string;
   /** The words for no colour. */
@@ -15,13 +15,12 @@ interface PaletteProps {
   readonly label?: string;
   /** The one that is on. Null is no colour, and undefined is several. */
   readonly color: string | null | undefined;
-  readonly isOff: boolean;
   readonly onPick: (color: Color | null) => void;
 }
 
 /** The colours to choose from. `Tab` reaches one in the table, and the arrow keys the others. */
 export function Palette(props: PaletteProps) {
-  const { heading, none, named = [], table, label = "More colours", color, isOff, onPick } = props;
+  const { heading, none, named = [], table, label = "More colours", color, onPick } = props;
   const area = useRef<HTMLFieldSetElement>(null);
   const [reached, setReached] = useState<number | null>(null);
   const { colors: all, columns } = table;
@@ -38,9 +37,6 @@ export function Palette(props: PaletteProps) {
       : color === undefined
         ? "Several colours"
         : `Colour: ${name ?? "another one"}`;
-  const pick = (next: Color | null) => {
-    if (!isOff) onPick(next === color ? null : next);
-  };
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -64,23 +60,16 @@ export function Palette(props: PaletteProps) {
     "aria-label": name,
     title: name,
     "aria-pressed": each === color,
-    "aria-disabled": isOff,
     style: { background: each, color: textOn(each) },
-    onClick: () => pick(each),
+    onClick: () => onPick(each),
     children: each === color ? "✓" : null,
   });
   return (
     <div className={styles.palette}>
       {heading !== undefined && <output>{heading}</output>}
-      <output>{!isOff && now}</output>
+      <output>{now}</output>
       <div className={styles.named}>
-        <button
-          type="button"
-          data-first
-          aria-pressed={color === null}
-          aria-disabled={isOff}
-          onClick={() => pick(null)}
-        >
+        <button type="button" data-first aria-pressed={color === null} onClick={() => onPick(null)}>
           {none}
         </button>
         {named.map((each) => (

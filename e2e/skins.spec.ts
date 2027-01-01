@@ -74,13 +74,16 @@ test("the windows can be read too", async ({ page }) => {
   for (const [name, opener] of [
     ["Stamps", "Stamps"],
     ["Jotter", "Jotter"],
-    ["Colours", "Colour of the scene clicked last"],
     ["Scene Inspector", "Scene Inspector"],
   ]) {
     await button(page, opener).click();
     await expectAccessible(page);
     await button(page, `Close ${name}`).click();
   }
+  await button(page, "Colour of the scene clicked last").click();
+  await expect(page.getByRole("dialog", { name: "Colour of Ash" })).toBeVisible();
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
 });
 
 test("the story file is the same in every skin", async ({ page }) => {

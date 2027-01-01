@@ -1,8 +1,0 @@
-.colors {
-  display: grid;
-  gap: 12px;
-}
-
-.colors [role="tablist"] {
-  flex-wrap: wrap;
-}

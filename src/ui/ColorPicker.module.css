@@ -1,0 +1,10 @@
+/* Only keeps the events of the picker from what the button stands in. */
+.apart {
+  display: contents;
+}
+
+.picker {
+  box-sizing: border-box;
+  width: min(344px, calc(100vw - 24px));
+  padding: 12px;
+}

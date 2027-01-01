@@ -28,20 +28,12 @@ export interface ViewProps {
   readonly onSelected: (ids: readonly string[]) => void;
   /** The author selected a tag or an idea, which the Inspector that follows those goes to. */
   readonly onSelect: (kind: "tag" | "idea", id: string) => void;
-  /** Opens Colours for a scene. */
-  readonly onSceneColor: (id: string) => void;
-  /** Opens Colours for a chapter. */
-  readonly onChapterColor: (id: string) => void;
-  /** Opens Colours for the scenes or ideas that are selected in the view. */
-  readonly onSelectedColor: () => void;
   /** Opens a scene in the Scene Inspector, at the passage of a note if there is one, and makes it the one that was last clicked. */
   readonly onOpen: (id: string, note?: string) => void;
   /** An idea to show, which was asked for elsewhere. Each time it is a new object. */
   readonly wantedIdea: { readonly id: string } | null;
   /** A linked idea that was made in an Inspector, to bring into sight. Each time it is a new object. */
   readonly madeIdea: { readonly id: string } | null;
-  /** Opens Colours for a note on a passage, by the id of its idea. */
-  readonly onNoteColor: (id: string) => void;
   /** Shows an idea in Ideas. */
   readonly onIdea: (id: string) => void;
   /** Opens the Idea Inspector, which stays when another view is opened. */
