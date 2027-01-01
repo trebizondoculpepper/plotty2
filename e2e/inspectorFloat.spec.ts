@@ -185,7 +185,8 @@ test("they stay within reach when the window shrinks, and only those that floate
   expect(near.y).toBeLessThanOrEqual(500 - 40);
   // Without room at the sides all are in the one dock below the page.
   await page.setViewportSize({ width: 600, height: 500 });
-  expect(await box(snow(page))).toMatchObject({ x: 0, width: 600 });
+  // The window has its new size before the page has answered to it.
+  await expect.poll(() => box(snow(page))).toMatchObject({ x: 0, width: 600 });
   await expect(ash(page)).toHaveCount(0);
   await expectOptions(optionsOf(snow(page)), ["Collapse", "Keep across tabs", "Follow selection"]);
   await page.setViewportSize({ width: 1400, height: 900 });
