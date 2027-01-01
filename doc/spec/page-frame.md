@@ -471,6 +471,13 @@ Above every view: "This view" and its name, the view's own switches, and these t
 
 While more than one scene or idea is selected in the view, all of them stand in the place of the scene name, scenes in the order of the view and ideas in the order in which they were made, each with its whole title and a dot in its own colour. Before them, "Colour 3 scenes" opens the [colours](shared-windows.md#colours) for all of them. The names stay in one row, so that selecting moves nothing on the page. Where they need more space, the row scrolls sideways, also with the arrow keys once it has the focus.
 
+**On the [Wheel](wheel.md)** it doesn't scroll. Where the names don't fit in one line, a button stands for them, "12 scenes selected ▾", and opens a list of them below it. What fits is measured against the row itself, again whenever the window or the zoom changes, and what the Wheel shows of a title has nothing to do with it.
+
+- The list lies over the page, so the Wheel neither moves nor changes its size. It scrolls when it is long. Each scene has its colour, its whole title, and "Deselect". The order is that of the story, and then that of the outer track, however the rings are turned. Scenes of the same title have their places with it.
+- **"Deselect"** takes that scene out at once, also from what "Colour 3 scenes" and "Scene actions" are about. It is no step of Undo. If it was the scene that was clicked last, the last one that is left takes its place there.
+- The focus goes to the next "Deselect", or to the one before at the end. The list stays open with one scene, so that this can be taken out too. With none it closes, and the focus is on that scene on the Wheel.
+- `Escape` or a click outside closes the list and changes no selection. The focus goes back to the button. When the names fit again there is none, and it goes to the last selected scene.
+
 The scene that was last clicked is shared by all views. Changing the view keeps it.
 
 ### Word meter

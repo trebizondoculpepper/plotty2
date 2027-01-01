@@ -54,6 +54,7 @@ import { useUndoKeys } from "./frame/useUndoKeys.ts";
 import { chapterAt, chapterOnPage } from "./ui/chapterOnPage.ts";
 import { ideaOnPage } from "./ui/ideaOnPage.ts";
 import { MadeSceneContext } from "./ui/madeScene.ts";
+import { TakenOutContext } from "./ui/takenOut.ts";
 import { useMenuPress } from "./ui/useMenuPress.ts";
 import { ViewGuard } from "./frame/ViewGuard.tsx";
 import type { FoundNote } from "./model/allNotes.ts";
@@ -254,6 +255,7 @@ export function App({ views, opened }: AppProps) {
   const stamping = useStamping({ story, change, turns, focusElsewhere: focusTab });
   /** The ids of the scenes or ideas that are selected in the open view. */
   const [selected, setSelected] = useState<readonly string[]>([]);
+  const [takenOut, setTakenOut] = useState<{ readonly id: string } | null>(null);
   const { dimmedBy, setDimmedBy } = stamping;
   const linkCounts = useMemo(() => countLinks(story.ideas), [story.ideas]);
   const filter = useMemo(
@@ -460,6 +462,13 @@ export function App({ views, opened }: AppProps) {
   function setScene(id: string) {
     setCurrent(id);
     inspectors.follow("scene", id);
+  }
+
+  /** Takes a scene out of what is selected in the view. The bar goes on with one that is left. */
+  function deselect(id: string) {
+    setTakenOut({ id });
+    const left = selected.filter((other) => other !== id).at(-1);
+    if (id === current && left !== undefined) setScene(left);
   }
 
   /** Tags are picked out only for the view that it was done in, but one that is followed stays. */
@@ -1169,26 +1178,23 @@ export function App({ views, opened }: AppProps) {
                 {open?.sceneTools !== "none" && (
                   <section aria-label="This view" data-part="bar" className={styles.view}>
                     <div className={styles.current}>
-                      {selected.length > 1 ? (
-                        <SelectedNames
-                          {...{ story, change }}
-                          ids={selected}
-                          hasIdeas={open?.hasIdeas ?? false}
-                        />
-                      ) : (
-                        <>
-                          {scene && (
-                            <ColorDot
-                              {...{ story, change, id: scene.id }}
-                              part="scenes"
-                              name="the scene clicked last"
-                              color={scene.color}
-                              paint={scenePaint(scene.color, quarters(story).get(scene.id))}
-                            />
-                          )}
-                          <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
-                        </>
-                      )}
+                      <SelectedNames
+                        {...{ story, change }}
+                        ids={selected}
+                        hasIdeas={open?.hasIdeas ?? false}
+                        onDeselect={open?.sceneTools === "inside" ? deselect : undefined}
+                      >
+                        {scene && (
+                          <ColorDot
+                            {...{ story, change, id: scene.id }}
+                            part="scenes"
+                            name="the scene clicked last"
+                            color={scene.color}
+                            paint={scenePaint(scene.color, quarters(story).get(scene.id))}
+                          />
+                        )}
+                        <span>{scene ? sceneTitle(scene) : "click a scene"}</span>
+                      </SelectedNames>
                     </div>
                     {open?.sceneTools !== "inside" && tools}
                   </section>
@@ -1211,7 +1217,9 @@ export function App({ views, opened }: AppProps) {
                       <BarContext value={bar}>
                         <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
                           <MadeSceneContext value={madeScene}>
-                            <open.Screen {...viewProps} />
+                            <TakenOutContext value={takenOut}>
+                              <open.Screen {...viewProps} />
+                            </TakenOutContext>
                           </MadeSceneContext>
                         </ToolsContext>
                       </BarContext>

@@ -238,6 +238,28 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "taking scenes out of the selection in the list of the Wheel",
+    async (page) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await view(page, "Wheel").click();
+      await page.locator('main [data-scene][tabindex="0"]').focus();
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Shift+ArrowRight");
+      await page.keyboard.press("Shift+ArrowRight");
+      await page.keyboard.press("Shift+ArrowRight");
+      await button(page, "4 scenes selected").press("Enter");
+      const row = page
+        .getByRole("dialog", { name: "Selected scenes" })
+        .getByRole("button", { name: /^Deselect/ });
+      await expect(row).toHaveCount(4);
+      await row.first().press("Enter");
+      await expect(row).toHaveCount(3);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await page.setViewportSize({ width: 1280, height: 720 });
+    },
+  ],
+  [
     "where the Jotter stands",
     async (page) => {
       const options = page.getByRole("button", { name: "Options: Jotter" });

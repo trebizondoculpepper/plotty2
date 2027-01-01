@@ -415,6 +415,17 @@ The row above the wheel is gone, and the name of the scene that was clicked last
 
 [A test](../../e2e/topRows.spec.ts) goes from the chapters to the name with `Tab` at 1300, 390 and 320 pixels, in Paper and Neon. Another one looks at the row in every skin at the same widths, with a long chapter chosen: both parts are on one surface, and the page is no wider than the window. **1.4.3, 2.4.3 and 4.1.2: Pass** there, and **1.4.10 Reflow: Pass**, since nothing is wider than the page and the button is seen whole. Browser zoom, a screen reader, speech input and touch weren't tried.
 
+## The list of selected scenes
+
+> 3 scenes selected. Deselect Ash. Close.
+
+Where the titles of the selected scenes don’t fit beside the chapters, a button opens them as a list (#819). The plan is in [the frame of the page](page-frame.md#the-menu-and-opening-the-colours), with the rows "Which, on the Wheel?", "Not Ash" and "Close the list".
+
+- [The tests](../../e2e/selectedNames.spec.ts) let scenes go by keys at 800 and 320 pixels, and with a finger at 320, and check where the focus is after each. They check that the Wheel keeps its place and size, and that Undo has nothing to take back.
+- The buttons are 36 pixels high, and 44 for a finger. At 320 pixels long titles take more lines. Pictures with the list open: [1100 pixels](pictures/selected-list-1100.png), [320 pixels](pictures/selected-list-320.png).
+- Two scenes of the same title are called "Ash, 1 of 2 in Arrival" and "Ash, 2 of 2 in Arrival", in the list and in the names of the buttons.
+- **Unverified:** no screen reader, speech input, real phone or zoom of a browser was used.
+
 ## The settings in a drawer
 
 > View options. By chapter. Scene size, importance. Close.

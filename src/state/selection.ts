@@ -36,6 +36,13 @@ export function choose(
   };
 }
 
+/** Takes a scene out. The next step and the next range start at one that is left. */
+export function takeOut(selection: Selection, id: string): Selection {
+  const chosen = selection.chosen.filter((other) => other !== id);
+  const left = (other: string | null) => (other === id ? (chosen.at(-1) ?? null) : other);
+  return { chosen, anchor: left(selection.anchor), last: left(selection.last) };
+}
+
 /** Chooses the scene after or before the last one, and stops at the ends. */
 export function step(
   selection: Selection,

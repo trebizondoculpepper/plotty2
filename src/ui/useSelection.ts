@@ -1,7 +1,8 @@
 import { useContext, useEffect, useState, type KeyboardEvent, type MouseEvent } from "react";
-import { choose, NOTHING, present, step } from "../state/selection.ts";
+import { choose, NOTHING, present, step, takeOut } from "../state/selection.ts";
 import { keysAreTaken, pressIsTaken } from "./keys.ts";
 import { MadeSceneContext } from "./madeScene.ts";
+import { TakenOutContext } from "./takenOut.ts";
 import { useTellSelected } from "./useTellSelected.ts";
 
 interface SelectionOptions {
@@ -30,6 +31,12 @@ export function useSelection({ order, current, onCurrent, onOpen, onSelected }: 
   if (made !== lastMade) {
     setLastMade(made);
     if (made) setSelection(choose(NOTHING, made.id, order));
+  }
+  const out = useContext(TakenOutContext);
+  const [lastOut, setLastOut] = useState(out);
+  if (out !== lastOut) {
+    setLastOut(out);
+    if (out) setSelection(takeOut(kept, out.id));
   }
   const selection = present(kept, order);
   const { chosen } = selection;

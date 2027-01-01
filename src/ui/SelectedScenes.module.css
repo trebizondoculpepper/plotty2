@@ -1,0 +1,43 @@
+.list {
+  /* Long titles leave the same space on both sides of a narrow window. */
+  box-sizing: border-box;
+  max-width: calc(100vw - 26px);
+  margin: 0;
+  padding: 4px 8px;
+  list-style: none;
+}
+
+.list > li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.dot {
+  box-sizing: border-box;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 50%;
+  background: var(--paint-dot, var(--surface));
+}
+
+/* All of it, in as many lines as it needs. */
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.list button {
+  flex: none;
+  min-height: 36px;
+}
+
+@media (pointer: coarse) {
+  .list button {
+    min-height: 44px;
+  }
+}

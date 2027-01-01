@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { choose, NOTHING, present, step, type Selection } from "./selection.ts";
+import { choose, NOTHING, present, step, type Selection, takeOut } from "./selection.ts";
 
 const ORDER = ["a", "b", "c", "d", "e"];
 const one = (id: string) => choose(NOTHING, id, ORDER);
@@ -47,6 +47,13 @@ test("steps with a range grow and shrink it", () => {
   const three = step(step(one("b"), ORDER, 1, true), ORDER, 1, true);
   expect(chosen(three)).toBe("b c d");
   expect(chosen(step(three, ORDER, -1, true))).toBe("b c");
+});
+
+test("a scene that is taken out leaves the others, and the next step starts at one of them", () => {
+  const all = { chosen: ["a", "b", "d"], anchor: "d", last: "d" };
+  expect(takeOut(all, "b")).toEqual({ chosen: ["a", "d"], anchor: "d", last: "d" });
+  expect(takeOut(all, "d")).toEqual({ chosen: ["a", "b"], anchor: "b", last: "b" });
+  expect(takeOut(one("a"), "a")).toEqual(NOTHING);
 });
 
 test("scenes that are gone are no longer selected, and the rest follow the view", () => {
