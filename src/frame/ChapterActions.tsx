@@ -11,6 +11,7 @@ import type { Selection } from "../state/selection.ts";
 import { chapterAt, chapterOnPage } from "../ui/chapterOnPage.ts";
 import { SceneMenu } from "../ui/SceneMenu.tsx";
 import { count } from "../ui/words.ts";
+import { GetInfoContext, getInfoItem } from "../ui/getInfo.ts";
 import { IdeaLightsContext } from "../ui/ideaLights.ts";
 import { LinkIdea } from "../ui/LinkIdea.tsx";
 import { AddNote } from "../ui/AddNote.tsx";
@@ -55,6 +56,7 @@ export function ChapterActions(props: ChapterActionsProps) {
   const at = chapters.findIndex(({ id }) => id === task?.id);
   const chapter = at < 0 ? undefined : chapters[at];
   const lights = useContext(IdeaLightsContext);
+  const getInfo = useContext(GetInfoContext);
   const afterMenu = useAfterClosing(task?.what === "menu");
   /** What had the focus when the menu opened. */
   const from = useRef<Element | null>(null);
@@ -215,6 +217,7 @@ export function ChapterActions(props: ChapterActionsProps) {
             run: () => move({ after: chapters[at + 1].id }),
           },
           { label: "Move to…", run: () => open(() => onTask({ what: "move", id })) },
+          { ...getInfoItem(!isOneOfSeveral), run: () => open(() => getInfo("chapter", id)) },
           {
             label: "Delete…",
             isDisabled: isPlaced && chapters.length === 1,

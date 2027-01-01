@@ -105,7 +105,7 @@ Hovering a point shows a small arrow just above it, which points up, and one jus
 - Click selects a point, and so does `Space`. `Cmd`+click, `Shift`+click or `Shift`+`Space` adds or removes one. A selected point has a ring. There is no range of scenes to select here. `Escape` or a click on empty space clears the selection.
 - Double-click opens the scene in the Scene Inspector.
 - `Delete` takes the tags of the selected points off their scenes. The scenes stay.
-- Right-click, or press and hold, opens a menu: "Scene Inspector" for a single point, and "Untag" or "Untag N scenes", which needs a second click.
+- Right-click, or press and hold, opens a menu: "Scene Inspector" for a single point, "[Get Info](shared-windows.md#get-info)" about its scene, and "Untag" or "Untag N scenes", which needs a second click.
 - On a dotted stretch, hovering a scene's column shows "+" on the line. Clicking it links the tag to that scene, with the intensity that was assumed. With a finger, a tap on the column shows it. With the keys, a tag is linked in the [table](#the-table).
 
 The first point has a message of the [guided tour](page-frame.md#guided-tours).

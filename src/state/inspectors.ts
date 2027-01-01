@@ -28,7 +28,13 @@ export interface ChapterDraft {
 
 export type Side = "left" | "right";
 
-export type Inspected = "scene" | "chapter" | "tag" | "idea";
+/** A window with the figures of something. It stands and moves like an Inspector, and changes nothing. */
+export type InfoKind = "scene-info" | "chapter-info" | "story-info";
+
+export type Inspected = "scene" | "chapter" | "tag" | "idea" | InfoKind;
+
+/** What the window of the whole story is about, since there is only one. */
+export const WHOLE_STORY = "story";
 
 /** What stands in the docks or floats like an Inspector. The Jotter is about no single thing. */
 export type Kind = Inspected | "jotter";
@@ -290,6 +296,9 @@ function thingsOf(story: Story, kind: Kind): ReadonlySet<string> {
     tag: () => story.tags,
     idea: () => activeIdeas(story),
     jotter: () => [],
+    "scene-info": () => story.scenes,
+    "chapter-info": () => allChapters(story),
+    "story-info": () => [{ id: WHOLE_STORY }],
   }[kind]();
   return new Set(things.map(({ id }) => id));
 }
@@ -535,6 +544,8 @@ export function closeInspector(all: Inspectors, key: number): Inspectors {
 function canWait({ kind, follows }: Inspector): boolean {
   return kind === "scene" && follows;
 }
+
+export const isInfo = (kind: Kind): kind is InfoKind => kind.endsWith("-info");
 
 /** Whether it is about something in the story that is open, or waits for that. The Jotter always is. */
 export function isShown(one: Inspector, story: Story): boolean {

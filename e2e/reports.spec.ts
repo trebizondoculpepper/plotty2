@@ -956,6 +956,34 @@ test("opening another Inspector on the same thing is a use, and opening the thin
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("getting info is a use when its window opens, by the menu and by the search", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  const getInfo = async () => {
+    await page.getByRole("heading", { level: 1 }).click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Get Info", exact: true }).press("Enter");
+  };
+  const opened = () => uses(sent).filter((use) => use.startsWith("info."));
+  await getInfo();
+  await expect.poll(opened, { timeout: 30_000 }).toEqual(["info.open"]);
+  // It is open already.
+  await getInfo();
+  await waitForAll(page);
+  expect(opened()).toHaveLength(1);
+  await page.getByRole("button", { name: "Close Story info", exact: true }).click();
+  await page.getByRole("combobox", { name: "Search" }).fill("get info");
+  await page.getByRole("option", { name: /^Get Info/ }).click();
+  await expect.poll(() => opened().length, { timeout: 30_000 }).toBe(2);
+  await waitForAll(page);
+  expect(opened()).toHaveLength(2);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("each change of where Inspectors open is a use, and restoring isn’t", async ({
   page,
   baseURL,

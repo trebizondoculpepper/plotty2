@@ -19,6 +19,14 @@ const inTheMiddle = (): Place => ({
   height: 640,
 });
 
+/** One below the other, so that the figures of a story and of its parts can be compared. */
+const atTheSide = (step: number): Place => ({
+  x: window.innerWidth - 360 - step * 40,
+  y: 120 + step * 48,
+  width: 320,
+  height: 400,
+});
+
 /** How far the Jotter stands from the edges of the window at first, in pixels. */
 const EDGE = 16;
 
@@ -41,6 +49,12 @@ export function standOf(kind: Kind): Stand {
       };
     case "tag":
       return { name: "tag", start: inTheMiddle() };
+    case "scene-info":
+      return { name: kind, start: atTheSide(0) };
+    case "chapter-info":
+      return { name: kind, start: atTheSide(1) };
+    case "story-info":
+      return { name: kind, start: atTheSide(2) };
     case "idea":
       return { name: "idea", start: inTheMiddle() };
   }

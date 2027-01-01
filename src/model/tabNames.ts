@@ -2,11 +2,19 @@ import { chapterWhere } from "./chapters.ts";
 import { allChapters } from "./placement.ts";
 import { sceneWhere } from "./scenePlace.ts";
 import type { Story } from "./story.ts";
-import { chapterTitle, ideaWords, sceneTitle } from "./titles.ts";
+import { chapterTitle, ideaWords, sceneTitle, storyTitle } from "./titles.ts";
 
-/** A scene, a chapter, a tag or an idea, or the Jotter, which is about no single one. */
+/** A scene, a chapter, a tag or an idea, the figures of something, or the Jotter, which is about no single one. */
 export interface Thing {
-  readonly kind: "scene" | "chapter" | "tag" | "idea" | "jotter";
+  readonly kind:
+    | "scene"
+    | "chapter"
+    | "tag"
+    | "idea"
+    | "jotter"
+    | "scene-info"
+    | "chapter-info"
+    | "story-info";
   /** null for the place of a scene that isn't chosen yet. */
   readonly id: string | null;
   /** Which one of several that show the same thing, from 1. */
@@ -53,6 +61,9 @@ const isSame = (one: string, other: string) =>
 
 function nameOf(story: Story, { kind, id }: Thing): string {
   if (kind === "jotter") return "Jotter";
+  if (kind === "story-info") return `Info: ${storyTitle(story)}`;
+  if (kind === "scene-info") return `Info: ${nameOf(story, { kind: "scene", id })}`;
+  if (kind === "chapter-info") return `Info: ${nameOf(story, { kind: "chapter", id })}`;
   if (kind === "tag") return story.tags.find((tag) => tag.id === id)?.name ?? "";
   if (kind === "idea") {
     const idea = story.ideas.find((each) => each.id === id);
@@ -68,9 +79,11 @@ function nameOf(story: Story, { kind, id }: Thing): string {
 
 function whereIs(story: Story, { kind, id }: Thing): string {
   if (kind === "jotter") return "Notes";
+  if (kind === "story-info") return "Story";
   if (kind === "tag") return "Tag";
   if (kind === "idea") return "Idea";
-  if (kind === "chapter" && id !== null) return chapterWhere(story, id);
+  if ((kind === "chapter" || kind === "chapter-info") && id !== null)
+    return chapterWhere(story, id);
   const scene = story.scenes.find((each) => each.id === id);
   return scene ? sceneWhere(story, scene) : "Not chosen yet";
 }

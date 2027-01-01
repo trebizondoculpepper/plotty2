@@ -31,6 +31,7 @@ export const USES = [
   "inspector.follow",
   "inspector.collapse",
   "inspector.another",
+  "info.open",
   "reminder.download",
   "settings.inspectors",
   "settings.reminder",

@@ -92,6 +92,15 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "the figures of the story, following nothing and kept across tabs",
+    async (page) => {
+      await page.getByRole("heading", { level: 1 }).click({ button: "right" });
+      await page.getByRole("menuitem", { name: "Get Info", exact: true }).click();
+      await chooseIn(optionsOf(page), "Keep across tabs");
+      await button(page, "Close Story info").click();
+    },
+  ],
+  [
     "where Inspectors open",
     async (page) => {
       await chooseInMenu(page, "System settings");

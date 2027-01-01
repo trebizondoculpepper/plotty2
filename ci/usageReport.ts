@@ -44,6 +44,7 @@ const COUNTED_FROM: Readonly<Record<Use, string>> = {
   "inspector.keep": "2026-12-31",
   "inspector.follow": "2026-12-31",
   "inspector.collapse": "2026-12-31",
+  "info.open": "2027-01-01",
   "inspector.another": "2027-01-01",
   "reminder.download": "2027-01-01",
   "settings.inspectors": "2026-12-31",

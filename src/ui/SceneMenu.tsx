@@ -11,6 +11,8 @@ export interface Item {
   readonly label: string;
   readonly run: () => void;
   readonly isDisabled?: boolean;
+  /** Why it does nothing now. It can still be reached with the keys, so that this is heard. */
+  readonly why?: string;
 }
 
 export interface MenuItems {
@@ -90,7 +92,30 @@ export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: Sc
           if ("items" in item) {
             return <ItemsSubmenu key={item.label} of={item} onClose={onClose} />;
           }
-          const { label, run, isDisabled } = item;
+          const { label, run, isDisabled, why } = item;
+          if (why !== undefined) {
+            return (
+              <MenuItem
+                key={label}
+                id={label}
+                textValue={label}
+                shouldCloseOnSelect={false}
+                render={(props) =>
+                  "href" in props ? (
+                    <a {...props} aria-disabled>
+                      {props.children}
+                    </a>
+                  ) : (
+                    <div {...props} aria-disabled />
+                  )
+                }
+                className={`${styles.item} ${styles.off}`}
+              >
+                {/* Both are its name, which begins with what a voice calls it. */}
+                <span>{label}</span> <span>{why}</span>
+              </MenuItem>
+            );
+          }
           return (
             <MenuItem
               key={label}

@@ -1012,3 +1012,34 @@ Setup says when the story was saved, and no longer has buttons for it (#896). Th
 [One test](../../e2e/saveStory.spec.ts) saves from Setup with keys at 320 pixels, and [another](../../e2e/tours.spec.ts) goes through both messages at 320 pixels and opens the menu while the first one shows. `expectAccessible` finds nothing in either. No screen reader or speech input was tried.
 
 ![Setup with "Last saved", and the message about "Save story" at the closed menu](pictures/last-saved.png)
+
+## Get Info
+
+The plan is on [#828](https://github.com/trebizondoculpepper/plotty2/issues/828).
+
+> Ash. Scene actions. Get Info. Close Scene info.
+
+| Spoken intent                         | Target                                                | Path                                                                         | Spoken result                                                                                           | How it is shown           |
+| ------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------- |
+| "How long is this scene?", or chapter | "Get Info" in its menu                                | The menu key or `Shift`+`F10` and `Return`, a right click, or press and hold | "Scene info: Chapter 1, Scene 1 — Ash", which has the focus. Its figures are a list of names and values | Test, with keys           |
+| "How long is the story?"              | "Get Info" in the search, or in the menu of the title | The search and a choice, or a right click                                    | "Story info: Cinder"                                                                                    | Test, with the pointer    |
+| "And this one?"                       | Another scene, with "Follow selection" on             | A click or the keys on the page                                              | The window goes along, and the focus stays on the scene                                                 | Test, with a click        |
+| "Why can't I?"                        | "Get Info" with several selected                      | The arrow keys or its first letter                                           | "Get Info", dimmed, "Select one item to get info."                                                      | Test, with keys           |
+| "Close it"                            | "Close Scene info", or `Escape`                       | `Tab` and `Return`, a click or a tap                                         | The focus is on the scene, the menu button of the chapter, or the title                                 | Test, with keys and a tap |
+
+| Criterion                                                        | Result     | Evidence                                                                                                                       |
+| ---------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 1.3.1 Info and relationships                                     | Pass       | A list of names and values with the title as its name. Checked with axe                                                        |
+| 1.4.3 Contrast                                                   | Pass       | `expectAccessible` in every skin with one docked, and in Paper also floating. It doesn't measure the dimmed item, which is off |
+| 1.4.10 Reflow                                                    | Pass       | At 320 by 700 pixels it is at the bottom, and its figures can be scrolled to, in a test                                        |
+| 2.1.1 Keyboard                                                   | Pass       | The tests open and close it with keys. The story has it in the search, since the title can't be reached with `Tab`             |
+| 2.4.3 Focus order                                                | Pass       | The focus goes to the window and back to where it was opened from, in a test                                                   |
+| 4.1.2 Name, role, value                                          | Pass       | The dimmed item has `aria-disabled`, and its reason is the end of its name, in a test                                          |
+| 4.1.3 Status messages                                            | Pass       | The figures are no live region, so writing isn't interrupted                                                                   |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                                                         |
+
+The tests are in [e2e/getInfo.spec.ts](../../e2e/getInfo.spec.ts).
+
+![The figures of a scene in the dock at the right, and those of the story in a window that floats over the page](pictures/get-info-1400.png)
+
+![At 320 pixels the figures of a scene are in the dock at the bottom](pictures/get-info-320.png)

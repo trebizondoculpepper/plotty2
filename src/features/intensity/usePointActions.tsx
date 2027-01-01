@@ -1,4 +1,5 @@
 import {
+  useContext,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
@@ -16,6 +17,7 @@ import {
 import { attempt } from "../../state/attempt.ts";
 import { choose, NOTHING, present } from "../../state/selection.ts";
 import { keysAreTaken } from "../../ui/keys.ts";
+import { GetInfoContext, getInfoItem } from "../../ui/getInfo.ts";
 import { SceneMenu } from "../../ui/SceneMenu.tsx";
 import { useAfterClosing } from "../../ui/useAfterClosing.ts";
 import { useMenuPress } from "../../ui/useMenuPress.ts";
@@ -40,6 +42,7 @@ const keyOf = ({ scene, tag }: PointId) => `${scene} ${tag}`;
 /** Selecting the points of the graph, and what can be done to them. */
 export function usePointActions(options: PointActionsOptions) {
   const { story, change, points, onCurrent, onOpen } = options;
+  const getInfo = useContext(GetInfoContext);
   const [kept, setSelection] = useState(NOTHING);
   const [said, setSaid] = useSaid();
   const [menu, setMenu] = useState<{ keys: readonly string[]; x: number; y: number } | null>(null);
@@ -149,7 +152,7 @@ export function usePointActions(options: PointActionsOptions) {
         items={{
           actions:
             menu.keys.length > 1
-              ? []
+              ? [{ ...getInfoItem(false), run: () => {} }]
               : [
                   {
                     label: "Scene Inspector",
@@ -160,6 +163,17 @@ export function usePointActions(options: PointActionsOptions) {
                         // The Inspector gives the focus back to what has it when it opens.
                         elementOf(key)?.focus();
                         onOpen(key.split(" ")[0]);
+                      });
+                    },
+                  },
+                  {
+                    ...getInfoItem(),
+                    run() {
+                      const [key] = menu.keys;
+                      wanted.current = null;
+                      afterMenu(() => {
+                        elementOf(key)?.focus();
+                        getInfo("scene", key.split(" ")[0]);
                       });
                     },
                   },

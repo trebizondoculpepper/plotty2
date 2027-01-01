@@ -431,7 +431,7 @@ test.describe("changing points", () => {
   test("the menu opens the scene, or takes the tag off after a second click", async ({ page }) => {
     const items = page.getByRole("menuitem");
     await point(page, "His loneliness", "Search").click({ button: "right" });
-    await expect(items).toHaveText(["Scene Inspector", "Untag"]);
+    await expect(items).toHaveText(["Scene Inspector", "Get Info", "Untag"]);
     await items.getByText("Scene Inspector").click();
     const editor = page.getByRole("region", { name: "Scene Inspector" });
     await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Search");
@@ -440,11 +440,11 @@ test.describe("changing points", () => {
     await point(page, "Kindness", "Morning").click();
     await point(page, "Kindness", "Alone").click({ modifiers: ["Shift"] });
     await point(page, "Kindness", "Alone").click({ button: "right" });
-    await expect(items).toHaveText(["Untag 2 scenes"]);
+    await expect(items).toHaveText([/^Get Info/, "Untag 2 scenes"]);
     await expectAccessible(page);
-    await items.click();
-    await expect(items).toHaveText(["Click again to confirm"]);
-    await items.click();
+    await items.last().click();
+    await expect(items).toHaveText([/^Get Info/, "Click again to confirm"]);
+    await items.last().click();
     await expect(line(page, "Kindness").getByRole("button")).toHaveCount(1);
     await expect(point(page, "Kindness", "Dream")).toBeFocused();
     await page.getByRole("tab", { name: "Scenes" }).click();

@@ -164,6 +164,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
     /^Stamps/,
     /^Change colour/,
     "Move to…",
+    "Get Info",
     "Unplace",
     "Delete",
   ]);
@@ -186,6 +187,7 @@ test("the menu on the wheel splits, unplaces and deletes", async ({ page }) => {
     /^Stamps/,
     /^Change colour/,
     "Move to…",
+    "Get Info",
     "Delete",
   ]);
   await page.keyboard.press("Escape");

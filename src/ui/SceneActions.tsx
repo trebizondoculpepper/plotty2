@@ -40,6 +40,7 @@ import { SceneMenu, type Item, type MenuItems } from "./SceneMenu.tsx";
 import { addWords, moveWords } from "./sceneMoves.ts";
 import { ADD_USUAL, stampScenes } from "./stampScenes.ts";
 import { StampWords } from "./StampWords.tsx";
+import { GetInfoContext, getInfoItem } from "./getInfo.ts";
 import { IdeaLightsContext } from "./ideaLights.ts";
 import { LinkIdea } from "./LinkIdea.tsx";
 import { MoveScenes } from "./MoveScenes.tsx";
@@ -120,6 +121,7 @@ export function SceneActions({
 }: SceneActionsProps) {
   const { selected, select, open, areaProps } = selecting;
   const lights = useContext(IdeaLightsContext);
+  const getInfo = useContext(GetInfoContext);
   const [said, setSaid] = useSaid();
   const [menu, setMenu] = useState<{ ids: readonly string[]; x: number; y: number } | null>(null);
   /** The scenes that are about to get a stamp with words. */
@@ -495,6 +497,17 @@ export function SceneActions({
               // The window gives the focus back to the scene.
               sceneOnPage(id)?.focus();
               setPlacing(ids);
+            });
+          },
+        },
+        {
+          ...getInfoItem(ids.length === 1),
+          run() {
+            wanted.current = null;
+            afterMenu(() => {
+              // The window gives the focus back to the scene.
+              sceneOnPage(id)?.focus();
+              getInfo("scene", id);
             });
           },
         },

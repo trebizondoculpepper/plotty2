@@ -16,6 +16,7 @@ import {
   inspect,
   inspectClicked,
   isIn,
+  isInfo,
   isInspected,
   isShown,
   isUnsaved,
@@ -27,6 +28,7 @@ import {
   turnKept,
   turnTo,
   viewOf,
+  type InfoKind,
   type Inspected,
   type Inspector,
   type Inspectors,
@@ -144,8 +146,9 @@ export function useInspectors(story: Story, view: string | undefined) {
       isElsewhere: !here.includes(one),
       view: one.view,
       // Where only one may be open, and for one that waits for a scene, there is nothing to open.
+      // A second one with the same figures would say nothing new.
       onAnother:
-        isSingle || !hasThing(one, story)
+        isSingle || isInfo(kind) || !hasThing(one, story)
           ? null
           : () => {
               count("inspector.another");
@@ -158,7 +161,7 @@ export function useInspectors(story: Story, view: string | undefined) {
         if (!one.isKept) count("inspector.keep");
         setKept((now) => turnKept(now, key, view));
       },
-      canFollow: hasThing(one, story),
+      canFollow: kind !== "story-info" && hasThing(one, story),
       follows: one.follows,
       onFollow() {
         if (!one.follows) count("inspector.follow");
@@ -275,8 +278,15 @@ export function useInspectors(story: Story, view: string | undefined) {
       });
     },
     /** Something was selected, which the one that follows its kind goes to. */
-    follow: (kind: Inspected, id: string) =>
-      setKept((now) => followClick(now, story, kind, id, (one) => isIn(one, view))),
+    follow: (kind: Exclude<Inspected, InfoKind>, id: string) => {
+      const isHere = (one: Inspector) => isIn(one, view);
+      setKept((now) => {
+        const followed = followClick(now, story, kind, id, isHere);
+        return kind === "scene" || kind === "chapter"
+          ? followClick(followed, story, `${kind}-info`, id, isHere)
+          : followed;
+      });
+    },
     /** What one goes to once its changes are saved or given up. */
     awaitedBy: (one: Inspector) => awaitedBy(all, story, one),
     goOn: (key: number) => setKept((now) => goOn(now, story, key)),

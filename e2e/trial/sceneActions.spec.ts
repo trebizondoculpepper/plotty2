@@ -49,6 +49,7 @@ test("a right click opens a menu for that scene, which the keys go through", asy
     /^Stamps/,
     /^Change colour/,
     "Move to…",
+    "Get Info",
     "Unplace",
     "Delete",
   ]);
@@ -60,6 +61,8 @@ test("a right click opens a menu for that scene, which the keys go through", asy
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await expect(item(page, "Move to…")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(item(page, "Get Info")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(item(page, "Unplace")).toBeFocused();
   // A letter looks for an item, and does nothing to the scenes.
@@ -96,6 +99,7 @@ test("the menu is for all selected scenes when the scene is one of them", async 
     /^Stamp 3 scenes/,
     /^Change colour of 3 scenes/,
     "Move 3 scenes to…",
+    /^Get Info/,
     "Unplace 2 scenes",
     "Delete 3 scenes",
   ]);
@@ -108,6 +112,7 @@ test("the menu is for all selected scenes when the scene is one of them", async 
     /^Stamp 3 scenes/,
     /^Change colour of 3 scenes/,
     "Move 3 scenes to…",
+    /^Get Info/,
     "Delete 3 scenes",
   ]);
 });

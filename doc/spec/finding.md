@@ -32,7 +32,7 @@ Each text that matches is one result. It shows what the text belongs to, which t
 The last group has what can be done at any time, whatever is selected. Each shows its name and where it is found without the search.
 
 - The **views**, such as "Wheel". The tab of the view gets the focus.
-- The **windows** the Scene Inspector, Jotter, Stamps, All notes and Tag library.
+- The **windows** the Scene Inspector, Jotter, Stamps, All notes and Tag library, and [Get Info](shared-windows.md#get-info) about the story.
 - The items of the [menu](page-frame.md#menu). **Undo** and **Redo** are there only while there is something to undo or redo.
 - The [forms on GitHub](page-frame.md#menu): "Give feedback on GitHub", "Report a bug on GitHub" and "Request a feature on GitHub". The line below each says what the menu says about them, before anything opens, and opening one shows its form in a new tab.
 - Each of the [System settings](page-frame.md#system-settings), also found by what it offers, so "Neon" finds "Skin". It opens the settings with the focus on that one, and changes nothing yet.

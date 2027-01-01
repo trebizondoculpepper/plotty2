@@ -46,6 +46,23 @@
   cursor: default;
 }
 
+/* It says below its name why it does nothing. */
+.off {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding-block: 4px;
+  cursor: default;
+}
+
+.off:not([data-focused]) {
+  color: var(--text-quiet);
+}
+
+.off > :last-child {
+  font-size: 0.85em;
+}
+
 .line {
   height: 1px;
   margin: 4px 0;

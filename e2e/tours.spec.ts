@@ -19,7 +19,10 @@ test.beforeEach(({ page }) =>
   page.addInitScript(() => {
     const key = "plotty.device.tips-closed";
     if (localStorage.getItem(key) === null)
-      localStorage.setItem(key, '["welcome","unplaced-chapter","save-story","my-stories-trash"]');
+      localStorage.setItem(
+        key,
+        '["welcome","unplaced-chapter","save-story","my-stories-trash","get-info"]',
+      );
   }),
 );
 
@@ -356,7 +359,14 @@ test("who had the message from before the grip gets the new one, once", async ({
   await page.evaluate(() => {
     localStorage.setItem(
       "plotty.device.tips-closed",
-      JSON.stringify(["welcome", "unplaced-chapter", "track", "save-story", "my-stories-trash"]),
+      JSON.stringify([
+        "welcome",
+        "unplaced-chapter",
+        "track",
+        "save-story",
+        "my-stories-trash",
+        "get-info",
+      ]),
     );
   });
   await page.reload();
@@ -377,7 +387,7 @@ test("an unplaced chapter is introduced beside the button that adds one, also on
   await page.evaluate(() => {
     localStorage.setItem(
       "plotty.device.tips-closed",
-      JSON.stringify(["welcome", "save-story", "my-stories-trash"]),
+      JSON.stringify(["welcome", "save-story", "my-stories-trash", "get-info"]),
     );
   });
   await page.reload();
@@ -391,7 +401,7 @@ test("an unplaced chapter is introduced beside the button that adds one, also on
   await expect(page.getByRole("region", { name: "Chapter Inspector" })).toBeVisible();
 });
 
-test("after those of the view, two messages say at the closed menu what is in it, at 320 pixels too", async ({
+test("after those of the view, two messages say at the closed menu what is in it, and one what Get Info does, at 320 pixels too", async ({
   page,
 }) => {
   await openScenes(page, withTag());
@@ -404,7 +414,7 @@ test("after those of the view, two messages say at the closed menu what is in it
   await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 2");
   await inTour(page, "Next").click();
   await inTour(page, "Finish").click();
-  await expect(tour(page)).toContainText("Guided tour · Menu · 1 of 2");
+  await expect(tour(page)).toContainText("Guided tour · Menu · 1 of 3");
   await expect(message(page)).toContainText("“Save story” in this menu keeps the story");
   await expect(button(page, "Menu")).toHaveAttribute("aria-expanded", "false");
   await expectAccessible(page);
@@ -415,6 +425,9 @@ test("after those of the view, two messages say at the closed menu what is in it
   await view(page, "Setup").click();
   await inTour(page, "Next").click();
   await expect(message(page)).toContainText("“Open story” in this menu shows all stories");
+  await expectAccessible(page);
+  await inTour(page, "Next").click();
+  await expect(message(page)).toContainText("“Get Info” in the menu of a scene");
   await expectAccessible(page);
   await inTour(page, "Finish").click();
   await expect(tour(page)).toHaveCount(0);

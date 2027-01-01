@@ -215,6 +215,12 @@ export const TOURS: readonly Tour[] = [
         words:
           "“Open story” in this menu shows all stories in this browser as books on a shelf. There you can also rename and download them, get an earlier version back, and move them to Trash.",
       },
+      {
+        id: "get-info",
+        target: "[data-tour='title']",
+        words:
+          "“Get Info” in the menu of a scene, of a chapter or of this title says how many words it has and how long it takes to read, and keeps up while you write. Right-click one. Searching for “Get Info” opens that of the story.",
+      },
     ],
   },
 ];
