@@ -174,7 +174,11 @@ test("the menu of several has only what is for all of them", async ({ page }) =>
   await click(page, "Cut", ["ControlOrMeta"]);
   await band(page, "Arrival").locator("text").click({ button: "right" });
   await expectChosen(page, "Arrival", "Cut");
-  await expect(page.getByRole("menuitem")).toHaveCount(2);
+  await expect(page.getByRole("menuitem")).toHaveText([
+    "Create narrative relationship…",
+    /^Change colour of 2 chapters/,
+    "Delete 2 chapters…",
+  ]);
   await expectAccessible(page);
   await page.getByRole("menuitem", { name: /^Change colour of 2 chapters/ }).press("Enter");
   await page.getByRole("menuitemradio", { name: "Deep pink" }).press("Enter");
@@ -207,7 +211,6 @@ test("by name and with keys alone, two chapters are reached, selected and colour
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menu", { name: "Chapter" })).toBeVisible();
   await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowUp");
   await expect(page.getByRole("menuitem", { name: /^Change colour of 2 chapters/ })).toBeFocused();
   await page.keyboard.press("Enter");
   await page.keyboard.press("ArrowDown");

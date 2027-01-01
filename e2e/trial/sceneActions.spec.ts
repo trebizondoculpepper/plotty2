@@ -96,6 +96,7 @@ test("the menu is for all selected scenes when the scene is one of them", async 
   await scene(page, 6).click({ modifiers: ["ControlOrMeta"] });
   await scene(page, 3).click({ button: "right" });
   await expect(page.getByRole("menuitem")).toHaveText([
+    "Create narrative relationship…",
     /^Stamp 3 scenes/,
     /^Change colour of 3 scenes/,
     "Move 3 scenes to…",
@@ -109,6 +110,7 @@ test("the menu is for all selected scenes when the scene is one of them", async 
   await page.clock.runFor(1000);
   await scene(page, 3).click({ button: "right" });
   await expect(page.getByRole("menuitem")).toHaveText([
+    "Create narrative relationship…",
     /^Stamp 3 scenes/,
     /^Change colour of 3 scenes/,
     "Move 3 scenes to…",

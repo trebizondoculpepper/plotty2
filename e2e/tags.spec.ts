@@ -156,7 +156,7 @@ test("the keys choose a type, and each says what it means", async ({ page }) => 
   );
   await page.keyboard.press("Enter");
   const options = page.getByRole("listbox").getByRole("option");
-  await expect(options).toHaveCount(12);
+  await expect(options).toHaveCount(13);
   const here = page.getByRole("option", { name: "Unknown", exact: true });
   await expect(here).toBeFocused();
   await expect(here).toHaveAttribute("aria-selected", "true");

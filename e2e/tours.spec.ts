@@ -21,7 +21,7 @@ test.beforeEach(({ page }) =>
     if (localStorage.getItem(key) === null)
       localStorage.setItem(
         key,
-        '["welcome","unplaced-chapter","select-chapters","save-story","my-stories-trash","get-info"]',
+        '["welcome","unplaced-chapter","select-chapters","relationships","save-story","my-stories-trash","get-info"]',
       );
   }),
 );
@@ -72,9 +72,9 @@ test("each view explains itself once, over the page and without moving it", asyn
 
   await view(page, "Wheel").click();
   await expect(message(page)).toContainText("drag its dots onto the wheel");
-  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 3");
+  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 4");
   await expect(inTour(page, "Previous")).toBeDisabled();
-  await expectSaid(page, "Guided tour, Wheel, 1 of 3. Point at or tap a scene");
+  await expectSaid(page, "Guided tour, Wheel, 1 of 4. Point at or tap a scene");
   await expectAccessible(page);
   const wheel = page.getByRole("group", { name: "Wheel", exact: true });
   const place = await boxOf(wheel);
@@ -363,6 +363,7 @@ test("who had the message from before the grip gets the new one, once", async ({
         "welcome",
         "unplaced-chapter",
         "select-chapters",
+        "relationships",
         "track",
         "save-story",
         "my-stories-trash",
@@ -394,10 +395,13 @@ test("an unplaced chapter is introduced beside the button that adds one, also on
   await page.reload();
   await view(page, "Wheel").click();
   await expect(message(page)).toContainText("This adds a chapter outside the book");
-  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 2");
+  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 3");
   await expectAccessible(page);
   await inTour(page, "Next").click();
   await expect(message(page)).toContainText("Click a chapter on the wheel to select it");
+  await expectAccessible(page);
+  await inTour(page, "Next").click();
+  await expect(message(page)).toContainText("“Create narrative relationship…” here");
   await expectAccessible(page);
   await inTour(page, "Finish").click();
   await expect(tour(page)).toHaveCount(0);
@@ -415,7 +419,8 @@ test("after those of the view, two messages say at the closed menu what is in it
   await page.setViewportSize({ width: 320, height: 720 });
   await page.reload();
   await view(page, "Wheel").click();
-  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 3");
+  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 4");
+  await inTour(page, "Next").click();
   await inTour(page, "Next").click();
   await inTour(page, "Next").click();
   await inTour(page, "Finish").click();

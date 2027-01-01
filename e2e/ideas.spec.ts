@@ -349,7 +349,7 @@ test("the type of the next idea is chosen with the keys, from those of tags with
   await expect(next).toBeFocused();
   await page.keyboard.press("Enter");
   const options = page.getByRole("listbox", { name: "Type of the next idea" }).getByRole("option");
-  await expect(options).toHaveCount(11);
+  await expect(options).toHaveCount(12);
   await expect(page.getByRole("option", { name: "Utility" })).toHaveCount(0);
   await expect(page.getByRole("option", { name: "Event" })).toBeFocused();
   await expect(page.getByRole("option", { name: "Event" })).toBeInViewport({ ratio: 1 });

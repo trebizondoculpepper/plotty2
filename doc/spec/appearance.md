@@ -308,7 +308,7 @@ A table with the same hues, with saturation 92% and lightness 90, 83 and 76%, an
 
 ### Tags
 
-A tag has the colour of its [type](story-model.md#types-of-tags), which is one of the [labels](#labels) in the middle row: Green for Location, Blue for Character, Orange for Thing, Yellow for MacGuffin, Teal for Scenario, Lime for Premise, Violet for Detail, Purple for Theme, Pink for Emotion, Red for Event and Grey for Unknown. Utility has Pale grey, from the row above, since all of the middle row are taken. The author can give it any other label.
+A tag has the colour of its [type](story-model.md#types-of-tags), which is one of the [labels](#labels) in the middle row: Green for Location, Blue for Character, Orange for Thing, Yellow for MacGuffin, Teal for Scenario, Lime for Premise, Violet for Detail, Purple for Theme, Pink for Emotion, Red for Event and Grey for Unknown. All of the middle row are taken then, so Narrative Relationship has Deep blue, from the row below, and Utility has Pale grey, from the row above. The author can give it any other label.
 
 Tags of one type look alike until then. In [Intensity](intensity.md), which shows one type at a time, a colour of its own tells a line from the others at a glance. The names beside the lines do so in any case.
 

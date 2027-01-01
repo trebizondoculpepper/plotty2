@@ -128,6 +128,12 @@ export const TOURS: readonly Tour[] = [
         words:
           "Click a chapter on the wheel to select it, and another with ⌘, Ctrl or Shift. “Chapter actions” then has what you can do with them, such as a colour for all.",
       },
+      {
+        id: "relationships",
+        target: "[data-tour='actions']",
+        words:
+          "Select two or more scenes, or chapters, and choose “Create narrative relationship…” here to say how they are connected. It makes one idea that is linked to all of them.",
+      },
     ],
   },
   {

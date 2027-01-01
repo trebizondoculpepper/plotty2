@@ -44,9 +44,11 @@ import { GetInfoContext, getInfoItem } from "./getInfo.ts";
 import { IdeaLightsContext } from "./ideaLights.ts";
 import { LinkIdea } from "./LinkIdea.tsx";
 import { MoveScenes } from "./MoveScenes.tsx";
+import { NewRelationship } from "./NewRelationship.tsx";
 import { sceneOnPage } from "./sceneOnPage.ts";
 import { useAfterClosing } from "./useAfterClosing.ts";
 import { BarContext } from "./barContext.ts";
+import { RELATE } from "./relate.ts";
 import { useMenuPress } from "./useMenuPress.ts";
 import type { Selecting } from "./useSelection.ts";
 import { count } from "./words.ts";
@@ -149,6 +151,8 @@ export function SceneActions({
   const [placing, setPlacing] = useState<readonly string[] | null>(null);
   /** The scene that is about to get an idea. */
   const [thinking, setThinking] = useState<{ id: string; isNew: boolean } | null>(null);
+  /** The scenes that are about to be connected by an idea. */
+  const [relating, setRelating] = useState<readonly string[] | null>(null);
   const pondered = story.scenes.find(({ id }) => id === thinking?.id);
   const IdeaWindow = thinking?.isNew ? AddNote : LinkIdea;
   // The message goes as soon as "Undo" would take back something else.
@@ -344,6 +348,7 @@ export function SceneActions({
             aria-haspopup="menu"
             aria-expanded={others ? others.isOpen : menu !== null}
             aria-disabled={selected.length === 0 && !others}
+            data-tour="actions"
             data-opens-other={others ? true : undefined}
             onClick={openFromButton}
           >
@@ -391,6 +396,15 @@ export function SceneActions({
           name={sceneTitle(pondered)}
           onSaid={setSaid}
           onClose={() => setThinking(null)}
+        />
+      )}
+      {relating && (
+        <NewRelationship
+          story={story}
+          change={change}
+          ids={relating}
+          onSaid={setSaid}
+          onClose={() => setRelating(null)}
         />
       )}
       {placing && (
@@ -502,6 +516,10 @@ export function SceneActions({
       ...(ids.length === 1 ? (moreItems?.(scenes[0], createFromMenu) ?? []) : []),
       ids.length === 1 && ideaItem("Add note…", id, true, later),
       ids.length === 1 && ideaItem("Link existing idea…", id, false, later),
+      ids.length > 1 && {
+        label: RELATE,
+        run: () => later.after(() => setRelating(ids)),
+      },
       {
         label: ids.length === 1 ? "Stamps" : `Stamp ${count(ids.length, "scene")}`,
         items:

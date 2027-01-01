@@ -197,7 +197,7 @@ test("Threads shows tags of some kinds, and all as before after that", async ({ 
   await expect(box("All but Utility")).not.toBeChecked();
   await box("Emotion, 1 tag").check();
   await page.keyboard.press("Escape");
-  const chooser = button(page, "Tag kind: 2 of 12");
+  const chooser = button(page, "Tag kind: 2 of 13");
   await expect(chooser).toBeFocused();
   await expect(chooser).toHaveAccessibleDescription("Character, Emotion");
   await expect(lanes()).toHaveCount(2);
@@ -312,7 +312,7 @@ test("every kind of tag can be reached in a narrow, low window", async ({ page }
   await page.keyboard.press("Space");
   await expectAccessible(page);
   await page.keyboard.press("Escape");
-  const chooser = button(page, "Tag kind: 2 of 12");
+  const chooser = button(page, "Tag kind: 2 of 13");
   await expect(chooser).toBeFocused();
   await expect(chooser).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
@@ -353,7 +353,7 @@ for (const width of [1300, 320]) {
       await view(name).click();
       await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
       await expect(list.getByRole("combobox", { name: "Order" })).toHaveValue("name");
-      await expect(button(page, "Tag kind: 2 of 12")).toBeVisible();
+      await expect(button(page, "Tag kind: 2 of 13")).toBeVisible();
       await expect(picked("Envy")).toHaveAttribute("aria-pressed", "true");
       for (const id of chosen) {
         await expect(page.locator(`[data-scene="${id}"]`).first()).toHaveAttribute(

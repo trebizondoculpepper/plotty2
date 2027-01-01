@@ -458,6 +458,7 @@ test.describe("changing points", () => {
     await point(page, "Kindness", "Alone").click({ modifiers: ["Shift"] });
     await point(page, "Kindness", "Alone").click({ button: "right" });
     const both = [
+      "Create narrative relationship…",
       /^Stamp 2 scenes/,
       /^Change colour of 2 scenes/,
       "Move 2 scenes to…",

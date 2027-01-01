@@ -78,6 +78,7 @@ export interface Tag {
     | "theme"
     | "emotion"
     | "event"
+    | "relationship"
     | "utility"
     | "unknown";
   /** Which of the six stamps it is, whatever its name. At most one tag each. "words" is the one with words. */

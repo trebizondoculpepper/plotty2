@@ -667,6 +667,37 @@ test("a note that is added in the Jotter is a use, and one that is cancelled or 
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("connecting several scenes is one use once it is saved, and says nothing of the words", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  const rows = page.locator("[role=row][data-scene]");
+  const at = { position: { x: 4, y: 26 } };
+  await rows.nth(0).click(at);
+  await rows.nth(1).click({ ...at, modifiers: ["ControlOrMeta"] });
+  const dialog = page.getByRole("dialog");
+  for (const last of ["Cancel", "Save"]) {
+    await page.getByRole("button", { name: "Scene actions" }).press("Enter");
+    await page.getByRole("menuitem", { name: "Create narrative relationship…" }).press("Enter");
+    // Without words it isn't saved.
+    await dialog.getByRole("button", { name: "Save" }).press("Enter");
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await page.keyboard.type(SECRET);
+    await dialog.getByRole("button", { name: last }).press("Enter");
+    await expect(dialog).toHaveCount(0);
+  }
+  const related = () => uses(sent).filter((use) => /^(idea|jotter)\./.test(use));
+  await expect.poll(related, { timeout: 30_000 }).toEqual(["idea.relate"]);
+  await waitForAll(page);
+  expect(related()).toHaveLength(1);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("turning both rings by dragging is one use, and one that is called off isn’t", async ({
   page,
   baseURL,

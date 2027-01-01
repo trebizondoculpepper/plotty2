@@ -9,7 +9,7 @@ The view has four areas: the tools at the top, the board, a row below it with wh
 ## Capturing
 
 - The box says "Type an idea and press Enter". `Return` adds a card with those words and empties the box, which keeps the focus. Text that is empty or only spaces adds nothing. Words that aren’t added yet are still there after another view was open. They go when another story is opened or begun, and when the page closes.
-- "Type of the next idea" beside it chooses what kind of thing comes next. Ideas have the same [types](story-model.md#types-of-tags) as tags, without Utility, since a tag of that type is a stamp. The button shows the sign and the name of the chosen one. Its list has all eleven, each with its sign, its name, what it means and an example, as in the [Tag Inspector](tags.md). It starts on Event, and then keeps what was chosen last until the page closes.
+- "Type of the next idea" beside it chooses what kind of thing comes next. Ideas have the same [types](story-model.md#types-of-tags) as tags, without Utility, since a tag of that type is a stamp. The button shows the sign and the name of the chosen one. Its list has all twelve, each with its sign, its name, what it means and an example, as in the [Tag Inspector](tags.md). It starts on Event, and then keeps what was chosen last until the page closes.
 - The new card lands at a random spot in the part of the board that can be seen, at least 20 pixels from its edges.
 - With no cards the board says "No ideas yet. Type one above."
 
@@ -150,6 +150,21 @@ The window "Note on “The flight”" has one [note field](writing-text.md) and 
 - **"Save" without words** makes nothing and closes the window, as "Cancel" and `Escape` do. A click outside doesn't close it, since what was typed would be lost.
 - The view stays as it is, with its selection, the turn of the wheel and the place on the page. The focus is where it was before.
 - **The tag itself doesn't change,** and neither do its scenes. The field "Notes" of a tag is a text of its own beside that, and makes no ideas.
+
+### Connecting several scenes or chapters
+
+**"Create narrative relationship…"** writes down how several parts of the story are connected, and what for, such as why the slipper must be lost in one scene to be found in another. It is in the [menu of several scenes](shared-windows.md#scene-menu) in every view, and in the [menu of several chapters](page-frame.md#several-chapters), or acts. What it makes is an idea like any other, and no thing of its own kind.
+
+The window "New narrative relationship" has three parts:
+
+- **"Connected"** lists what was selected by kind and title, such as "Scene: Ash", in the order of the story. Which one was selected first says nothing about what causes what. Two with the same title have their places too. "Link to scene or chapter…" adds more, also of the other kind, from a window like that of "Link existing idea…". Beside each one that was added so stands "Take out".
+- **"How are they connected?"** is a [note field](writing-text.md) for the author's own words. Below it stand some ways in which parts can be connected, as a help. None has to be chosen, and none is kept.
+- **"Kind"** is Narrative Relationship at first, and can be any [type](story-model.md#types-of-tags) of an idea.
+
+- **"Save"** makes one idea [without a place](#ideas-without-a-place) on the board, which [belongs](#belonging-to-a-scene-or-chapter) to all of them. That is one step for Undo.
+- **"Save" without words** makes nothing. The window stays open and says "Say how they are connected first."
+- **"Cancel"** and `Escape` leave nothing behind. A click outside doesn't close it, since what was typed would be lost.
+- Afterwards it is among the [linked ideas](#linked-ideas) of each, and in Ideas. It is edited in its [Inspector](#the-idea-inspector), from whichever end it was opened.
 
 ### Linked ideas
 

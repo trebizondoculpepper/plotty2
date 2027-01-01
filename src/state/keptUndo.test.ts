@@ -1284,7 +1284,7 @@ test("the steps are of the shape that a story has now", async () => {
     }
   };
   for (const edits of await fc.sample(fc.array(anyEdit, { minLength: 40, maxLength: 80 }), {
-    numRuns: 100,
+    numRuns: 200,
     seed: 1,
   })) {
     look(

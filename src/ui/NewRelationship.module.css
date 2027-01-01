@@ -1,0 +1,53 @@
+.form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.part {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.part h3,
+.part p {
+  margin: 0;
+}
+
+.part h3 {
+  font-size: 16px;
+}
+
+.part ul {
+  display: grid;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.part li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.words {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.words p {
+  margin: 0;
+}
+
+.hint {
+  color: var(--text-quiet);
+}

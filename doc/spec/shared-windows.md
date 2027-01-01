@@ -154,6 +154,7 @@ Right-clicking a scene, or pressing it for 0.55 seconds, opens a menu for it. So
 | "Split here"                       | In [Overview](scenes.md#splitting-a-chapter) only, for one scene that has a chapter and isn't the first in it                   |
 | "Add note…"                        | One scene. It [writes down a note](ideas.md#a-note-on-a-scene-a-chapter-or-a-tag), which is an idea that is linked to the scene |
 | "Link existing idea…"              | One scene. It [links an idea](ideas.md#belonging-to-a-scene-or-chapter) from the board to the scene                             |
+| "Create narrative relationship…"   | Several scenes. It [connects them](ideas.md#connecting-several-scenes-or-chapters) with one idea                                |
 | "Stamps", or "Stamp 3 scenes"      | Always. It opens all [stamps](#stamps) beside the menu                                                                          |
 | "Colour", or "Colour 3 scenes"     | Always. It opens the [colours beside the menu](#colours-in-a-menu)                                                              |
 | "Move to…", or "Move 3 scenes to…" | Always. It opens a window with two lists, for the chapter and the position                                                      |

@@ -148,6 +148,7 @@ interface Tag {
     | "theme"
     | "emotion"
     | "event"
+    | "relationship"
     | "utility"
     | "unknown";
   /** Which of the six stamps it is, whatever its name. At most one tag each. "words" is the one with words. */
@@ -349,6 +350,8 @@ In a story that was saved before unplaced scenes had places, none has an `angle`
 A story that was saved before tags had [fixed types](story-model.md#types-of-tags), on 29 December 2026 or earlier, still has types of its own, as things of the type `TagType` and a list `tagTypes`. They are read without a message: a tag keeps its type where a fixed one has the same name, and "Object" is Thing now. A tag with any other type is Unknown, which counts as a [mistake](#files-with-mistakes).
 
 A story of format 1, which was saved on 1 January 2027 or earlier, has ideas with the older types "place", "person" and "object". They are read without a message as location, character and thing, and so are they in a file of any format. The format went up with this, since an older Plotty would have made an Event of every idea with a type that it didn't know.
+
+The type "relationship" came later on that day. An older Plotty reads a tag or an idea that has it as Unknown, says so, and keeps its words and its links. Saved from there, it stays Unknown.
 
 An idea can't have the type Utility. One that has it in a file is Unknown, and keeps all else. This counts as a [mistake](#files-with-mistakes), as does a type that doesn't exist.
 

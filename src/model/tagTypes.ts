@@ -12,6 +12,7 @@ export const TAG_TYPE_IDS = [
   "theme",
   "emotion",
   "event",
+  "relationship",
   "utility",
   "unknown",
 ] as const;
@@ -104,6 +105,13 @@ const TYPES: Readonly<Record<TagTypeId, Omit<TagType, "id">>> = {
     example: "The monster paralyses the traveller.",
     icon: "⚡",
     color: "#f4bdbd",
+  },
+  relationship: {
+    name: "Narrative Relationship",
+    description: "How parts of the story are connected, and what for.",
+    example: "Cinderella loses the slipper, so that the prince can find her by it.",
+    icon: "🔗",
+    color: "#9abdef",
   },
   utility: {
     name: "Utility",

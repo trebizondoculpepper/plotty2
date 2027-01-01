@@ -6,10 +6,11 @@ import {
   linkToStory,
   promoteToScene,
   promoteToTag,
+  relateParts,
   type NoteTarget,
 } from "../model/ideas.ts";
 import { linkPassage, unlinkPassage, type Passage, type PassageField } from "../model/passages.ts";
-import type { Belonging, Idea, RichText, Story } from "../model/story.ts";
+import type { Belonging, Idea, IdeaType, RichText, Story } from "../model/story.ts";
 import { tagType } from "../model/tagTypes.ts";
 import { sceneTitle } from "../model/titles.ts";
 import { count } from "../reports/reports.ts";
@@ -66,6 +67,19 @@ export function addNoteTo(
   if (!edit.ok) return null;
   count("jotter.add");
   return edit.thing;
+}
+
+/** Makes one idea that is linked to several scenes and chapters. Says whether it was done. */
+export function relate(
+  story: Story,
+  change: Change,
+  words: RichText,
+  type: IdeaType,
+  links: readonly Belonging[],
+): boolean {
+  const { ok } = attempt(story, change, (now) => relateParts(now, words, type, links));
+  if (ok) count("idea.relate");
+  return ok;
 }
 
 /** Ends a direct link, from either side. The idea and the scene or chapter stay. Says whether it was done. */

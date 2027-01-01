@@ -29,6 +29,7 @@ import {
   tagsOfIdea,
   unlinkFromStory,
   reopenIdea,
+  relateParts,
 } from "./ideas.ts";
 import {
   addChapter,
@@ -572,6 +573,23 @@ describe("the scenes and chapters that an idea belongs to", () => {
     for (const kind of ["scene", "tag"] as const) {
       expect(addNoteOn(before, "<p>Fog</p>", { kind, id: "gone" })).toEqual(MISSING);
     }
+  });
+
+  test("several are connected by one idea, which is all or nothing", () => {
+    const { before, links } = owned();
+    const { story, thing } = done(relateParts(before, "<p>Meanwhile</p>", "relationship", links));
+    expect(thing).toMatchObject({
+      ...{ text: "<p>Meanwhile</p>", type: "relationship", where: "board", x: null, y: null },
+      belongsTo: links,
+    });
+    expect(story).toEqual({ ...before, ideas: [...before.ideas, thing] });
+    const [scene] = links;
+    const relate = (words: string, to: Parameters<typeof relateParts>[3]) =>
+      relateParts(before, words, "relationship", to);
+    expect(relate("", links)).toEqual({ ok: false, problem: "blank" });
+    expect(relate("<p>Alone</p>", [scene])).toEqual({ ok: false, problem: "too few" });
+    expect(relate("<p>Twice</p>", [scene, scene])).toEqual({ ok: false, problem: "too few" });
+    expect(relate("<p>Gone</p>", [...links, { kind: "scene", id: "gone" }])).toEqual(MISSING);
   });
 
   test("a link needs an idea on the board and a thing of that kind", () => {

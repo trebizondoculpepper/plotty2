@@ -1,10 +1,10 @@
 # What would tell which features are used
 
-This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Thirty-five of them are counted, the first ones since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). [The report](#the-report) says how often each was used.
+This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Thirty-six of them are counted, the first ones since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). [The report](#the-report) says how often each was used.
 
 ## In short
 
-- Of 117 things that an author can do, 35 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 63 are gaps.
+- Of 118 things that an author can do, 36 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 63 are gaps.
 - The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With what is counted it is known which views are opened, but not whether anyone does anything there.
 - Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
 
@@ -159,20 +159,21 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 ### Ideas
 
-| What an author can do                             | What is one use                                                                                     | Counter                                                        | State   |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------- |
-| Adding an idea                                    | An idea was added in Ideas, also as one that is linked to another                                   | `idea.add`                                                     | gap     |
-| Writing many ideas against the clock              | A round was started                                                                                 | `idea.burst`                                                   | gap     |
-| Free board and grid                               | The other layout was chosen                                                                         | `idea.layout`, with the layout                                 | gap     |
-| Tidy, shuffle and pair                            | The cards were arranged                                                                             | `idea.arrange`                                                 | gap     |
-| Opening the Idea Inspector                        | It opened, or came to another idea that the author chose. Not when it was open already              | `idea.open`                                                    | gap     |
-| Linking ideas                                     | A link was made. Never its words                                                                    | `idea.link`                                                    | gap     |
-| Linking an idea to a scene, a chapter or the book | A direct link was made to an idea that was there, from either side. Never which                     | `idea.belong.scene`, `idea.belong.chapter`, `idea.belong.book` | counted |
-| Unlinking an idea from a scene or chapter         | A direct link was ended, from either side. Not when Undo or deleting something does it. Never which | `idea.unlink`                                                  | counted |
-| Merging ideas                                     | They were merged                                                                                    | `idea.merge`                                                   | gap     |
-| Promoting an idea                                 | It became a tag, a scene, or part of a scene, which are three fixed words                           | `idea.promote`, with what it became                            | gap     |
-| Resolving an idea                                 | It was resolved or reopened, anywhere                                                               | `idea.resolve`, with which of the two                          | gap     |
-| Drawing a sketch                                  | The first stroke since the Inspector was opened. Never the drawing or its size                      | `idea.sketch`                                                  | gap     |
+| What an author can do                                   | What is one use                                                                                                       | Counter                                                        | State   |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------- |
+| Adding an idea                                          | An idea was added in Ideas, also as one that is linked to another                                                     | `idea.add`                                                     | gap     |
+| Writing many ideas against the clock                    | A round was started                                                                                                   | `idea.burst`                                                   | gap     |
+| Free board and grid                                     | The other layout was chosen                                                                                           | `idea.layout`, with the layout                                 | gap     |
+| Tidy, shuffle and pair                                  | The cards were arranged                                                                                               | `idea.arrange`                                                 | gap     |
+| Opening the Idea Inspector                              | It opened, or came to another idea that the author chose. Not when it was open already                                | `idea.open`                                                    | gap     |
+| Linking ideas                                           | A link was made. Never its words                                                                                      | `idea.link`                                                    | gap     |
+| Linking an idea to a scene, a chapter or the book       | A direct link was made to an idea that was there, from either side. Never which                                       | `idea.belong.scene`, `idea.belong.chapter`, `idea.belong.book` | counted |
+| Unlinking an idea from a scene or chapter               | A direct link was ended, from either side. Not when Undo or deleting something does it. Never which                   | `idea.unlink`                                                  | counted |
+| Connecting several scenes or chapters with one new idea | The idea was saved, with all its links. Not when it was cancelled. Never its words, its type, or how many it connects | `idea.relate`                                                  | counted |
+| Merging ideas                                           | They were merged                                                                                                      | `idea.merge`                                                   | gap     |
+| Promoting an idea                                       | It became a tag, a scene, or part of a scene, which are three fixed words                                             | `idea.promote`, with what it became                            | gap     |
+| Resolving an idea                                       | It was resolved or reopened, anywhere                                                                                 | `idea.resolve`, with which of the two                          | gap     |
+| Drawing a sketch                                        | The first stroke since the Inspector was opened. Never the drawing or its size                                        | `idea.sketch`                                                  | gap     |
 
 ### Threads and Intensity
 

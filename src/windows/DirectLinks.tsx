@@ -1,13 +1,10 @@
 import { useId, useMemo, useState } from "react";
-import { storyOrder } from "../model/sceneOrder.ts";
-import { WHOLE_BOOK, type Belonging, type Idea, type Story } from "../model/story.ts";
+import type { Belonging, Idea, Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
-import { distinctTitles as distinctChapters } from "../model/titles.ts";
 import { ChooseLink } from "../ui/ChooseLink.tsx";
 import { focusBeside } from "../ui/focusBeside.ts";
-import { numbered } from "../ui/ideaNames.ts";
+import { linkThings } from "../ui/linkThings.ts";
 import { usePartName } from "../ui/partName.ts";
-import { distinctTitles, scenePlaces } from "../ui/sceneMoves.ts";
 import styles from "./IdeaInspector.module.css";
 
 interface DirectLinksProps {
@@ -32,7 +29,7 @@ export function DirectLinks(props: DirectLinksProps) {
   const { kind, chapters, unplacedChapters, scenes } = story;
   // Naming them all takes a while in a long story, and they don't change while an idea is written.
   const things = useMemo(
-    () => thingsOf({ kind, chapters, unplacedChapters, scenes }),
+    () => linkThings({ kind, chapters, unplacedChapters, scenes }),
     [kind, chapters, unplacedChapters, scenes],
   );
   const links = idea.belongsTo.flatMap(({ id }) => things.find((thing) => thing.id === id) ?? []);
@@ -100,30 +97,4 @@ export function DirectLinks(props: DirectLinksProps) {
       )}
     </section>
   );
-}
-
-/** Everything that an idea can belong to, the book first, and then in the order of the story. No two have the same name. */
-function thingsOf(
-  story: Pick<Story, "kind" | "chapters" | "unplacedChapters" | "scenes">,
-): readonly (Belonging & { readonly name: string })[] {
-  const { One } = divisionOf(story);
-  const scenes = storyOrder(story);
-  const titles = distinctTitles(scenes, scenePlaces(story));
-  const chapters = (part: "chapters" | "unplacedChapters", before: string) => {
-    const names = distinctChapters(story[part], story);
-    return story[part].map(({ id }, i) => ({
-      kind: "chapter" as const,
-      id,
-      name: `${One}: ${before}${names[i]}`,
-    }));
-  };
-  const things = [
-    { ...WHOLE_BOOK, name: "Whole book" },
-    ...chapters("chapters", ""),
-    ...chapters("unplacedChapters", "Unplaced: "),
-    ...scenes.map(({ id }) => ({ kind: "scene" as const, id, name: `Scene: ${titles.get(id)}` })),
-  ];
-  // A title can read like another one with its place, such as "Unplaced: Fog".
-  const names = numbered(things.map(({ name }) => name));
-  return things.map((thing, i) => ({ ...thing, name: names[i] }));
 }

@@ -205,6 +205,25 @@ export function addNoteOn(
     : linkToStory(edit.story, id, target);
 }
 
+/** Writes down how several scenes and chapters are connected: an idea without a place, which is linked to all of them. */
+export function relateParts(
+  story: Story,
+  words: RichText,
+  type: IdeaType,
+  links: readonly Belonging[],
+): StoryEdit<Idea, "blank" | "missing" | "too few"> {
+  const edit = addFormattedIdea(story, words, type, null);
+  if (!edit.ok) return edit;
+  const { id } = edit.thing;
+  let last = edit;
+  for (const link of links) {
+    const next = linkToStory(last.story, id, link);
+    if (!next.ok) return next;
+    last = next;
+  }
+  return last.thing.belongsTo.length < 2 ? { ok: false, problem: "too few" } : last;
+}
+
 /** Ends a direct link of an idea to a scene, a chapter or the book. Both stay, with all other links. */
 export function endBelonging(story: Story, id: string, thing: string): StoryEdit<Idea> {
   return withIdea(story, id, (old) => withoutBelonging([old], [thing])[0]);

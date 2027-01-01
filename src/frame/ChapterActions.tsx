@@ -20,6 +20,8 @@ import { chapterTitle } from "../model/titles.ts";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
 import { DeleteChapter } from "./DeleteChapter.tsx";
 import { MoveChapter } from "./MoveChapter.tsx";
+import { NewRelationship } from "../ui/NewRelationship.tsx";
+import { RELATE } from "../ui/relate.ts";
 import { canHaveFocus } from "../ui/canHaveFocus.ts";
 
 /** What is open for a chapter: its menu at a point of the window, or a question about it. */
@@ -29,6 +31,8 @@ export type ChapterTask = { readonly id: string } & (
   | { readonly what: "delete"; readonly ids: readonly string[] }
   | { readonly what: "move" }
   | { readonly what: "idea"; readonly isNew: boolean }
+  /** It is one of those to connect. */
+  | { readonly what: "relate"; readonly ids: readonly string[] }
 );
 
 interface ChapterActionsProps {
@@ -123,6 +127,11 @@ export function ChapterActions(props: ChapterActionsProps) {
     };
   }
 
+  function relateItem(related: readonly Chapter[]) {
+    const ids = related.map((each) => each.id);
+    return { label: RELATE, run: () => open(() => onTask({ what: "relate", id, ids })) };
+  }
+
   /** What the menu was opened from. A finger that holds a heading doesn't give it the focus. */
   function opener() {
     const before = from.current;
@@ -165,6 +174,17 @@ export function ChapterActions(props: ChapterActionsProps) {
       />
     );
   }
+  if (task.what === "relate") {
+    return (
+      <NewRelationship
+        story={story}
+        change={change}
+        ids={task.ids}
+        onSaid={onSaid}
+        onClose={close}
+      />
+    );
+  }
   if (task.what === "delete") {
     return (
       <DeleteChapter
@@ -200,6 +220,7 @@ export function ChapterActions(props: ChapterActionsProps) {
         y={task.y}
         items={{
           actions: [
+            relateItem(group),
             colorItem(group),
             {
               label: `Delete ${count(ids.length, division.one)}…`,
@@ -250,6 +271,7 @@ export function ChapterActions(props: ChapterActionsProps) {
             label: "Link existing idea…",
             run: () => open(() => onTask({ what: "idea", id, isNew: false })),
           },
+          ...(colored.length > 1 ? [relateItem(colored)] : []),
           colorItem(colored),
           {
             label: "Move earlier",

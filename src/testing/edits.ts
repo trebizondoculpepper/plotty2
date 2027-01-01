@@ -20,6 +20,7 @@ import {
   linkToStory,
   promoteToScene,
   promoteToTag,
+  relateParts,
   tagIdea,
   unlinkFromStory,
   resolveIdeas,
@@ -243,6 +244,13 @@ const adding = [
   ),
   edit("note on a tag", "ideas", [rich, pick], (story, text, tag) =>
     addNoteOn(story, text, { kind: "tag", id: tag(story.tags) }),
+  ),
+  edit("relate scenes and a chapter", "ideas", [rich, pick, pick, pick], (story, text, ...at) =>
+    relateParts(story, text, "relationship", [
+      { kind: "scene", id: at[0](story.scenes) },
+      { kind: "scene", id: at[1](story.scenes) },
+      { kind: "chapter", id: at[2](allChapters(story)) },
+    ]),
   ),
   edit("link ideas", null, [pick, pick, words], (story, one, other, label) =>
     linkIdeas(story, [one(story.ideas), other(story.ideas)], label),
