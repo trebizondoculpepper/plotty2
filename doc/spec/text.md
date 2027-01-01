@@ -55,9 +55,20 @@ A place where the words can't go is off and says why, such as "This is the first
 - **Where the page is too narrow for a margin,** the numbers of the notes are a row of buttons below the text of their scene, and a note that is opened there takes the place of its number. One that is opened from its highlight, or was just made, lies directly below the paragraph of its passage. The page has a margin from 880 pixels.
 - A note whose passage is gone comes after the others.
 
+### All notes as one list that floats
+
+"Float margin notes" in the [bar](#the-bar) takes all notes out of the margin into the window "Margin notes", which floats over the page and scrolls by itself. The button is there while the page has a margin with notes in it, and says "Return notes to margin" afterwards.
+
+- **The list** has the notes that the margin had, in the order of the story, below the title of each scene, since the numbers start at 1 in each. They look and work as in the margin. A scene without notes isn't in it.
+- **They are the same notes and not copies.** Each is in one place only. An open note moves with its field, so that what is being written, the caret and what `Cmd`+`Z` takes back in it stay. The numbers and highlights in the text stay too.
+- **A highlight opens its note in the list,** and "+ Add note" puts the new one there. The list scrolls to it, and the text stays where it is. "Go to passage" leads to the words as before. A note that closes gives the focus to its own button in the list.
+- **Back to the margin** go all of them with "Return to margin" in the window, its "×", `Escape`, or the button in the bar, which then has the focus. The line being read stays where it is, both ways. An open note then stands beside its passage.
+- **They go back by themselves** when no note shows any more, such as with "Show margin notes" off, when the page gets too narrow for a margin, and when another view opens. Nothing is lost, and in a narrow page the note that has the focus keeps it. They don't float again by themselves.
+- The window moves and changes its size as [the others](common-rules.md#inspectors) do, and has no place at the side of the page. The device remembers its place and size, and not that it was open. It is never in the story, nor a step of Undo.
+
 ## The bar
 
-It stands above the page, with "Contents", "Find and Replace" and "Total N words", which counts the main texts that are shown. At its right end is the gear for the [Text settings](#text-settings). It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`. When the view opens at a scene by itself, the bar stays.
+It stands above the page, with "Contents", "Find and Replace", with notes in the margin "Float margin notes", and "Total N words", which counts the main texts that are shown. At its right end is the gear for the [Text settings](#text-settings). It slides away as soon as the author scrolls down, and comes back on scrolling up or with `Tab`. When the view opens at a scene by itself, the bar stays.
 
 `Delete`, `U` and the arrow keys never act on scenes here. Outside a text, the arrow keys, `Space` and `Page Down` scroll the page. There is no menu for scenes.
 
@@ -119,6 +130,7 @@ When a text has changed since the matches were found, nothing is replaced, and t
 - Moving the second of two equal sentences to the scene before takes that one, and one Undo puts it back in its place.
 - Moving two paragraphs with a note to a new unplaced scene leaves one card for the note on the Ideas board, which leads to the new scene.
 - With notes on two words of one line, both can be read in the margin, and neither covers the other.
+- With notes in two scenes, "Float margin notes" shows both scenes with their notes, and none is in the margin. Typing in one and then making the window narrow leaves the caret where it was.
 - With "clock" twice in a scene and a note on the second, writing before it leaves the highlight on the second.
 - With three scenes of which the second has only a précis, the author clicks below that précis and types. The précis stays, and the story has a main text for the second scene.
 - `Cmd`+`A` and `Delete` in the second scene empty its main text, and all else on the page stays. `Backspace` at its start and `Delete` at its end do nothing.

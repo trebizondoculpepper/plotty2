@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { FIRST_HUB } from "../src/model/hub.ts";
 import { editSynopsis, type Story } from "../src/model/story.ts";
+import { addNote } from "../src/model/passages.ts";
+import { done } from "../src/testing/done.ts";
 import { GUIDES } from "../src/guides.ts";
 import { GUIDE_IDS } from "../src/model/guide.ts";
 import { choosePlace } from "./autosaved.ts";
@@ -33,6 +35,14 @@ const chooseGuideNow = chooseGuidance;
 /** Every setting. A new one gets a line here. */
 const SETTINGS: readonly (readonly [string, Try])[] = [
   ["another skin", (page) => choose(page, "Neon")],
+  [
+    "the margin notes as a floating list, and back",
+    async (page) => {
+      await view(page, "Text").click();
+      await button(page, "Float margin notes").click();
+      await button(page, "Return to margin").click();
+    },
+  ],
   [
     "looking for words in Text, without replacing any",
     async (page) => {
@@ -245,7 +255,17 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
 function full(): Story {
   const story = editSynopsis(colorful(), "<p>A shoe is lost.</p>");
   const inner = ["Home", "Wish", "Leave", "Try", "Win", "Pay", "Back", "Free"];
-  return { ...story, hub: { ...FIRST_HUB, inner, hidden: ["outer"] } };
+  // For the margin of Text.
+  const [{ id, text }] = story.scenes.filter(
+    (scene) => scene.text !== "" && scene.chapter !== null,
+  );
+  const noted = done(
+    addNote(story, id, "text", {
+      words: "e",
+      highlighted: (note) => text.replace(/e(?=[^<>]*<)/, `<mark data-n="${note}">e</mark>`),
+    }),
+  );
+  return { ...noted.story, hub: { ...FIRST_HUB, inner, hidden: ["outer"] } };
 }
 
 const title = (page: Page) => page.getByRole("textbox", { name: "Title of the story" });

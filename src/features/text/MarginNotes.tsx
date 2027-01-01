@@ -24,6 +24,8 @@ interface MarginNotesProps extends Pick<ViewProps, "story" | "change">, NoteActi
   readonly onPassage: (note: PassageNote) => void;
   /** Whether they stand beside the text. Otherwise only the one that is open shows, below it. */
   readonly isBeside: boolean;
+  /** They are in the list that floats over the page, and beside no text. */
+  readonly isFloating: boolean;
   /** Whether those that are closed show, as a button each. */
   readonly hasButtons: boolean;
   /** How much of the window is covered at its top, in pixels. */
@@ -49,6 +51,7 @@ export function MarginNotes(props: MarginNotesProps) {
     onChoose,
     onPassage,
     isBeside,
+    isFloating,
     hasButtons,
     covered,
     onRoom,
@@ -57,11 +60,16 @@ export function MarginNotes(props: MarginNotesProps) {
   } = props;
   const list = useRef<HTMLOListElement>(null);
 
-  const opensAt = useInReach(list, chosen, isBeside, covered);
+  const opensAt = useInReach(
+    list,
+    chosen,
+    isFloating ? "list" : isBeside ? "beside" : "below",
+    covered,
+  );
   const afterClosing = useAfterClosing(chosen !== null);
 
   function close(note: PassageNote) {
-    keepRoom();
+    if (!isFloating) keepRoom();
     // Without a button of its own the note is gone from the page.
     if (hasButtons) {
       afterClosing(() => {
@@ -71,6 +79,10 @@ export function MarginNotes(props: MarginNotesProps) {
         const words = list.current
           ?.closest("[data-reads]")
           ?.querySelector(`[data-note="${note.passage.id}"]`);
+        if (isFloating) {
+          button?.focus();
+          return;
+        }
         // The page stays, so the focus goes to what can be seen.
         const goesToWords = !isSeen(button, covered) && isSeen(words, covered);
         if (goesToWords) onPassage(note);
@@ -85,7 +97,7 @@ export function MarginNotes(props: MarginNotesProps) {
       ref={list}
       aria-label={`Notes on ${where}`}
       data-margin-notes
-      data-beside={isBeside}
+      data-beside={isFloating ? undefined : isBeside}
       className={styles.notes}
     >
       {notes.map((note, i) => {
@@ -129,8 +141,10 @@ export function MarginNotes(props: MarginNotesProps) {
                   className={styles.words}
                   data-opens={id}
                   onClick={({ currentTarget }) => {
-                    keepRoom();
-                    opensAt(currentTarget);
+                    if (!isFloating) {
+                      keepRoom();
+                      opensAt(currentTarget);
+                    }
                     onChoose({ id, why: "margin" });
                   }}
                 >

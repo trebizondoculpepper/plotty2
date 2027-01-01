@@ -24,6 +24,7 @@ export const USES = [
   "jotter.add",
   "note.link",
   "note.unlink",
+  "notes.float",
   "inspector.keep",
   "inspector.follow",
   "inspector.collapse",

@@ -548,6 +548,37 @@ test("linking an idea to a passage is one use, and so is ending that", async ({
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("letting the margin notes float is one use each time, and putting them back is none", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Text", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: /^Main text of / })
+    .first()
+    .click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.getByRole("button", { name: "+ Add note" }).press("Enter");
+  const float = page.getByRole("button", { name: "Float margin notes" });
+  await float.press("Enter");
+  await page.getByRole("button", { name: "Return to margin" }).press("Enter");
+  await float.click();
+  await page.keyboard.press("Escape");
+  await expect(float).toBeFocused();
+
+  const twice = ["notes.float", "notes.float"];
+  const notes = () => uses(sent).filter((use) => use.startsWith("notes."));
+  await expect.poll(notes, { timeout: 30_000 }).toEqual(twice);
+  await waitForAll(page);
+  expect(notes()).toEqual(twice);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("a note that is added in the Jotter is a use, and one that is cancelled or blank isn’t", async ({
   page,
   baseURL,

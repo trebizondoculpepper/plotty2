@@ -176,6 +176,20 @@ The plan is on [#728](https://github.com/trebizondoculpepper/plotty2/issues/728#
 
 At 320 pixels a passage is linked and unlinked with taps, and nothing scrolls sideways. `expectAccessible` passes for the window, the note and the list. No screen reader, speech input, real phone or other browser than Chromium was tried: unverified.
 
+### All notes as one list that floats
+
+The plan is on [#732](https://github.com/trebizondoculpepper/plotty2/issues/732#issuecomment-8273064166). The tests are in [e2e/floatingNotes.spec.ts](../../e2e/floatingNotes.spec.ts).
+
+| Spoken intent                                  | Target                                                                           | Path                                    | Spoken result                                              |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------- |
+| "Show me all notes together"                   | "Float margin notes" in the bar                                                  | `Return`, a click or a tap              | The region "Margin notes" has the focus                    |
+| "Which scene is this note of?"                 | A heading for each scene, and below it the list "Notes on" the scene             | The keys for headings, or reading       | "Ash", and then the notes as in the margin                 |
+| "Open note 2", "Close it", "Go to the passage" | As in the margin                                                                 | As in the margin                        | The same. The list scrolls to the note, and the text stays |
+| "Put them back"                                | "Return to margin", "Close Margin notes", or "Return notes to margin" in the bar | `Return`, a click or a tap. Or `Escape` | The focus is on "Float margin notes"                       |
+| "Move it out of the way", "Make it smaller"    | The title "MARGIN NOTES", "Size of Margin notes"                                 | Dragging, or the arrow keys             | –                                                          |
+
+When the page gets too narrow for a margin while a note is written in, the note goes back with the focus and the caret: a test types on. `expectAccessible` passes for the list, for an open note in it, and for the narrow page afterwards. Below 880 pixels of page, and so at a zoom of 400%, the button isn't there, as the notes are a row of numbers then. No screen reader, speech input, real touch screen or browser zoom was tried: unverified.
+
 The tests are in [e2e/marginNotes.spec.ts](../../e2e/marginNotes.spec.ts).
 
 ### Results

@@ -115,6 +115,17 @@
   clip-path: inset(50%);
 }
 
+/* One below the other, in the list that floats. */
+.notes:not([data-beside]) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+
+.notes:not([data-beside]) .words {
+  width: 100%;
+}
+
 /*
  * Below the text only the numbers show. A note that opens from there takes the place of its number,
  * and one that opens from its passage lies below that paragraph.
@@ -156,7 +167,7 @@
   z-index: 1;
 }
 
-.notes[data-beside="true"] .start {
+.notes:not([data-beside="false"]) .start {
   display: -webkit-inline-box;
   overflow: hidden;
   vertical-align: top;

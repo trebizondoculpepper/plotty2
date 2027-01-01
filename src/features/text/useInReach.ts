@@ -14,7 +14,8 @@ const GAP = 8;
 export function useInReach(
   list: RefObject<HTMLElement | null>,
   chosen: NoteChoice | null,
-  isBeside: boolean,
+  /** Beside the text, below it, or in the list that floats, which has a place of its own. */
+  stand: "beside" | "below" | "list",
   /** How much of the window is covered at its top, in pixels. */
   covered: number,
 ): (button: HTMLElement) => void {
@@ -27,7 +28,7 @@ export function useInReach(
     note.style.setProperty("--held", "0px");
     const { top, height } = note.getBoundingClientRect();
     // Below the text it takes the room of its button by itself.
-    const wanted = (isBeside ? buttonTop.current : null) ?? natural;
+    const wanted = (stand === "beside" ? buttonTop.current : null) ?? natural;
     const lowest = window.innerHeight - GAP - height;
     const goal = Math.max(covered + GAP, Math.min(wanted, lowest));
     note.style.setProperty("--held", `${goal - top}px`);
@@ -41,16 +42,16 @@ export function useInReach(
       if (Math.abs(by) >= 1) window.scrollBy({ top: by, behavior: "instant" });
     }
     sceneTop.current = null;
-    if (!note || !chosen || chosen.why === "passage") return undefined;
+    if (!note || !chosen || chosen.why === "passage" || stand === "list") return undefined;
     // Below its paragraph the text makes room for it.
-    if (!isBeside && chosen.why !== "margin") return undefined;
+    if (stand === "below" && chosen.why !== "margin") return undefined;
     hold(note);
     buttonTop.current = null;
     return () => {
       delete note.dataset.held;
       note.style.removeProperty("--held");
     };
-  }, [list, chosen, isBeside]);
+  }, [list, chosen, stand]);
 
   useEffect(() => {
     if (!chosen || chosen.why === "passage") return;
