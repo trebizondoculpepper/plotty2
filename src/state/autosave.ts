@@ -41,6 +41,7 @@ import {
   versionTimes,
   type Version,
 } from "../storage/versions.ts";
+import { deleteSnapshots, keepSnapshot } from "../storage/snapshots.ts";
 import { bringIn, type Skipped } from "../storage/olderCopies.ts";
 import {
   dropScreens,
@@ -114,6 +115,8 @@ export interface AutosaveState {
   readonly unkept: number;
   /** How often steps went that were kept until then. Each time is news. */
   readonly trims: number;
+  /** The browser refused the last earlier state: why, and since when. The story itself is kept. */
+  readonly noSnapshot: Refusal | null;
   /** How often this page has saved the story in full. */
   readonly saves: number;
   /** The story has changed since the last copy. */
@@ -216,6 +219,11 @@ function newlySkipped(skipped: readonly Skipped[]): readonly Skipped[] {
 
 /** How long after the last change a copy is kept, in milliseconds. */
 const PAUSE = 1200;
+
+/** An earlier state is kept after so much time of changing the story, in milliseconds. */
+const SNAPSHOT_AFTER = 5 * 60_000;
+/** A longer pause between two changes isn't counted. */
+const IDLE = 2 * 60_000;
 
 /** Opens the story that this tab had last, or else the newest one, or else a blank one. */
 export async function openStory(): Promise<OpenedStory> {
@@ -398,6 +406,10 @@ interface Own {
   unkept: number;
   /** When the author last changed it here, or when it opened. */
   changedAt: number;
+  /** When that was while the page was open, or null before the first change. */
+  editedAt: number | null;
+  /** How long the author has been changing it since the last earlier state was kept. */
+  active: number;
   /** What the last copy that was asked for has, whether it is made yet or not. */
   asked: Past | null;
   turns: Turns;
@@ -508,6 +520,7 @@ export class Autosave {
       leftOut: [],
       unkept: 0,
       trims: 0,
+      noSnapshot: null,
       saves: 0,
       isPending: false,
       inFile: origin?.inFile ?? null,
@@ -550,12 +563,14 @@ export class Autosave {
     if (own !== this.own && this.hasNews() && this.state.place !== "off") void this.save();
     this.history = history;
     if (story === this.story) return;
-    if (own === this.own) own.changedAt = Date.now();
+    if (own === this.own) noteEdit(own, Date.now());
     this.story = story;
+    // What was said about the other story is no news about this one.
+    const noSnapshot = own === this.own ? this.state.noSnapshot : null;
     this.own = own;
     this.keepScreen();
     this.lookAtFile();
-    this.set({ unkept: this.own.unkept });
+    this.set({ unkept: this.own.unkept, noSnapshot });
     this.stopWaiting();
     this.saveSoon();
   };
@@ -949,7 +964,10 @@ export class Autosave {
       this.noteLost(copy.mark, steps);
     }
     const isKept = copy && !copy.isOnlyVersion;
-    this.set({ savedAt: isKept ? copy.savedAt : null, leftOut: [], unkept: 0, isDeleted: false });
+    this.set({
+      ...{ savedAt: isKept ? copy.savedAt : null, leftOut: [], unkept: 0 },
+      ...{ noSnapshot: null, isDeleted: false },
+    });
     this.lookAtFile();
     const { place } = this.state;
     if (copy && (isKept ? place !== "tab" : place === "off")) {
@@ -981,6 +999,7 @@ export class Autosave {
     this.set({
       place,
       savedAt: null,
+      noSnapshot: null,
       ...(!saves && { failed: null, leftOut: [], unkept: 0 }),
     });
     this.tell();
@@ -991,7 +1010,8 @@ export class Autosave {
   readonly retry = async (): Promise<boolean> => {
     this.own.oldest = null;
     await this.save();
-    return !this.state.failed && this.state.leftOut.length === 0 && this.state.unkept === 0;
+    const { failed, leftOut, unkept, noSnapshot } = this.state;
+    return !failed && leftOut.length === 0 && unkept === 0 && !noSnapshot;
   };
 
   /** The author knows that steps were lost. A new copy goes with those that are left. */
@@ -1034,8 +1054,12 @@ export class Autosave {
         () => true,
         () => false,
       );
+      const snapshots = deleteSnapshots().then(
+        () => true,
+        () => false,
+      );
       await Promise.all([deleteCopies(), this.log.clear()]);
-      isGone = await undo;
+      isGone = (await undo) && (await snapshots);
       this.own.steps = null;
       this.own.unkept = 0;
       this.own.base = null;
@@ -1044,7 +1068,10 @@ export class Autosave {
       this.safe = null;
       this.lacksPictures = false;
       // Whether the browser keeps the next one isn't known yet.
-      this.set({ savedAt: null, leftOut: [], unkept: 0, isDeleted: !this.isUntouched() });
+      this.set({
+        ...{ savedAt: null, leftOut: [], unkept: 0, noSnapshot: null },
+        isDeleted: !this.isUntouched(),
+      });
     });
     return isGone;
   };
@@ -1116,6 +1143,8 @@ export class Autosave {
       // The story itself is safe by now, whatever comes of this.
       const unkept = await this.keepSteps(own, history, kept, place);
       own.unkept = unkept;
+      // One that lacks pictures is no state to go back to.
+      if (place === "browser" && leftOut.length === 0) await this.keepSnapshot(own, kept);
       // Another story can have taken its place in the meantime.
       if (own !== this.own) return;
       this.keptHistory = history;
@@ -1143,6 +1172,30 @@ export class Autosave {
       }
       if (unkept !== this.state.unkept) this.set({ unkept });
     });
+  }
+
+  /** Keeps what was just saved as an earlier state, if the author has been changing it long enough. */
+  private async keepSnapshot(own: Own, copy: Copy): Promise<void> {
+    const { active } = own;
+    if (active < SNAPSHOT_AFTER) return;
+    try {
+      await keepSnapshot(copy, Date.now());
+      // The author can have gone on meanwhile.
+      own.active -= active;
+      if (own === this.own && this.state.noSnapshot) this.set({ noSnapshot: null });
+    } catch (error) {
+      const noSnapshot = refusal(error);
+      if (own !== this.own) return;
+      // It is tried again with each save. It is said and written down once.
+      if (this.state.noSnapshot) return;
+      this.set({ noSnapshot });
+      const reason = noSnapshot.isFull ? "browser-full" : "browser-refused";
+      const details = detailsOf({ operation: "keep an earlier state", reason, at: noSnapshot.at });
+      this.did(`An earlier state of the story couldn’t be kept. ${NO_ROOM}`, {
+        isDone: false,
+        details,
+      });
+    }
   }
 
   /** Has the story in the browser itself, where other tabs and later visits find it. */
@@ -1470,6 +1523,15 @@ function isNews(
   return isKept && !(isTold ?? readSwitch("autosave-told", false));
 }
 
+/** Only the time of changing counts, and not a pause. */
+function noteEdit(own: Own, now: number): void {
+  const since = own.editedAt === null ? 0 : now - own.editedAt;
+  // The clock of the device can be set back.
+  if (since > 0 && since < IDLE) own.active += since;
+  own.editedAt = now;
+  own.changedAt = now;
+}
+
 const undoNotKept = () =>
   detailsOf({ operation: "autosave steps of Undo", reason: "undo-not-kept" });
 
@@ -1512,6 +1574,8 @@ function ownFrom(story: Story, copy: Copy | null, { kept, version }: OpenedSteps
     toldFrom: "all",
     unkept: 0,
     changedAt: copy?.savedAt ?? Date.now(),
+    editedAt: null,
+    active: 0,
     asked: null,
     turns: UNTURNED,
   };

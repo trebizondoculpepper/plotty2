@@ -202,6 +202,28 @@ Versions of Plotty from before [#803](https://github.com/trebizondoculpepper/plo
 - When the other place can’t be read at all, the stories that are here open as always, and the next opening looks there again.
 - "Delete autosaved copies" deletes these too.
 
+### Earlier states that Plotty keeps
+
+While the author writes, Plotty keeps how the story was, so that a day of wrong turns can be taken back later. It asks nothing and says nothing about it. Opening one of these states comes with [#809](https://github.com/trebizondoculpepper/plotty2/issues/809).
+
+- **One is kept after every five minutes of changing the story,** with the autosave that comes next. The time between two changes counts if it is less than two minutes. A longer pause doesn't. Looking around changes nothing and never leads to one, and neither does a story that is again as it was in the last state.
+- **They are thinned out by age, for each story by itself:**
+
+| Age               | What stays                                    |
+| ----------------- | --------------------------------------------- |
+| Less than an hour | All of them                                   |
+| Less than a day   | The last one of each hour                     |
+| Less than 30 days | The last one of each day                      |
+| 30 days and more  | None. What the author saved stays in any case |
+
+- Hours and days are those of UTC, so travelling and summer time change nothing. One that is still in the youngest group never stands for an hour, so none goes before its time.
+- **None goes before a new one of the same story is there,** and was read back. So a story that nobody writes in keeps all of its states, and so does one that the browser has no more room for.
+- **What the author saved is never touched.** [Saved versions](#save-story), and the safety copies that Plotty makes before it replaces a story, are in another database, which the thinning doesn't know.
+- **Only with "Save in this browser".** With "This tab only" and "Off" none is kept, and none goes.
+- Two tabs with the same state keep it once. A picture is kept once for each story, and goes with the last state that shows it. While a copy [lacks a picture](#pictures-without-room), no state is kept.
+- **When the browser refuses one, that is said** like [any failure](#what-the-tabs-say): "No earlier state could be kept. While you write, Plotty keeps how your story was every few minutes. This browser is full, or refuses to keep that. Your story itself is kept as it is now." It is in [History](#history) once. Each later autosave tries again, and so does "Try again".
+- "Delete autosaved copies" deletes them, for every story, since Plotty made them by itself.
+
 ### What Undo keeps
 
 Every step that can be undone or redone is kept in the same place as the copy, with what History says about it. After a refresh, or after the browser was closed, Undo goes on where it was.
@@ -229,6 +251,7 @@ The tab [Setup](story-page.md#autosave) says in every view when there is somethi
 | Autosave is off                     | A square with "!"          | "Autosave is off."                     |
 | Autosave is on, but no copy is kept | A square with "!"          | "Autosave is unavailable."             |
 | The copy lacks a picture            | A square with "!"          | "Not every picture is autosaved."      |
+| An earlier state couldn't be kept   | A square with "!"          | "No earlier state could be kept."      |
 
 - The dot goes without a word, and only when the latest change is kept. A copy that is older than that leaves it there.
 - The sign lies over the corner of the tab, so nothing moves when it comes or goes.
@@ -272,7 +295,7 @@ The words of a story come first. When the browser has no room for a copy with al
 | **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
 | **Off**                  | "Nothing is stored. Download the story to keep your work."                                                                   |
 
-It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent by themselves only if they are turned on below, where they are explained, and that the story is never in them. A paragraph "Save story." says that what the author [saves](#save-story) is kept in this browser whatever is chosen here. Then comes "Delete autosaved copies", which leaves that. That becomes "Click again to delete", and then deletes all of them.
+It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. "Earlier states." says how long the [states that Plotty keeps by itself](#earlier-states-that-plotty-keeps) stay. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent by themselves only if they are turned on below, where they are explained, and that the story is never in them. A paragraph "Save story." says that what the author [saves](#save-story) is kept in this browser whatever is chosen here. Then comes "Delete autosaved copies", which leaves that. That becomes "Click again to delete", and then deletes all of them.
 
 The first time a copy is saved, a notice at the top says: "Autosave is on. A copy of your work is saved in this browser on this device. You can turn autosave off in System settings."
 
@@ -477,6 +500,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 ## Remembered on this device
 
 - **What the author saved:** each [version](#save-story) of each story, until the site's data is cleared.
+- **Earlier states** of each story, which [Plotty keeps by itself](#earlier-states-that-plotty-keeps) for up to 30 days.
 - **The page:** the skin, full width, tabs, hidden parts, whether the guided tours are on and which of their messages were seen, whether reports are sent, whether the author is reminded to save, how autosave works, and the copies.
 - **Each story that has a copy:** the view that was open last, the tag it was filtered by, and the two angles of the [Wheel](wheel.md#turning), as in [Coming back](#coming-back), what came of [saving it](#history), and [what can be undone](#what-undo-keeps).
 - **Windows and panels:** place and size of the Jotter, Colours, Stamps, the floating [margin notes](text.md#all-notes-as-one-list-that-floats) and [single ones](text.md#one-note-in-a-window-of-its-own) and the [Inspectors](common-rules.md#inspectors) where they float, and which of them are open. Where one of them is docked, or whether it floats, isn’t kept: each opens where [System settings](#system-settings) say. Of the Inspectors only a Scene Inspector that follows opens again with the page, and waits for a scene. None is kept across tabs then. All notes and dialogs always start closed.

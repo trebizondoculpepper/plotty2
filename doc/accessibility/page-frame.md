@@ -889,3 +889,24 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/812#issuecommen
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                         |
 
 The test is in [e2e/myStories.spec.ts](../../e2e/myStories.spec.ts).
+
+## When no earlier state can be kept
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/808#issuecomment-8279237021) is on the ticket. Keeping the states needs nothing of the author, and nothing is said about it. Only the failure shows.
+
+> Try again. Download story. Hide details.
+
+| Spoken intent             | Target                               | Path                                 | Spoken result                                                                                                    | How it is shown           |
+| ------------------------- | ------------------------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| It fails while I write    | An alert above every view            | None                                 | "No earlier state could be kept.", why, and that the story itself is kept. The tab "Setup" has it as description | Test                      |
+| "Try again"               | The button with this name            | `Tab` and `Return`, a click or a tap | The warning stays, or it goes and the focus is on the tab of the open view                                       | Test of both, with keys   |
+| "How long are they kept?" | "Earlier states." in System settings | Reading                              | The paragraph                                                                                                    | Read in the page, no test |
+
+| Criterion                                                        | Result     | Evidence                                           |
+| ---------------------------------------------------------------- | ---------- | -------------------------------------------------- |
+| 1.4.10 Reflow                                                    | Pass       | Checked at 320 by 1000 pixels, with axe            |
+| 2.1.1 Keyboard                                                   | Pass       | "Try again" is reached and pressed with keys alone |
+| 4.1.3 Status messages                                            | Pass       | It is an alert, once, and takes no focus           |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                             |
+
+The test is in [e2e/earlierStates.spec.ts](../../e2e/earlierStates.spec.ts).
