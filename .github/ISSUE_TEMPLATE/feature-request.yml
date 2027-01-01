@@ -1,5 +1,5 @@
 name: Request a feature
-description: Say what you would like to do with Plotty and can't yet.
+description: Tell us what you’re trying to do and why it matters to your writing.
 body:
   - type: markdown
     attributes:
@@ -8,19 +8,28 @@ body:
   - type: textarea
     id: goal
     attributes:
-      label: What do you want to accomplish?
-      description: What are you trying to do, and what gets in your way today?
+      label: What were you trying to do?
+      description: Think of a recent example. What were you working on, and what did you want to achieve? You can make up the names.
     validations:
       required: true
   - type: textarea
-    id: example
+    id: approach
     attributes:
-      label: When would you use it?
-      description: One real example is enough. You can make up the names.
+      label: How do you handle it today?
+      description: Tell us what you’ve tried in Plotty, any workarounds or other tools you use, or where you got stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Why does this matter to your writing?
+      description: What’s difficult, slow or easy to miss? How often does it come up?
     validations:
       required: true
   - type: textarea
     id: success
     attributes:
-      label: How would you know that it works?
-      placeholder: I can find every scene without a target in one look.
+      label: What would a good outcome look like?
+      description: What would you be able to do more easily? You don’t need to design the feature.
+    validations:
+      required: false
