@@ -41,7 +41,7 @@ export function AutosaveTrouble({
   const leftOut = state.leftOut.filter((id) => story.pictures.some((each) => each.id === id));
   const { unkept, noSnapshot } = state;
   const troubles =
-    state.place === "off"
+    state.place === "off" || state.gone
       ? []
       : state.failed
         ? ["failed"]
@@ -194,13 +194,14 @@ function technicalOf(
 }
 
 interface TroubleProps {
+  readonly name?: string;
   readonly isSmall: boolean;
   readonly onGone: () => void;
   readonly children: ReactNode;
 }
 
 /** It can go by itself while one of its buttons has the focus. */
-function Trouble({ isSmall, onGone, children }: TroubleProps) {
+function Trouble({ name = "Autosave problem", isSmall, onGone, children }: TroubleProps) {
   const section = useRef<HTMLElement>(null);
   const leave = useEffectEvent(onGone);
   useLayoutEffect(() => {
@@ -210,14 +211,56 @@ function Trouble({ isSmall, onGone, children }: TroubleProps) {
     };
   }, []);
   return (
-    <section
-      ref={section}
-      aria-label="Autosave problem"
-      data-small={isSmall}
-      className={styles.notice}
-    >
+    <section ref={section} aria-label={name} data-small={isSmall} className={styles.notice}>
       {children}
     </section>
+  );
+}
+
+interface TrashNewsProps {
+  readonly gone: NonNullable<AutosaveState["gone"]>;
+  /** Gives whether the story is kept again. */
+  readonly onRestore: () => Promise<boolean>;
+  readonly onSaveFile: () => void;
+  /** Called when the message goes, and with it what had the focus. */
+  readonly onGone: () => void;
+}
+
+/** Says that another tab moved the story that is open here to Trash, or deleted it there. */
+export function TrashNews({ gone, onRestore, onSaveFile, onGone }: TrashNewsProps) {
+  const [tries, setTries] = useState(0);
+  return (
+    <Trouble isSmall={false} onGone={onGone} name="Story in Trash">
+      <p key={gone} role="alert">
+        {gone === "trash" ? (
+          <>
+            <strong>Another tab moved this story to Trash.</strong> What you see here is still in
+            this tab, and isn’t autosaved.
+          </>
+        ) : (
+          <>
+            <strong>Another tab deleted this story for good.</strong> It is only in this tab now,
+            and isn’t autosaved.
+          </>
+        )}
+      </p>
+      <div className={styles.row}>
+        <button
+          type="button"
+          onClick={() =>
+            void onRestore().then((isKept) => {
+              if (!isKept) setTries((before) => before + 1);
+            })
+          }
+        >
+          {gone === "trash" ? "Restore" : "Keep it as a story"}
+        </button>
+        <button type="button" onClick={onSaveFile}>
+          Download story
+        </button>
+        <output>{tries > 0 && <span key={tries}>It still can’t be kept.</span>}</output>
+      </div>
+    </Trouble>
   );
 }
 

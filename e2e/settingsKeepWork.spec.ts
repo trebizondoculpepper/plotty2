@@ -11,7 +11,7 @@ import { choosePlace } from "./autosaved.ts";
 import { button, expectSaid } from "./byName.ts";
 import { chooseGuidance, closeGuidance, guidance, openGuidance } from "./guidance.ts";
 import { chooseInMenu, expectCan } from "./open.ts";
-import { books, showMyStories } from "./myStories.ts";
+import { books, showMyStories, trash } from "./myStories.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, throughScreens, view } from "./skins.ts";
 import { chooseInText } from "./textOptions.ts";
@@ -150,6 +150,16 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
         .first()
         .getByRole("button", { name: /^More for / })
         .click();
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+    },
+  ],
+  [
+    "looking into Trash",
+    async (page) => {
+      await showMyStories(page);
+      await button(page, "Trash (0)").click();
+      await expect(trash(page)).toContainText("Trash is empty.");
       await page.keyboard.press("Escape");
       await page.keyboard.press("Escape");
     },

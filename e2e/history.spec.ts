@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import { message, tabTo } from "./byName.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
-import { autosaveChoice, choosePlace, expectAutosaved } from "./autosaved.ts";
+import { deleteForGood } from "./myStories.ts";
+import { choosePlace, expectAutosaved } from "./autosaved.ts";
 import { chooseInMenu, closeAutosaveNews, loadFile, openBlank } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
@@ -281,16 +282,12 @@ test("a file from before “Download story” had its name keeps the one that it
   await expect(log(page).getByRole("paragraph").first()).not.toContainText("1 May 2026");
 });
 
-test("the search leads to it, and deleting the copies empties it", async ({ page }) => {
+test("the search leads to it, and a deleted story has none of it", async ({ page }) => {
   await openBlank(page);
   await rename(page, "Cinder");
   await expectAutosaved(page);
   await choosePlace(page, "Off");
-  await chooseInMenu(page, "System settings");
-  await page.getByRole("button", { name: "Delete autosaved copies" }).click();
-  await page.getByRole("button", { name: "Click again to delete" }).click();
-  await expect(autosaveChoice(page)).toContainText("Deleted.");
-  await page.keyboard.press("Escape");
+  await deleteForGood(page, "Cinder");
   await page.getByRole("combobox").first().fill("History");
   await page
     .getByRole("option", { name: /^History/ })

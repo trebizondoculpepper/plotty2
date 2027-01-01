@@ -278,9 +278,11 @@ export function dropTabUndo(): void {
   sessionStorage.removeItem(TAB_UNDO);
 }
 
-/** Deletes what pages left when they closed, too. */
-export function dropLastUndos(): void {
-  for (const key of lastUndos()) localStorage.removeItem(key);
+/** Deletes what pages left of these stories when they closed. */
+export function dropLastUndosOf(stories: readonly string[]): void {
+  for (const key of lastUndos()) {
+    if (stories.includes(lastChanges(key)?.story ?? "")) localStorage.removeItem(key);
+  }
 }
 
 async function deleteWhere(isGone: (story: string) => boolean): Promise<readonly string[]> {

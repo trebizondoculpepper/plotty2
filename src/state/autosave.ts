@@ -1,9 +1,9 @@
 import { newId } from "../model/id.ts";
 import { withUtilityTags } from "../model/utilityTags.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
-import { storyTitle } from "../model/titles.ts";
+import { freeTitle, storyTitle } from "../model/titles.ts";
 import {
-  deleteCopies,
+  dropTabOriginals,
   dropLastMoment,
   dropTabCopy,
   isFull,
@@ -44,10 +44,18 @@ import {
   deleteVersion,
   type Version,
 } from "../storage/versions.ts";
-import { deleteSnapshots, keepSnapshot, snapshotsIn, snapshotWith } from "../storage/snapshots.ts";
+import { deleteStories } from "../storage/deleteStories.ts";
+import {
+  markEmptied,
+  putInTrash,
+  readTrash,
+  takeFromTrash,
+  trashedAs,
+  type Trashed,
+} from "../storage/trash.ts";
+import { keepSnapshot, snapshotsIn, snapshotWith } from "../storage/snapshots.ts";
 import { bringIn, type Skipped } from "../storage/olderCopies.ts";
 import {
-  dropScreens,
   keepScreen,
   keepTabScreen,
   readScreen,
@@ -65,7 +73,6 @@ import {
   tidyUndo,
   undoMarks,
   dropLastUndo,
-  dropLastUndos,
   dropTabUndo,
   dropUndo,
   keepLastUndo,
@@ -84,6 +91,8 @@ import {
   type Earlier,
   type Renaming,
   type Replacing,
+  type Restored,
+  type TrashedBook,
 } from "./shelf.ts";
 import { detailsOf } from "../reports/details.ts";
 import type { Details } from "../storage/saves.ts";
@@ -140,6 +149,8 @@ export interface AutosaveState {
   readonly version: SavedVersion | null;
   /** The copies were deleted, and none was made since. */
   readonly isDeleted: boolean;
+  /** Another tab moved the story to Trash, or deleted it for good there. Nothing is kept then. */
+  readonly gone: "trash" | "deleted" | null;
 }
 
 /** What came of saving a version. */
@@ -239,12 +250,16 @@ const IDLE = 2 * 60_000;
 export async function openStory(): Promise<OpenedStory> {
   let copies: readonly Copy[] = [];
   let failed: Refusal | null = null;
+  let trash: ReadonlyMap<string, Trashed> = new Map<string, Trashed>();
   // Before the copies are read, or another tab could have written both in between.
   const marks = await undoMarks().catch(() => null);
   let skipped: readonly Skipped[] = [];
   try {
     skipped = await bringIn();
-    copies = await readCopies();
+    const all = await readCopies();
+    // After them, since one that a page left in a hurry can go to Trash while they are read.
+    trash = await readTrash();
+    copies = all;
   } catch (error) {
     failed = refusal(error);
   }
@@ -257,8 +272,17 @@ export async function openStory(): Promise<OpenedStory> {
     void log.tidy(known);
     if (marks) void tidyUndo(marks, known).catch(() => undefined);
   }
-  const left = newlySkipped(skipped);
-  const candidates = [ofTab, first, ...copies.filter((copy) => copy !== first)];
+  // A page that closed too early can have left something of them. What another one left since, and
+  // that there is no room for yet, waits under the same id, and stays until it is a story of its own.
+  const deleted = copies
+    .filter(({ id, waiting }) => trash.get(id)?.isEmptied && !waiting)
+    .map(({ id }) => id);
+  if (deleted.length > 0) void deleteStories(deleted).catch(() => undefined);
+  const left = newlySkipped(skipped.filter(({ copy }) => !trash.has(copy.id)));
+  const candidates = [ofTab, first, ...copies.filter((copy) => copy !== first)].filter(
+    // What only this tab has stays open in it, and the author is told that the story is in Trash.
+    (copy) => copy && (copy === ofTab || !trash.has(copy.id)),
+  );
   const problems: CopyProblem[] = left.map(({ copy, why }) => ({
     name: nameOf(copy),
     stays: "browser",
@@ -281,10 +305,13 @@ export async function openStory(): Promise<OpenedStory> {
       // oxlint-disable-next-line eslint/no-await-in-loop -- only for the one that opens
       const steps = await stepsOf(copy, read.story, copy === ofTab);
       const { story } = steps.history;
+      const turns = screen?.turns;
+      const autosave = new Autosave(story, copy, { failed, isSafe, log, steps, turns });
+      if (trash.has(copy.id)) void autosave.checkTrash();
       return {
         story,
         steps,
-        autosave: new Autosave(story, copy, { failed, isSafe, log, steps, turns: screen?.turns }),
+        autosave,
         problems,
         screen,
         isNew: false,
@@ -422,6 +449,10 @@ interface Own {
   active: number;
   /** What the last copy that was asked for has, whether it is made yet or not. */
   asked: Past | null;
+  /** It is in Trash, or was deleted for good there. */
+  gone: AutosaveState["gone"];
+  /** This page moved it to Trash and keeps nothing more of it, also not in the tab. */
+  isMoved: boolean;
   turns: Turns;
 }
 
@@ -518,7 +549,12 @@ export class Autosave {
     if (isBlank) this.own.downloads = NO_DOWNLOAD;
     this.pages = new Pages(this.writer, {
       onWritten: (id) => this.replaced.add(id),
-      holds: (id) => id === this.own.id && this.state.place === "browser" && !!this.renameOpen,
+      onTrashed: () => void this.checkTrash(),
+      holds: (id) =>
+        id === this.own.id &&
+        this.own.gone === null &&
+        this.state.place === "browser" &&
+        !!this.renameOpen,
       rename: this.renameThis,
     });
     if (isBlank) this.blanks.add(story);
@@ -537,6 +573,7 @@ export class Autosave {
       downloads: this.own.downloads,
       version: versionNow(this.own, story),
       isDeleted: false,
+      gone: null,
     };
     this.state = { ...state, isNews: isNews(state) };
     if (origin) {
@@ -580,7 +617,7 @@ export class Autosave {
     this.own = own;
     this.keepScreen();
     this.lookAtFile();
-    this.set({ unkept: this.own.unkept, noSnapshot });
+    this.set({ unkept: this.own.unkept, noSnapshot, gone: own.gone });
     this.stopWaiting();
     this.saveSoon();
   };
@@ -607,6 +644,7 @@ export class Autosave {
 
   /** Keeps what there is at once, because the page may be about to close. */
   readonly hurry = () => {
+    if (this.own.gone !== null) return;
     if (this.state.place === "off" || !(this.hasNews() || this.own.isRefused)) return;
     if (this.state.place === "browser") this.leave();
     void this.save();
@@ -616,7 +654,7 @@ export class Autosave {
   readonly wouldLose = () => {
     const { story, state } = this;
     const isKept = state.place === "browser" && !state.failed && !this.lacksPictures;
-    if (isKept && !this.hasNewPictures()) return false;
+    if (isKept && state.gone === null && !this.hasNewPictures()) return false;
     // A version that the author saved is in the browser, wherever the copies are.
     if (state.version?.isNow) return false;
     return story !== this.safe && !this.isUntouched() && state.inFile === null;
@@ -722,19 +760,30 @@ export class Autosave {
    * The copies of other stories in this browser, the newest first. `onFailed` is called when the
    * browser doesn't give all of them.
    */
-  readonly otherCopies = async (onFailed: () => void = () => {}): Promise<readonly Copy[]> => {
+  readonly otherCopies = async (onFailed?: () => void): Promise<readonly Copy[]> => {
+    const { copies, trash } = await this.allCopies(onFailed);
+    return copies.filter(({ id }) => id !== this.own.id && !trash.has(id));
+  };
+
+  /** All stories in this browser, also those in Trash. None when it isn't known which are there. */
+  private async allCopies(onFailed: () => void = () => {}): Promise<{
+    readonly copies: readonly Copy[];
+    readonly trash: ReadonlyMap<string, Trashed>;
+  }> {
     const none = () => {
       onFailed();
       return [];
     };
     const kept = await readCopies().catch(none);
-    const known = [this.own.id, ...kept.map(({ id }) => id)];
-    const versions = await lastVersions(known).catch(none);
+    const versions = await lastVersions(kept.map(({ id }) => id)).catch(none);
+    // After the copies, as when the page opens.
+    const trash = await readTrash().catch(() => null);
+    if (!trash) return { copies: none(), trash: new Map<string, Trashed>() };
     const copies = [...readTabOriginals(), ...kept, ...versions].sort(
       (a, b) => b.savedAt - a.savedAt,
     );
-    return copies.filter(({ id }) => id !== this.own.id);
-  };
+    return { copies, trash };
+  }
 
   /** All stories in this browser with the one that is open, the one that changed last first. */
   readonly shelf = async (): Promise<{
@@ -755,8 +804,11 @@ export class Autosave {
       saved: at === undefined ? null : { at, isNow: isSaved },
     };
     const books = others.map((copy) => bookOf(copy, times));
-    return { books: latestFirst(this.isUntouched() ? books : [open, ...books]), isWhole };
+    const isThere = !this.isUntouched() && own.gone === null;
+    return { books: latestFirst(isThere ? [open, ...books] : books), isWhole };
   };
+
+  private readonly isInPlace = () => this.state.place === "browser";
 
   /** The newest copy of another story by now, or null when it is gone. */
   readonly copyOf = async (id: string): Promise<Copy | null> => {
@@ -823,7 +875,7 @@ export class Autosave {
       if (this.hasNews() || this.state.failed || this.lacksPictures) await this.save();
       else await this.queue;
       // The author can go on while that is being saved.
-      while (this.hasNews() && !this.state.failed && this.state.place === "browser") {
+      while (this.hasNews() && !this.state.failed && !this.state.gone && this.isInPlace()) {
         // oxlint-disable-next-line eslint/no-await-in-loop -- one after the other
         await this.save();
       }
@@ -849,7 +901,7 @@ export class Autosave {
 
   private leaveBehind(): void {
     const { place, failed } = this.state;
-    const isKept = place === "browser" && !failed && !this.lacksPictures;
+    const isKept = place === "browser" && !failed && !this.lacksPictures && this.own.gone === null;
     // What is still being saved turns out later.
     if (!isKept && this.wouldLose()) this.behind.set(this.own, this.story);
   }
@@ -1041,7 +1093,7 @@ export class Autosave {
     const isKept = copy && !copy.isOnlyVersion;
     this.set({
       ...{ savedAt: isKept ? copy.savedAt : null, leftOut: [], unkept: 0 },
-      ...{ noSnapshot: null, isDeleted: false },
+      ...{ noSnapshot: null, isDeleted: false, gone: null },
     });
     this.lookAtFile();
     const { place } = this.state;
@@ -1114,42 +1166,198 @@ export class Autosave {
     this.set({ isNews: true });
   };
 
+  /** What is in Trash, what went there last first. `isWhole` is false when some can't be read. */
+  readonly inTrash = async (): Promise<{
+    readonly books: readonly TrashedBook[];
+    readonly isWhole: boolean;
+  }> => {
+    let isWhole = true;
+    const { copies, trash } = await this.allCopies(() => {
+      isWhole = false;
+    });
+    const books = copies.flatMap(({ id, title }) => {
+      const row = trash.get(id);
+      return row && !row.isEmptied ? [{ id, title, at: row.at }] : [];
+    });
+    return { books: books.toSorted((a, b) => b.at - a.at), isWhole };
+  };
+
   /**
-   * Deletes every copy. The story stays open, and is kept again after its next change. Gives whether
-   * all of it is gone, with what could be undone.
+   * Moves stories to Trash, all of them or none. They stay as they are in the browser, and what isn't
+   * kept yet of the one that is open is kept first. Gives the ids of those that are there now, or null
+   * when the browser can't keep all of them.
    */
-  readonly deleteAll = async (): Promise<boolean> => {
-    this.stopWaiting();
-    let isGone = false;
-    await this.next(async () => {
-      dropScreens();
-      dropTabUndo();
-      dropLastUndos();
-      const undo = deleteUndo().then(
-        () => true,
-        () => false,
+  readonly moveToTrash = async (ids: readonly string[]): Promise<readonly string[] | null> => {
+    this.settle();
+    const { own } = this;
+    const isOpen = ids.includes(own.id);
+    try {
+      const { story } = this;
+      if (isOpen) {
+        await this.keepInBrowser(this.story, own, this.history);
+        // It can lack pictures that there is no room for. A file that has them doesn't bring them back.
+        if (this.lacksPictures || this.wouldLose()) return null;
+      }
+      await this.queue;
+      const others = (await this.otherCopies()).filter(({ id }) => ids.includes(id));
+      if (others.some(({ waiting }) => waiting)) return null;
+      // Those of this tab would go with it.
+      const aside = readTabOriginals().map(({ id }) => id);
+      const moved = await Promise.all(
+        others.map(async (copy) =>
+          aside.includes(copy.id) ? (await keepCopy(copy, null)).id : copy.id,
+        ),
       );
-      const snapshots = deleteSnapshots().then(
-        () => true,
-        () => false,
-      );
-      await Promise.all([deleteCopies(), this.log.clear()]);
-      isGone = (await undo) && (await snapshots);
-      this.own.steps = null;
-      this.own.unkept = 0;
-      this.own.base = null;
-      this.own.inBrowser = null;
-      this.own.waitsFor = null;
+      if (isOpen) moved.push(own.id);
+      // Another tab can have given it a title meanwhile, for example.
+      const isSame = () => !isOpen || (own === this.own && story === this.story);
+      if (!isSame()) return null;
+      await putInTrash(moved, Date.now());
+      if (!isSame()) {
+        await Promise.all(moved.map(takeFromTrash));
+        return null;
+      }
+      dropTabOriginals(others.map(({ id }) => id));
+      if (isOpen) {
+        this.dropOfTab(own);
+        // The author knows, so there is no news about it.
+        own.gone = "trash";
+        own.isMoved = true;
+      }
+      this.pages.trashed();
+      return moved;
+    } catch {
+      return null;
+    }
+  };
+
+  /**
+   * Takes a story out of Trash. When one of the others in My Stories has its title, it gets a number,
+   * apart from those in `beside`, which had that title before too.
+   */
+  readonly restore = async (id: string, beside: readonly string[] = []): Promise<Restored> => {
+    if (id === this.own.id) return this.bringBack();
+    try {
+      const copy = (await this.allCopies()).copies.find((each) => each.id === id);
+      const row = await trashedAs(id);
+      if (!copy || !row || row.isEmptied) return { how: "gone" };
+      const title = freeTitle(copy.title, await this.titlesApartFrom([id, ...beside]));
+      const read = title === copy.title ? null : readStory(copy.file, copy.images);
+      // Writing it anew would lose what can't be read.
+      const isNumbered = read?.ok === true && read.mistakes.length === 0;
+      if (isNumbered) {
+        const change = (now: Story) => renameStory(now, title);
+        const words = "The title of the story changed.";
+        if ((await this.changeStored(copy, read.story, change, words)) !== "done")
+          return { how: "refused" };
+      }
+      if (!(await takeFromTrash(id))) return { how: "gone" };
+      this.pages.trashed();
+      return { how: "restored", was: copy.title, title: isNumbered ? title : copy.title };
+    } catch {
+      return { how: "refused" };
+    }
+  };
+
+  /**
+   * Another tab moved the story that is open to Trash. This takes it out again, with what was changed
+   * here since. One that was deleted for good becomes a story of its own.
+   */
+  readonly bringBack = async (isNumbered = true): Promise<Restored> => {
+    const { own } = this;
+    const { gone } = own;
+    const was = this.story.title;
+    try {
+      if (!(await takeFromTrash(own.id)) && (await trashedAs(own.id))) {
+        this.setGone(own, "deleted");
+        own.id = newId([own.id]);
+      }
+      this.setGone(own, null);
+      const title = isNumbered ? freeTitle(was, await this.titlesApartFrom([own.id])) : was;
+      if (title !== was) this.renameOpen?.rename(title);
+      this.pages.trashed();
+      // The author asks for it, so it is in the browser then, wherever autosave keeps copies.
+      if (this.state.place !== "browser") await this.keepInBrowser(this.story, own);
+      if (this.state.place !== "off") await this.save();
+      return this.state.failed ? { how: "refused" } : { how: "restored", was, title };
+    } catch {
+      // It can be tried again.
+      if (own === this.own && own.gone === null) this.setGone(own, gone);
+      return { how: "refused" };
+    }
+  };
+
+  /** Deletes these stories in Trash for good, and gives whether nothing of them is left. */
+  readonly emptyTrash = async (ids: readonly string[]): Promise<boolean> => {
+    let marked: readonly string[] = [];
+    try {
+      // What another tab has restored in the meantime stays.
+      marked = await markEmptied(ids);
+      this.pages.trashed();
+      await deleteStories(marked);
+      this.log.forget(marked);
+      await this.checkTrash();
+      return true;
+    } catch {
+      // What is left is in Trash as before, and can be deleted again.
+      await markEmptied(marked, false).catch(() => []);
+      this.pages.trashed();
+      return false;
+    }
+  };
+
+  private async titlesApartFrom(ids: readonly string[]): Promise<readonly string[]> {
+    const { books } = await this.shelf();
+    return books.filter(({ id }) => !ids.includes(id)).map(({ title }) => title);
+  }
+
+  /** Looks whether the story that is open is in Trash, where another tab can have moved it. */
+  readonly checkTrash = async (): Promise<void> => {
+    const { own } = this;
+    const was = own.gone;
+    // When the browser doesn't say, it is asked again before the next copy.
+    await this.lookInTrash(own).catch(() => undefined);
+    // Another tab took it out again, and what was changed here waits.
+    if (was !== null && own.gone === null && own === this.own) this.saveSoon();
+  };
+
+  /**
+   * Gives whether nothing may be written for this story, since that would bring it back. It throws
+   * when the browser doesn't say, and then nothing may be written either.
+   */
+  private async lookInTrash(own: Own): Promise<boolean> {
+    const row = await trashedAs(own.id);
+    const gone = row && (row.isEmptied ? "deleted" : "trash");
+    if (gone !== own.gone) this.setGone(own, gone);
+    return gone !== null;
+  }
+
+  private setGone(own: Own, gone: Own["gone"]): void {
+    own.gone = gone;
+    if (gone === null) own.isMoved = false;
+    if (gone === "deleted") {
+      // Only this page has it now.
+      own.steps = null;
+      own.unkept = 0;
+      own.base = null;
+      own.inBrowser = null;
+      own.waitsFor = null;
+      own.version = null;
+    }
+    if (own !== this.own) return;
+    if (gone === "deleted") {
       this.safe = null;
       this.lacksPictures = false;
-      // Whether the browser keeps the next one isn't known yet.
-      this.set({
+      this.lookAtFile();
+    }
+    this.set({
+      gone,
+      ...(gone === "deleted" && {
         ...{ savedAt: null, leftOut: [], unkept: 0, noSnapshot: null },
         isDeleted: !this.isUntouched(),
-      });
+      }),
     });
-    return isGone;
-  };
+  }
 
   private save(): Promise<void> {
     this.stopWaiting();
@@ -1160,7 +1368,19 @@ export class Autosave {
     const at = this.now();
     return this.next(async () => {
       const { place } = this.state;
-      if (place === "off") return;
+      if (place === "off" || own.isMoved) return;
+      const left = () => {
+        if (own !== this.own && forgotten === this.forgotten) this.leftWithout(own, story);
+      };
+      const look = async () => place === "browser" && (await this.lookInTrash(own));
+      const isGone = await look().catch((error: unknown) => {
+        left();
+        throw error;
+      });
+      if (isGone) {
+        left();
+        return;
+      }
       const copy = this.copy(story, own, history, at);
       const isOfTab = place === "tab";
       const keep = (each: Copy) => (isOfTab ? keepTabCopy(each) : keepCopy(each, own.inBrowser));
@@ -1171,7 +1391,7 @@ export class Autosave {
             : (["refused", "browser-refused"] as const);
           const details = detailsOf({ operation: "autosave", reason, at });
           this.log.add({ ...asSave(copy, place, outcome), details }, place);
-          if (own !== this.own && forgotten === this.forgotten) this.leftWithout(own, story);
+          left();
           throw error;
         },
       );
@@ -1273,11 +1493,17 @@ export class Autosave {
     }
   }
 
-  /** Has the story in the browser itself, where other tabs and later visits find it. */
-  private async keepInBrowser(story: Story, own: Own): Promise<void> {
+  /**
+   * Has the story in the browser itself, where other tabs and later visits find it. What can be undone
+   * stays where the author wants copies to be, unless it is given as `steps`.
+   */
+  private async keepInBrowser(story: Story, own: Own, steps: Past | null = null): Promise<void> {
+    // The author asks for it, so it comes back from Trash.
+    if (own === this.own && (await this.lookInTrash(own))) await this.bringBack(false);
     if (this.state.place === "browser") {
       // This also tells the author when no copy can be kept.
-      if (own.inBrowser === null || this.state.failed || this.hasNews()) await this.save();
+      const isBehind = this.state.failed || this.lacksPictures || this.hasNews();
+      if (own.inBrowser === null || isBehind) await this.save();
       else await this.queue;
       // The story of another tab gets no older version from here.
       if (own.inBrowser !== null && (await isReplaced(own.id, own.inBrowser))) await this.save();
@@ -1287,14 +1513,14 @@ export class Autosave {
       return;
     }
     const run = this.queue.then(async () => {
-      // What can be undone stays where the author wants copies to be.
       const {
         before: _,
         follows: __,
         inBrowser: ___,
         ...copy
-      } = this.copy(story, own, newHistory(story), this.now());
+      } = this.copy(story, own, steps ?? newHistory(story), this.now());
       const kept = await keepCopy(copy, own.inBrowser);
+      if (steps) await this.keepSteps(own, steps, kept, "browser");
       // The tab can have an older copy from before autosave was turned off, which would open first.
       if (this.state.place === "off") this.dropOfTab(own);
       if (kept.id !== own.id) this.apart(own, kept, own.inBrowser);
@@ -1652,6 +1878,8 @@ function ownFrom(story: Story, copy: Copy | null, { kept, version }: OpenedSteps
     editedAt: null,
     active: 0,
     asked: null,
+    gone: null,
+    isMoved: false,
     turns: UNTURNED,
   };
 }

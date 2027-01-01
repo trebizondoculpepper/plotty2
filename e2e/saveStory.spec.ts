@@ -3,7 +3,6 @@ import { expectAccessible } from "./accessible.ts";
 import { choosePlace, expectAutosaved } from "./autosaved.ts";
 import { button, expectSaid, message, tabTo } from "./byName.ts";
 import { chooseInMenu, expectCan, knowsAutosave, openBlank } from "./open.ts";
-import { openFromShelf } from "./myStories.ts";
 import { rename, expectTitle } from "./storyTitle.ts";
 
 const naming = (page: Page) => page.getByRole("dialog", { name: "Name your story" });
@@ -208,26 +207,4 @@ test("with autosave off a save says what it covers, and is there after closing",
   await page.reload();
   await expectTitle(page, "Cinder");
   expect(asked).toBe(1);
-});
-
-test("what was saved outlives the autosaved copies, and opens again", async ({ page }) => {
-  await knowsAutosave(page);
-  await openBlank(page);
-  await rename(page, "Cinder");
-  await page.keyboard.press("ControlOrMeta+s");
-  await expectSaid(page, "Saved “Cinder”");
-  await chooseInMenu(page, "New story");
-  await page.getByRole("textbox", { name: "Name of the story" }).fill("Other");
-  await page.keyboard.press("Enter");
-  await expectTitle(page, "Other");
-  await expectAutosaved(page);
-  await chooseInMenu(page, "System settings");
-  await button(page, "Delete autosaved copies").click();
-  await button(page, "Click again to delete").click();
-  await expectSaid(page, "Deleted.");
-  await page.keyboard.press("Escape");
-  await openFromShelf(page, "Cinder");
-  await expectTitle(page, "Cinder");
-  await setup(page).click();
-  await expect(state(page)).toContainText("No changes since.");
 });

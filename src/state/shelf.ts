@@ -43,5 +43,19 @@ export interface Earlier {
   readonly kind: "saved" | "kept" | "before";
 }
 
+/** A story in Trash. */
+export interface TrashedBook {
+  readonly id: string;
+  readonly title: string;
+  /** When it went there. */
+  readonly at: number;
+}
+
+/** What came of taking a story out of Trash. It can have got a number for its title. */
+export type Restored =
+  | { readonly how: "restored"; readonly was: string; readonly title: string }
+  | { readonly how: "gone" }
+  | { readonly how: "refused" };
+
 /** What came of putting another story in the place of one that isn't open in this page. */
 export type Replacing = "done" | "damaged" | "changed" | "refused" | "no safety copy";

@@ -50,10 +50,15 @@ export function keepTabScreen(screen: Screen): void {
   tryTo(() => sessionStorage.setItem(TAB_SCREEN, JSON.stringify(screen)));
 }
 
-/** Forgets the screens of every story. */
-export function dropScreens(): void {
+/** Forgets the screens of these copies. */
+export function dropScreensOf(copies: readonly string[]): void {
+  const left = readAll().filter(([id]) => !copies.includes(id));
+  if (left.length === 0) tryTo(() => localStorage.removeItem(SCREENS));
+  else tryTo(() => localStorage.setItem(SCREENS, JSON.stringify(left)));
+}
+
+export function dropTabScreen(): void {
   tryTo(() => sessionStorage.removeItem(TAB_SCREEN));
-  tryTo(() => localStorage.removeItem(SCREENS));
 }
 
 /** Leaves out whatever makes no sense. */

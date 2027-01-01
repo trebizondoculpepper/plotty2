@@ -8,6 +8,7 @@ function page(name: string, story: string | null, isKept = true) {
   const renamed: string[] = [];
   const written: string[] = [];
   const pages = new Pages(name, {
+    onTrashed: () => undefined,
     onWritten: (id) => written.push(id),
     holds: (id) => id === story,
     rename: (_id, title) => {

@@ -22,3 +22,30 @@ export async function openFromShelf(page: Page, title: string): Promise<void> {
   await showMyStories(page);
   await cover(page, title).first().press("Enter");
 }
+
+export const trash = (page: Page) => page.getByRole("dialog", { name: "Trash", exact: true });
+
+/** Moves a story there, in My Stories. */
+export async function moveToTrash(page: Page, title: string): Promise<void> {
+  const about = (what: string) =>
+    myStories(page)
+      .getByRole("button", { name: new RegExp(`^${what} ${title}, `) })
+      .first();
+  await about("More for").click();
+  await about("Move to Trash:").click();
+}
+
+/** Deletes the story that is open, and leaves a blank one. */
+export async function deleteForGood(page: Page, title: string): Promise<void> {
+  await showMyStories(page);
+  await moveToTrash(page, title);
+  await myStories(page).getByRole("button", { name: "Trash (1)" }).click();
+  await trash(page).getByRole("button", { name: "Empty Trash" }).click();
+  await page.getByRole("button", { name: "Delete 1 story for good" }).click();
+  await expect(trash(page)).toContainText("Deleted 1 story for good.");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "New story" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}

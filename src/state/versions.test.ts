@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { addPicture } from "../model/pictures.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { addTag } from "../model/tags.ts";
-import { keepCopy, readCopies } from "../storage/copies.ts";
+import { deleteCopiesOf, keepCopy, readCopies } from "../storage/copies.ts";
 import { answer, inStore } from "../storage/database.ts";
 import { readStory } from "../storage/readStory.ts";
 import { lastVersions } from "../storage/versions.ts";
@@ -350,14 +350,14 @@ test("without a place for the story there is no version either", async () => {
   expect(await lastVersions([])).toEqual([]);
 });
 
-test("deleting the autosaved copies leaves what was saved, and it opens again", async () => {
+test("what was saved outlives its copy, and opens again", async () => {
   const { story, autosave } = await begin("Cinder");
   autosave.follow(withPicture(story));
   await autosave.saveVersion();
   await pass();
   autosave.begin(renameStory(newStory(), "Other"), { isBegun: true });
   await pass();
-  await autosave.deleteAll();
+  await deleteCopiesOf((await readCopies()).map(({ id }) => id));
   expect(await readCopies()).toEqual([]);
   const [copy, ...rest] = await autosave.otherCopies();
   expect(rest).toEqual([]);

@@ -8,7 +8,10 @@ export function autosaveMark({
   leftOut,
   noSnapshot,
   isPending,
+  gone,
 }: AutosaveState): Pick<TabMark, "kind" | "words"> | null {
+  if (gone === "trash") return { kind: "warning", words: "This story is in Trash." };
+  if (gone === "deleted") return { kind: "warning", words: "This story was deleted." };
   if (place === "off") return { kind: "warning", words: "Autosave is off." };
   if (failed) return { kind: "warning", words: "Autosave is unavailable." };
   if (leftOut.length > 0) return { kind: "warning", words: "Not every picture is autosaved." };

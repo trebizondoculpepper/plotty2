@@ -962,3 +962,33 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/809#issuecommen
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                               |
 
 The tests are in [e2e/versions.spec.ts](../../e2e/versions.spec.ts).
+
+## Trash
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/810#issuecomment-8280108192) is on the ticket.
+
+> Move to Trash. Undo. Trash. Restore. Empty Trash. Cancel.
+
+| Spoken intent                | Target                                                             | Path                         | Spoken result                                                                                        | How it is shown    |
+| ---------------------------- | ------------------------------------------------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------ |
+| "Throw Cinder away"          | "Move to Trash", in the "⋮" of the book                            | `Tab` and `Return`           | "Moved “Cinder” to Trash." The focus is on the next book, or on the heading                          | Test with keys     |
+| "No, undo that"              | "Undo", whose name goes on with what was said                      | `Return`                     | "Restored “Cinder”.", with the focus on the book                                                     | Test with keys     |
+| "All of them"                | "Move all 3 stories to Trash"                                      | `Tab` and `Return`           | "Moved 3 stories to Trash.", with the focus on the heading "My Stories"                              | Test with a click  |
+| "Show the Trash"             | "Trash (2)", below the books                                       | `Tab` and `Return`           | "Trash", with the focus on the first "Restore"                                                       | Test with keys     |
+| "Bring Cinder back"          | "Restore", whose name goes on with the title and when it was moved | `Return`                     | "Restored “Cinder”.", or the number that it got and why. The focus is on the next one, or on "Close" | Test with keys     |
+| "Empty it"                   | "Empty Trash"                                                      | `Tab` and `Return`           | "Delete 2 stories for good?", with the focus on "Cancel"                                             | Test with keys     |
+| "Cancel"                     | The button with this name, or `Escape`                             | `Return`, or `Escape`        | The list, with the focus on "Empty Trash"                                                            | Test with keys     |
+| "Yes, delete them"           | "Delete 2 stories for good"                                        | `Tab` and `Return`           | "Deleted 2 stories for good.", with the focus on "Close"                                             | Test with keys     |
+| "What happened in this tab?" | An alert above the view                                            | By itself. It takes no focus | "Another tab moved this story to Trash.", with "Restore" and "Download story"                        | Test with two tabs |
+
+| Criterion                                                        | Result     | Evidence                                                                                       |
+| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| 1.4.10 Reflow                                                    | Pass       | Trash, the question and the alert of the other tab were checked at 320 by 900 pixels, with axe |
+| 2.1.1 Keyboard                                                   | Pass       | Moving, taking back, restoring, calling off and emptying were done with the keys alone         |
+| 2.4.3 Focus order                                                | Pass       | The focus goes to what is next, and back to what opened a window                               |
+| 2.4.6 Headings and labels                                        | Pass       | No two buttons in a list have the same name                                                    |
+| 3.3.4 Error prevention                                           | Pass       | Moving can be taken back. Emptying asks first, with the titles, and begins on "Cancel"         |
+| 4.1.3 Status messages                                            | Pass       | What was moved and restored is a status, and what another tab did is an alert                  |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                         |
+
+The tests are in [e2e/trash.spec.ts](../../e2e/trash.spec.ts).

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/tes
 import { addPicture } from "../model/pictures.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { addTag } from "../model/tags.ts";
-import { deleteCopies, keepCopy, readCopies } from "../storage/copies.ts";
+import { deleteCopiesOf, keepCopy, readCopies } from "../storage/copies.ts";
 import { readStory } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 import { lastVersion, lastVersions } from "../storage/versions.ts";
@@ -311,6 +311,7 @@ test("a title that another page asks for goes back when the browser refuses it",
     throw new DOMException("Full", "QuotaExceededError");
   });
   const other = new Pages("other", {
+    onTrashed: () => undefined,
     onWritten: () => {},
     holds: () => false,
     rename: () => Promise.resolve(false),
@@ -531,7 +532,7 @@ describe("earlier states", () => {
     await autosave.saveVersion();
     await pass();
     const [version] = (await autosave.earlier(ash)).all;
-    await deleteCopies();
+    await deleteCopiesOf((await readCopies()).map((each) => each.id));
     expect(await autosave.deleteEarlier(ash, version)).toBe("last");
     expect(await lastVersion(ash)).not.toBeNull();
   });

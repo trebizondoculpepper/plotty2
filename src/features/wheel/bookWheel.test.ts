@@ -38,7 +38,7 @@ const PROPS: ViewProps = {
     noSnapshot: null,
     downloads: { at: null, failedAt: null },
     version: null,
-    ...{ isPending: false, isDeleted: false, isNews: false, inFile: null },
+    ...{ isPending: false, isDeleted: false, gone: null, isNews: false, inFile: null },
   },
   current: null,
   wantedIdea: null,

@@ -42,10 +42,3 @@
   margin: 2px 0 0;
   accent-color: var(--action);
 }
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}

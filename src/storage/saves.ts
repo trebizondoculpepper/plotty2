@@ -150,13 +150,20 @@ export async function markEntries(ids: readonly string[], isUndone: boolean): Pr
 }
 
 /** Deletes those of every story that isn't among these. */
-export async function deleteSaves(except: readonly string[] = []): Promise<void> {
-  const left = readTabSaves().filter(({ story }) => except.includes(story));
+export const deleteSaves = (except: readonly string[]): Promise<void> =>
+  deleteWhere((story) => !except.includes(story));
+
+/** Deletes those of these stories. */
+export const deleteSavesOf = (stories: readonly string[]): Promise<void> =>
+  deleteWhere((story) => stories.includes(story));
+
+async function deleteWhere(isGone: (story: string) => boolean): Promise<void> {
+  const left = readTabSaves().filter(({ story }) => !isGone(story));
   if (left.length === 0) sessionStorage.removeItem(TAB_SAVES);
   else sessionStorage.setItem(TAB_SAVES, JSON.stringify(left));
   await inStore(SAVES, "readwrite", async (store) => {
     const all = await answer<unknown[]>(store.getAll());
-    const gone = all.filter(isEntry).filter(({ story }) => !except.includes(story));
+    const gone = all.filter(isEntry).filter(({ story }) => isGone(story));
     await Promise.all(gone.map(({ id }) => answer(store.delete(id))));
   });
 }

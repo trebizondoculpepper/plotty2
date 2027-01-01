@@ -40,6 +40,7 @@ export const USES = [
   "version.restore",
   "story.open-copy",
   "stories.rename",
+  "stories.trash",
   "export.markdown",
   "text.replace",
   "stamp.use",

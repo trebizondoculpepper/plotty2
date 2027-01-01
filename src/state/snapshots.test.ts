@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
+import { deleteAll } from "../testing/deleteAll.ts";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { addPicture } from "../model/pictures.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { addTag } from "../model/tags.ts";
+import {
+  deleteSnapshotsOf,
+  keepSnapshot,
+  snapshotsIn,
+  snapshotWith,
+} from "../storage/snapshots.ts";
 import { readCopies } from "../storage/copies.ts";
 import { done } from "../testing/done.ts";
 import { openStory, type Autosave } from "./autosave.ts";
@@ -256,8 +263,25 @@ test("a second tab keeps no state twice, and has its own once the story goes two
   expect(states[2].story).not.toBe(states[0].story);
 });
 
-test("deleting the autosaved copies deletes them too", async () => {
+test("deleting a story for good deletes them too", async () => {
   const autosave = await begin();
-  expect(await autosave.deleteAll()).toBe(true);
+  expect(await deleteAll(autosave)).toBe(true);
   expect(await all()).toEqual([]);
+});
+
+test("deleting a story leaves the images of another whose id begins with the same", async () => {
+  const keep = (id: string) =>
+    keepSnapshot(
+      {
+        ...{ id, mark: `m${id}`, title: id, savedAt: 1000, file: id, writer: "w" },
+        images: [{ id: "p1", image: "data:," }],
+      },
+      1000,
+    );
+  await keep("a");
+  await keep("a-b");
+  await deleteSnapshotsOf(["a"]);
+  expect(await snapshotsIn("a")).toEqual([]);
+  const [{ key }] = await snapshotsIn("a-b");
+  expect((await snapshotWith(key))?.images).toHaveLength(1);
 });

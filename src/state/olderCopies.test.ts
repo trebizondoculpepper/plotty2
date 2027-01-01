@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { deleteAll } from "../testing/deleteAll.ts";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { toRichText } from "../model/richText.ts";
@@ -280,7 +281,7 @@ test("what a page left without its pictures gets those of the copy that couldn't
 test("deleting the copies takes the older ones too", async () => {
   await put(OLDER, older("a", "Fog", 1));
   const { autosave } = await openStory();
-  await autosave.deleteAll();
+  await deleteAll(autosave);
   expect([await all(OLDER), await all(COPIES)]).toEqual([[], []]);
   expect((await openStory()).isNew).toBe(true);
 });

@@ -89,6 +89,16 @@ export function deleteVersion(story: string, key: string, mayBeLast: boolean): P
   });
 }
 
+/** Deletes all versions and safety copies of these stories. */
+export function deleteVersionsOf(stories: readonly string[]): Promise<void> {
+  return inStore(VERSIONS, "readwrite", async (store) => {
+    const keys = await Promise.all(
+      stories.map((story) => answer(store.index("story").getAllKeys(story))),
+    );
+    await Promise.all(keys.flat().map((key) => answer(store.delete(key))));
+  });
+}
+
 /** The last version of one story, or null before the first. */
 export const lastVersion = (story: string): Promise<Version | null> =>
   inStore(VERSIONS, "readonly", (store) => lastOf(store, story));

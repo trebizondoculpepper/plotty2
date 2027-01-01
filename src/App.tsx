@@ -11,7 +11,13 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import styles from "./App.module.css";
 import { useStillPage } from "./ui/useStillPage.ts";
-import { AutosaveNews, AutosaveTrouble, CopyProblems, LostSteps } from "./frame/AutosaveNews.tsx";
+import {
+  AutosaveNews,
+  AutosaveTrouble,
+  CopyProblems,
+  LostSteps,
+  TrashNews,
+} from "./frame/AutosaveNews.tsx";
 import { autosaveMark } from "./frame/autosaveMark.ts";
 import { PANEL_ID, tabId, VIEW_START_ID } from "./frame/tabIds.ts";
 import { ChapterBar } from "./frame/ChapterBar.tsx";
@@ -21,6 +27,7 @@ import { FilterNews } from "./frame/FilterNews.tsx";
 import { Messages } from "./frame/Messages.tsx";
 import { SameFile } from "./frame/SameFile.tsx";
 import { useNotices } from "./frame/useNotices.ts";
+import { restoredWords, useTrash } from "./frame/useTrash.ts";
 import { useSaveReminder } from "./frame/useSaveReminder.ts";
 import { ExportMarkdown } from "./frame/ExportMarkdown.tsx";
 import { History } from "./frame/History.tsx";
@@ -39,7 +46,7 @@ import type { Restoring } from "./frame/Versions.tsx";
 import { useUpload } from "./frame/useUpload.ts";
 import { KeepFirst } from "./frame/KeepFirst.tsx";
 import { MyStories } from "./frame/MyStories.tsx";
-import { useMyStories } from "./frame/useMyStories.ts";
+import { leadsTo, useMyStories } from "./frame/useMyStories.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { SystemSettings, type Setting } from "./frame/SystemSettings.tsx";
 import { NameStory } from "./frame/NameStory.tsx";
@@ -279,6 +286,11 @@ export function App({ views, opened }: AppProps) {
   const scene = story.scenes.find(({ id }) => id === current);
 
   const inspectors = useInspectors(story, openId);
+  const unfinished = () => [
+    ...(inspectors.holdsWork ? ["Changes in an Inspector"] : []),
+    ...(hasJotterDrafts() ? ["A new note in the Jotter"] : []),
+    ...(ideaDraft.trim() === "" ? [] : ["What you typed for a new idea"]),
+  ];
   const myStories = useMyStories({
     autosave,
     onOpenCopy: files.openCopy,
@@ -286,11 +298,20 @@ export function App({ views, opened }: AppProps) {
     onDownloadCopy: files.downloadCopy,
     onDownload: files.save,
     onTell: tell,
-    unfinished: () => [
-      ...(inspectors.holdsWork ? ["Changes in an Inspector"] : []),
-      ...(hasJotterDrafts() ? ["A new note in the Jotter"] : []),
-      ...(ideaDraft.trim() === "" ? [] : ["What you typed for a new idea"]),
-    ],
+    unfinished,
+  });
+  /** The story that was open went to Trash, and no other is open yet. */
+  const [isLeft, setIsLeft] = useState(false);
+  const trash = useTrash({
+    autosave,
+    unfinished: () => [...unfinished(), ...autosave.leftBehind().map(leadsTo)],
+    onLeave: () => {
+      const blank = begun("", null);
+      autosave.begin(blank, { isBlank: true });
+      show(blank, null, null);
+      openView(openingView(views)?.id, null);
+      setIsLeft(true);
+    },
   });
   const { asked } = myStories;
   const replacing = useReplacing({
@@ -386,6 +407,7 @@ export function App({ views, opened }: AppProps) {
     start(other, steps?.history);
     startAfresh();
     autosave.forgetBehind();
+    setIsLeft(false);
     setLostSteps((all) => new Map(all).set(originOf(other), steps?.lost ?? 0));
     if (screen) {
       if (views.some(({ id }) => id === screen.view)) openView(screen.view, null);
@@ -1103,6 +1125,19 @@ export function App({ views, opened }: AppProps) {
                   }}
                 />
               )}
+              {saving.gone && (
+                <TrashNews
+                  gone={saving.gone}
+                  onRestore={async () => {
+                    const came = await autosave.bringBack();
+                    if (came.how !== "restored") return false;
+                    tellDone(restoredWords(came.was, came));
+                    return true;
+                  }}
+                  onSaveFile={files.save}
+                  onGone={focusTab}
+                />
+              )}
               <AutosaveTrouble
                 autosave={autosave}
                 state={saving}
@@ -1341,7 +1376,12 @@ export function App({ views, opened }: AppProps) {
                   myStories.giveUp();
                   return true;
                 }}
-                onClose={myStories.close}
+                {...{ trash, isLeft }}
+                onClose={() => {
+                  myStories.close();
+                  if (isLeft) setBeginning("first");
+                  setIsLeft(false);
+                }}
               />
             )}
             {uploading.asked && (

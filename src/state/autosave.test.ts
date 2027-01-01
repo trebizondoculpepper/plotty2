@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { deleteAll } from "../testing/deleteAll.ts";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { addPicture } from "../model/pictures.ts";
@@ -60,6 +61,7 @@ test("a change is kept after a pause, and is there when the page opens again", a
     failed: null,
     isPending: false,
     isDeleted: false,
+    gone: null,
     isNews: false,
     inFile: null,
     downloads: { at: null, failedAt: null },
@@ -225,7 +227,7 @@ test("a damaged copy of only this tab is set aside, and can still be opened", as
   const newer = { ...original, id: "newer", savedAt: original.savedAt + 1000 };
   await keepCopy(newer, null);
   expect((await after.otherCopies())[0].id).toBe("newer");
-  await whole.autosave.deleteAll();
+  await deleteAll(whole.autosave);
   expect(await whole.autosave.otherCopies()).toEqual([]);
 
   // Without room for it, that is said.
@@ -319,17 +321,20 @@ test("a browser that refuses says so, and the next change tries again", async ()
   expect(autosave.wouldLose()).toBe(false);
 });
 
-test("deleting takes every copy, and the story is kept again after its next change", async () => {
+test("deleting takes every copy, and only the author keeps the story again", async () => {
   const { story, autosave } = await openStory();
   autosave.follow(renameStory(story, "Fog"));
   await pass();
-  await autosave.deleteAll();
+  await deleteAll(autosave);
   expect(await titles()).toEqual([]);
   expect(autosave.getState().savedAt).toBeNull();
   autosave.hurry();
   await pass();
   expect(await titles()).toEqual([]);
   autosave.follow(renameStory(story, "Rain"));
+  await pass();
+  expect(await titles()).toEqual([]);
+  await autosave.bringBack();
   await pass();
   expect(await titles()).toEqual(["Rain"]);
 });
@@ -387,7 +392,7 @@ test("no notice says that a copy is kept when none is", async () => {
   vi.stubGlobal("indexedDB", working);
   await autosave.retry();
   expect(autosave.getState()).toMatchObject({ failed: null, isNews: true });
-  await autosave.deleteAll();
+  await deleteAll(autosave);
   expect(autosave.getState().isNews).toBe(false);
   autosave.tellAgain();
   expect(autosave.getState().isNews).toBe(false);
@@ -402,11 +407,6 @@ test("a failure is over only when there is a copy again", async () => {
   autosave.follow(renameStory(story, "Rain"));
   await vi.advanceTimersByTimeAsync(1200);
   vi.stubGlobal("indexedDB", working);
-  await autosave.deleteAll();
-  expect(autosave.getState()).toMatchObject({
-    failed: { isFull: false },
-    savedAt: null,
-  });
   autosave.choosePlace("tab");
   expect(autosave.getState().failed).not.toBeNull();
   await autosave.retry();
@@ -762,7 +762,7 @@ test("the screen is kept only where copies are, and is deleted with them", async
   autosave.choosePlace("browser");
   await pass();
   expect(localStorage.getItem("plotty.screens")).toContain("ideas");
-  await autosave.deleteAll();
+  await deleteAll(autosave);
   autosave.look({ view: "wheel", tag: null });
   expect(localStorage.getItem("plotty.screens")).toBeNull();
   expect(sessionStorage.getItem("plotty.tab-screen")).toBeNull();
@@ -903,6 +903,23 @@ describe("pictures", () => {
     autosave.inFile(full, "cinder.story.ts");
     expect(autosave.wouldLose()).toBe(false);
     expect(isUnsaved(autosave.getState())).toBe(false);
+  });
+
+  test("a story goes to Trash only with all its pictures, also when a file has them", async () => {
+    const { story, autosave } = await openStory();
+    const full = withPictures(story);
+    const makeRoom = limit(1);
+    autosave.follow(full);
+    await pass();
+    autosave.inFile(full, "cinder.story.ts");
+    expect(autosave.wouldLose()).toBe(false);
+    const id = (await autosave.shelf()).books[0].id;
+    expect(await autosave.moveToTrash([id])).toBeNull();
+    expect((await autosave.inTrash()).books).toEqual([]);
+
+    makeRoom();
+    expect(await autosave.moveToTrash([id])).toEqual([id]);
+    expect((await readCopies())[0].images).toHaveLength(2);
   });
 
   test("a browser that refuses for another reason isn't asked again for each picture", async () => {
@@ -1134,8 +1151,8 @@ describe("pictures", () => {
     void other.autosave.retry();
     autosave.follow(renameStory(full, "Ash"));
     await vi.waitFor(() => expect(autosave.wouldLose()).toBe(true));
-    await autosave.deleteAll();
-    await autosave.retry();
+    await deleteAll(autosave);
+    await autosave.bringBack();
     autosave.follow(renameStory(full, "Snow"));
     expect(autosave.wouldLose()).toBe(false);
   });

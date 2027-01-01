@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { deleteAll } from "../testing/deleteAll.ts";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { newStory, renameStory } from "../model/story.ts";
@@ -242,20 +243,21 @@ test("a story whose copies were deleted is unsaved until it is kept again", asyn
   const { autosave } = page;
   const isNowhere = () => isUnsaved(autosave.getState());
   // A blank one is no loss.
-  await autosave.deleteAll();
+  await deleteAll(autosave);
   expect(isNowhere()).toBe(false);
   page.change();
   await pass(2 * SECOND);
   expect(isNowhere()).toBe(false);
-  await autosave.deleteAll();
+  await deleteAll(autosave);
   expect(isNowhere()).toBe(true);
   // Nothing waits, so that it isn't kept behind the author's back.
   expect(autosave.getState().isPending).toBe(false);
   page.change();
+  await autosave.bringBack();
   await pass(2 * SECOND);
   expect(isNowhere()).toBe(false);
 
-  await autosave.deleteAll();
+  await deleteAll(autosave);
   autosave.inFile(page.now(), "Cinder.story.ts");
   expect(isNowhere()).toBe(false);
 });

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { deleteAll } from "../testing/deleteAll.ts";
 import * as fc from "fast-check";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
@@ -1093,10 +1094,13 @@ test("it is known when the browser didn’t delete the steps with the copies", a
   page.name("A");
   await pass();
   const allow = refuseSteps();
-  expect(await page.autosave.deleteAll()).toBe(false);
-  expect(await readCopies()).toEqual([]);
+  expect(await deleteAll(page.autosave)).toBe(false);
+  // It is in Trash still, and can be deleted again.
+  const { books } = await page.autosave.inTrash();
+  expect(books.map(({ title }) => title)).toEqual(["A"]);
   allow();
-  expect(await page.autosave.deleteAll()).toBe(true);
+  expect(await page.autosave.emptyTrash(books.map(({ id }) => id))).toBe(true);
+  expect(await readCopies()).toEqual([]);
   expect(await rows()).toEqual([]);
 });
 
@@ -1105,7 +1109,7 @@ test("deleting every copy deletes the steps, and a story without a copy has none
   page.name("A");
   await pass();
   expect((await rows()).length).toBeGreaterThan(0);
-  await page.autosave.deleteAll();
+  await deleteAll(page.autosave);
   expect(await rows()).toEqual([]);
 });
 

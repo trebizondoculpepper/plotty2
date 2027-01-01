@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import {
-  dropScreens,
+  dropScreensOf,
+  dropTabScreen,
   keepScreen,
   keepTabScreen,
   readScreen,
@@ -31,8 +32,11 @@ test("each copy has a screen of its own, and the tab has one too", () => {
   expect(readTabScreen()).toBeNull();
   keepTabScreen(WHEEL);
   expect(readTabScreen()).toEqual(WHEEL);
-  dropScreens();
-  expect([readScreen("one"), readScreen("two"), readTabScreen()]).toEqual([null, null, null]);
+  dropScreensOf(["one"]);
+  expect([readScreen("one"), readScreen("two")]).toEqual([null, TEXT]);
+  dropScreensOf(["two"]);
+  dropTabScreen();
+  expect([readScreen("two"), readTabScreen()]).toEqual([null, null]);
 });
 
 test("none goes because there are many", () => {
@@ -79,6 +83,7 @@ test("a browser that refuses does no harm", () => {
   }
   keepScreen("one", WHEEL);
   keepTabScreen(WHEEL);
-  dropScreens();
+  dropScreensOf(["one"]);
+  dropTabScreen();
   expect([readScreen("one"), readTabScreen()]).toEqual([null, null]);
 });

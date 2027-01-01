@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
+import { deleteAll } from "../testing/deleteAll.ts";
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { addPicture } from "../model/pictures.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
-import { deleteCopies, readCopies } from "../storage/copies.ts";
-import { isSave, keepSaves, readSaves, type Save } from "../storage/saves.ts";
+import { deleteCopiesOf, readCopies } from "../storage/copies.ts";
+import { deleteSaves, isSave, keepSaves, readSaves, type Save } from "../storage/saves.ts";
 import { detailsOf } from "../reports/details.ts";
 import { openStory, type Autosave } from "./autosave.ts";
 import { SaveLog } from "./saveLog.ts";
@@ -150,7 +151,7 @@ test("a copy from before there was a list is its first entry", async () => {
   const { story, autosave } = await openStory();
   await change(autosave, renameStory(story, "Cinder"));
   const saves = await savesOf(autosave);
-  await new SaveLog().clear();
+  await deleteSaves([]);
   expect(await savesOf((await openStory()).autosave)).toEqual(saves);
 });
 
@@ -165,13 +166,13 @@ test("each story has its own, and goes with its copy", async () => {
   expect(others.map((save) => save.story)).not.toContain(first.story);
 
   expect(await readSaves(first.story)).toEqual([first]);
-  await autosave.deleteAll();
+  await deleteAll(autosave);
   expect(await savesOf(autosave)).toEqual([]);
   expect(await readSaves(first.story)).toEqual([]);
 
   // A copy that is gone in another way takes its own along when the page opens next.
   await keepSaves([first]);
-  await deleteCopies();
+  await deleteCopiesOf((await readCopies()).map((each) => each.id));
   await openStory().then((opened) => savesOf(opened.autosave));
   expect(await readSaves(first.story)).toEqual([]);
 });

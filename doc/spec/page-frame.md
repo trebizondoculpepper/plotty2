@@ -112,7 +112,7 @@ Keeps the story as it is now in **My Stories**, in this browser. "Save story" in
 - **It says so when it is really there.** The first time: "Saved “Cinder” in My Stories on this browser." With "This tab only" it goes on "It stays there when this tab closes. Later changes don’t, until you save again.", and with "Off" "Autosave is off, so later changes aren’t kept there until you save again." After that: "Saved “Cinder”. What you saved before is kept too." The focus stays where it was.
 - **When it fails** an error stays until it is closed: "“Cinder” couldn’t be saved in this browser.", with the reason, "Your story is still open, and what you saved before is as it was.", "Try again" and "Download story". Opening another story closes it, since the two buttons are about the story that is open.
 - **A story without a name is asked for one,** in "Name your story". Spaces alone aren't a name, and those at the ends are left out. "Save story" there gives the story its name and saves it, in one go. "Cancel" and `Escape` save nothing. A story that has a name is never asked.
-- "Delete autosaved copies" leaves what was saved. The last version of a story that has no other copy is then in [My Stories](#open-story), and opens from there. Clearing the site's data in the browser removes all of it, so it is no backup. That is a [download](#download).
+- What was saved goes only with its story, when the author empties [Trash](#trash). If a story has no other copy left, its last version is in [My Stories](#open-story), and opens from there. Clearing the site's data in the browser removes all of it, so it is no backup. That is a [download](#download).
 - All of them are in the list of [versions](#versions) of the story.
 
 ### Open story
@@ -124,7 +124,7 @@ Opens **My Stories**, all the stories in this browser as books on a shelf. "Open
 - **Below it stands when the story changed last,** and how it is kept: "Draft" as long as the browser has no [version](#save-story) that the author saved, "Saved" when nothing has changed since, or "Changed since you saved it at 14:05". When the last changes of the story that is open are in no copy, no version and no file, it says "Only in this page".
 - **Two stories can have the same title.** The time tells them apart, in what is seen and in the name of the button. Those with the same time as well have "no. 1" and "no. 2".
 - **Clicking a cover opens the story,** as it was last, with the view that it was left on and with [its own steps](#what-undo-keeps). "“Cinder” is open." is said. On the one that is open it only closes My Stories.
-- **"⋮" beside each book** opens "Rename", "Download story" and ["Versions"](#versions) below it, and never the story. `Escape` closes them first. What doesn't exist yet isn't there: the Trash comes with [#810](https://github.com/trebizondoculpepper/plotty2/issues/810).
+- **"⋮" beside each book** opens "Rename", "Download story", ["Versions"](#versions) and ["Move to Trash"](#trash) below it, and never the story. `Escape` closes them first.
 - **"Rename"** asks for the name of the story, with the present one selected. It stays the same story, with its colour, its versions and its steps, and the new title is a step that Undo takes back. If another tab has the story open, it gets the new title there. Otherwise each of the two would go on with a copy of its own. A tab that the browser has put to sleep doesn't answer, and its next change then starts a copy of its own, as [with any other change](#autosave). When the browser refuses, or when not all of the story can be read, an error says so and the title stays.
 - **"Download story"** makes a [file](#download) of that story without opening it. One that can't be read as a whole isn't downloaded, since the file would lack something: it has to be opened first, which says what is missing.
 
@@ -145,7 +145,25 @@ Opens **My Stories**, all the stories in this browser as books on a shelf. "Open
   - It is one step, and Undo brings back what was there before. The story is then open, and a notice says from when it is. It isn't saved as with "Save story" by that.
   - What was begun and isn't in the story yet is asked about first.
 - A state of which not everything can be read can be looked at, and not restored.
-- **"Delete" is there only for what the author saved,** and needs a second click: "Delete for good?" The story as it is now stays. What Plotty kept by itself goes [by its age](#earlier-states-that-plotty-keeps), and safety copies stay. The last thing that this browser has of a story can't be deleted here.
+- **"Delete" is there only for what the author saved,** and needs a second click: "Delete for good?" The story as it is now stays. What Plotty kept by itself goes [by its age](#earlier-states-that-plotty-keeps), and safety copies stay. The last thing that this browser has of a story can't be deleted here. The story itself goes to [Trash](#trash).
+
+### Trash
+
+The author deletes a story in two steps. First it goes from [My Stories](#open-story) to Trash, which can be taken back. Only emptying Trash deletes it. Nothing goes from there by itself, however long it was there and however full the browser is.
+
+- **"Move to Trash"** in the "⋮" of a book asks nothing, since it deletes nothing. "Moved “Cinder” to Trash." is said, with "Undo" beside it until something else is done there. The focus goes to the next book, or to the heading "My Stories" when there is none.
+- **"Move all 3 stories to Trash"** stands below the books when there are at least two. Its "Undo" brings back exactly those, and nothing that was in Trash before.
+- **A story in Trash is as it was,** with its versions, its earlier states and its steps. It isn't in My Stories or on the New story screen, and doesn't open when Plotty comes back.
+- **The story that is open can go too.** What only the page has is kept first. If that isn’t possible, for example because the browser has no room for one of its pictures, or if something was begun that isn't in the story yet, nothing is moved and it says why. My Stories can't be closed while the story is on its way, and stays afterwards, with "New story" beside "Close". Both lead to the [New story screen](starting-a-story.md#the-new-story-screen), and Undo never leads back to the story in Trash.
+- **"Trash (2)"** below the books opens the window "Trash". It lists the stories, the one that went last first, each with when it was moved and "Restore".
+  - The story is then in My Stories again. It doesn't open by that.
+  - If another story there has its title by now, it gets the next free number: "Restored as “Cinder (2)”, because “Cinder” is already in My Stories." No story takes the place of another. One that can't be read as a whole keeps its title, since writing it anew would lose what can't be read.
+- **"Empty Trash"** asks in a window of its own, "Delete 2 stories for good?", with their titles and that every version in this browser goes too. The focus is on "Cancel", which leads back to "Empty Trash". If the browser refuses to delete all of it, it says so, and what is left is still in Trash.
+- **Another tab that has the story open** never brings it back by itself. It writes nothing more, keeps what is in it, and says "Another tab moved this story to Trash.", with "Restore" and "Download story". "Restore" brings the story back as it is in that tab. What was in Trash is then a step that Undo leads to, as far as the tab has it. Once Trash was emptied it says "Another tab deleted this story for good.", with "Keep it as a story" in place of "Restore". That makes another story of it, without the versions that were deleted. As long as it is kept nowhere, the browser [asks before the page closes](#leaving-the-page).
+- **A tab that closed in a hurry, before it heard of this,** can have left changes of its own. They go to Trash too, as a story beside the other one if that had changed as well.
+- With autosave ["Off"](#where-copies-are-kept) all of this works too, since the author asks for it. The story that is open goes there with what can be undone and redone in it, and nothing of it stays in the tab.
+
+Which stories are in Trash is kept on this device and in no file. Of a story that was deleted for good, its id and the time stay, and they aren't cleaned up, so that no tab can bring it back. They say nothing about the story.
 
 ### Download
 
@@ -226,7 +244,7 @@ Versions of Plotty from before [#803](https://github.com/trebizondoculpepper/plo
 - One without a title stays without, and so does one of which not everything can be read. Its title stays as it is.
 - **What doesn't come in stays where it was, and is named once,** in the notice for [copies that can't be opened](#coming-back): one that can't be read, with the reason, and one that the browser refuses, with "“Cinderella” is still where older versions of Plotty kept it. This browser refuses to keep it beside your other stories, for example because it is full. Plotty tries again each time it opens." The second opens all the same. Both are in [My Stories](#open-story). When everything came in, nothing is said.
 - When the other place can’t be read at all, the stories that are here open as always, and the next opening looks there again.
-- "Delete autosaved copies" deletes these too.
+- They go when their story is deleted for good, by emptying [Trash](#trash).
 
 ### Earlier states that Plotty keeps
 
@@ -248,7 +266,7 @@ While the author writes, Plotty keeps how the story was, so that a day of wrong 
 - **Only with "Save in this browser".** With "This tab only" and "Off" none is kept, and none goes.
 - Two tabs with the same state keep it once. A picture is kept once for each story, and goes with the last state that shows it. While a copy [lacks a picture](#pictures-without-room), no state is kept.
 - **When the browser refuses one, that is said** like [any failure](#what-the-tabs-say): "No earlier state could be kept. While you write, Plotty keeps how your story was every few minutes. This browser is full, or refuses to keep that. Your story itself is kept as it is now." It is in [History](#history) once. Each later autosave tries again, and so does "Try again".
-- "Delete autosaved copies" deletes them, for every story, since Plotty made them by itself.
+- They go when their story is deleted for good, by emptying [Trash](#trash).
 
 ### What Undo keeps
 
@@ -263,7 +281,7 @@ Every step that can be undone or redone is kept in the same place as the copy, w
 - **Nothing about the steps can keep a story from opening.** If they don't fit the copy, they are left out.
 - A story file never has any of this. Saving a file leaves the steps as they are, and a file that is opened starts without any.
 - **The place among the steps** is in the copy as well. When a page is gone right after Undo or Redo, the story opens at that step, and the later ones can still be redone. When it is gone after another change, before the steps were saved, what came after the last saved one is a single step, and Undo goes from there to the version before it. Then nothing can be redone that the author had left behind.
-- "Delete all copies" deletes the steps too, and says so when the browser refuses. The words on privacy say that deleted words can be among them.
+- Emptying [Trash](#trash) deletes the steps of those stories too, and says so when the browser refuses. The words on privacy say that deleted words can be among them.
 - A new version of Plotty in which a story has other fields can't read older steps, and says so in the same way.
 
 ### What the tabs say
@@ -301,7 +319,7 @@ After ten minutes of changes that are only in this page, a message near the bott
 - It waits until a dialog has closed. It takes no focus. When it goes and had it, the focus goes back to where it was.
 - "Remind me to save" in [System settings](#system-settings) turns it off, for every story on this device. The time goes on behind that, so turned on again it can come at once. The switch changes nothing about autosave, and a failure is told as always.
 
-After "Delete autosaved copies" the story counts as unsaved until it is kept somewhere again.
+When another tab deletes the story [for good](#trash), it counts as unsaved until it is kept somewhere again.
 
 ### Pictures without room
 
@@ -321,7 +339,7 @@ The words of a story come first. When the browser has no room for a copy with al
 | **This tab only**        | "Kept only while this tab stays open. It survives a refresh, and is gone when you close the tab. Best on a shared computer." |
 | **Off**                  | "Nothing is stored. Download the story to keep your work."                                                                   |
 
-It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. "Earlier states." says how long the [states that Plotty keeps by itself](#earlier-states-that-plotty-keeps) stay. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent by themselves only if they are turned on below, where they are explained, and that the story is never in them. A paragraph "Save story." says that what the author [saves](#save-story) is kept in this browser whatever is chosen here. Then comes "Delete autosaved copies", which leaves that. That becomes "Click again to delete", and then deletes all of them.
+It starts on the first, and the choice is remembered on this device. Changing it doesn't delete copies that were saved before. Below the choices is a paragraph "Privacy.": saved copies stay on this device, inside this browser; anyone who can open this browser can read them; private windows don't keep them; and switching to another choice doesn't delete them. "Earlier states." says how long the [states that Plotty keeps by itself](#earlier-states-that-plotty-keeps) stay. A paragraph "Reports." says that [reports](common-rules.md#reports) are sent by themselves only if they are turned on below, where they are explained, and that the story is never in them. A paragraph "Save story." says that what the author [saves](#save-story) is kept in this browser whatever is chosen here. A paragraph "Deleting stories." says that stories are deleted in [My Stories](#open-story), by moving them to [Trash](#trash) and emptying it. There is no second way here, since one that deletes only what autosave kept would leave the rest of a story behind.
 
 The first time a copy is saved, a notice at the top says: "Autosave is on. A copy of your work is saved in this browser on this device. You can turn autosave off in System settings."
 
@@ -347,7 +365,7 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 - **What is undone keeps its place and is marked "Undone."** The mark goes when it is done again, and stays when the author makes another change instead, since the list is never rewritten. An entry that stands for several steps, such as writing with pauses, is marked once all of them are undone.
 - **Opening and beginning a story:** "“Cinder” was opened from a file.", "“Cinder” was opened from its autosaved copy.", "“Cinder” was begun." Each story has its own list. One from a file starts a new list, and one from its copy goes on with its own. When a story couldn't be opened, the list of the one that stays open says so. Refreshing the page is no entry.
 - **It has titles and names, as they were at that time, and none of the author's texts:** no main text, précis, notes or description, and an idea is only "an idea". It has no name of a file, and no error in the browser's own words. It is never in the story file, and never leaves the device, apart from the technical details of one error when the author reports it.
-- **It is kept where the copy is:** in the browser, or only in this tab. With autosave off it is gone when the page closes, and the window says so. It has no limit of its own, and goes when the copy of its story goes. "Delete autosaved copies" deletes it too.
+- **It is kept where the copy is:** in the browser, or only in this tab. With autosave off it is gone when the page closes, and the window says so. It has no limit of its own, and goes when its story is [deleted for good](#trash).
 - When a story opens twice and the two [go on apart](#autosave), both have what they had in common, and each only its own changes after that.
 
 ### Coming back
@@ -358,7 +376,7 @@ The first time a copy is saved, a notice at the top says: "Autosave is on. A cop
 
 - Each story has its own, for as long as it has a copy. A tab that is refreshed comes back to its own view, also when another tab shows the same story.
 - A view that is gone, or a tag that was deleted, is left out: the story then opens on the view that opens first, or without a filter. A new story always opens on that view, and a story that is loaded from a file on the view that is open.
-- It follows the [choice for autosave](#where-copies-are-kept): with "This tab only" it goes with the tab, and with "Off" nothing is remembered. "Delete autosaved copies" deletes it too.
+- It follows the [choice for autosave](#where-copies-are-kept): with "This tab only" it goes with the tab, and with "Off" nothing is remembered. It goes when the story is [deleted for good](#trash).
 - It is kept apart from the copies and holds no words of the story. If it is damaged, the story opens all the same, and no copy changes.
 
 **A copy that can't be opened** isn't deleted or replaced. A notice names it and says why, and the next newest copy opens.
@@ -516,7 +534,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 | Jotter                   | "Each note in the Jotter is an idea of its own now, and is in Ideas too. “Add note” begins another. “Resolve” marks it as done, and “Unlink” takes it off this list and keeps the idea."                                                                                                                                                                                                                                                                                                                                        | "Add note", in the open Jotter                                |
 | Inspectors               | "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays."                                                                                                                                                                                                                                                                                                                                                                           | The first [Inspector](common-rules.md#inspectors)             |
 | Setup                    | "“Save story” keeps the story as it is now, and nothing that you change later touches that. It is in the menu too, or press Ctrl+S, on a Mac ⌘S. Autosave goes on beside it."                                                                                                                                                                                                                                                                                                                                                   | "Save story" in Setup                                         |
-| Setup                    | "“Open story” shows all stories in this browser as books on a shelf. There you can also rename and download them, and get an earlier version back. It is in the menu too."                                                                                                                                                                                                                                                                                                                                                      |
+| Setup                    | "“Open story” shows all stories in this browser as books on a shelf. There you can also rename and download them, get an earlier version back, and move them to Trash. It is in the menu too."                                                                                                                                                                                                                                                                                                                                  |
 | Undo                     | "Every step can still be undone, also those from before you closed Plotty. “Undo” is in this menu, or press Ctrl+Z, on a Mac ⌘Z. “History” lists what you did."                                                                                                                                                                                                                                                                                                                                                                 | "Menu", in a story that opened with steps of an earlier visit |
 | Inspectors, options      | "“⋮” in the title of an Inspector has all that you can do with it: move it to the other side, let it float over the page, keep it across tabs, let it follow what you select, or collapse it. Dragging its title takes it out of its place too." Below 760 pixels, where all are in the dock at the bottom: "Open Inspector options (⋮) to see available actions. Moving and floating need a wider window." It changes at once with the width of the window, as the same message: the focus stays, and nothing is spoken again. | "⋮" of the first Inspector that shows                         |
 | Inspectors, a second one | "“Open another Inspector” in the same menu opens a second one on the same thing, for example to read the main text in one while you write the précis in the other. What you change in one is in the other at once."                                                                                                                                                                                                                                                                                                             | The same "⋮", once its menu has that item                     |

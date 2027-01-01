@@ -54,6 +54,7 @@ const COUNTED_FROM: Readonly<Record<Use, string>> = {
   "version.restore": "2027-01-01",
   "story.open-copy": "2027-01-01",
   "stories.rename": "2027-01-01",
+  "stories.trash": "2027-01-01",
   "export.markdown": "2026-12-31",
   "text.replace": "2027-01-01",
   "stamp.use": "2027-01-01",

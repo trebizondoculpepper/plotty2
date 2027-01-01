@@ -78,3 +78,20 @@
   min-height: 32px;
   padding-block: 6px;
 }
+
+.report,
+.trash {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.trash {
+  margin-top: 20px;
+}
+
+.report button,
+.trash button {
+  min-height: 32px;
+}

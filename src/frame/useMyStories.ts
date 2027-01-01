@@ -40,7 +40,7 @@ interface Asked {
   readonly known: readonly string[];
 }
 
-const inWords = (title: string) => `“${title}”, which Undo or Redo leads to`;
+export const leadsTo = (title: string) => `“${title}”, which Undo or Redo leads to`;
 
 const GONE = "It isn’t in this browser any more.";
 
@@ -63,7 +63,7 @@ export function useMyStories(options: MyStoriesOptions) {
   /** What would be lost when it opens, whatever becomes of the story that is open. */
   const allLeft = (next: Opening) => [
     ...unfinished(),
-    ...(next.isSameStory ? [] : autosave.leftBehind().map(inWords)),
+    ...(next.isSameStory ? [] : autosave.leftBehind().map(leadsTo)),
   ];
   const latest = useRef(allLeft);
   useEffect(() => {

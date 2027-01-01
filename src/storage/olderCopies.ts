@@ -109,8 +109,18 @@ export async function readOlder(): Promise<readonly (Copy & { readonly from: Fro
     }));
 }
 
-export async function deleteOlder(): Promise<void> {
-  await inStore(OLDER, "readwrite", (store) => answer(store.clear()));
+/** Deletes those that these copies came from, or would have come from. */
+export async function deleteOlder(copies: readonly string[], from: readonly From[]): Promise<void> {
+  const waiting = (await readOlder()).filter(({ id }) => copies.includes(id));
+  const gone = [...from, ...waiting.map((copy) => copy.from)];
+  if (gone.length === 0) return;
+  await inStore(OLDER, "readwrite", async (store) => {
+    const older = newestFirst(await answer(store.getAll()));
+    const found = older.filter(({ id, mark }) =>
+      gone.some((each) => each.id === id && each.mark === mark),
+    );
+    await Promise.all(found.map(({ id }) => answer(store.delete(id))));
+  });
 }
 
 const isThere = ({ id, mark }: From, there: readonly Copy[]) =>

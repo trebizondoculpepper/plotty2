@@ -735,6 +735,35 @@ test("opening another story is one use and renaming it is one, and looking is no
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("moving stories to Trash is one use, one or all, and taking them back is none", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await expectAutosaved(page);
+  await chooseInMenu(page, "New story");
+  await page.getByRole("button", { name: "Create story" }).click();
+  await rename(page, `${SECRET} two`);
+  await expectAutosaved(page);
+  await showMyStories(page);
+  const other = books(page).last();
+  await other.getByRole("button", { name: /^More for / }).press("Enter");
+  await other.getByRole("button", { name: /^Move to Trash: / }).press("Enter");
+  await expect(books(page)).toHaveCount(1);
+  await page.getByRole("button", { name: /^Undo: / }).click();
+  await expect(books(page)).toHaveCount(2);
+  await page.getByRole("button", { name: "Move all 2 stories to Trash" }).click();
+  await expect(books(page)).toHaveCount(0);
+  const counted = () => uses(sent).filter((use) => use.startsWith("stories."));
+  await expect.poll(counted, { timeout: 30_000 }).toEqual(["stories.trash", "stories.trash"]);
+  await waitForAll(page);
+  expect(counted()).toEqual(["stories.trash", "stories.trash"]);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("a file that is added is one use, and one that is refused is none", async ({
   page,
   baseURL,

@@ -18,6 +18,7 @@ import {
 import { answer, inStore } from "./database.ts";
 import { deleteOlder, readOlder } from "./olderCopies.ts";
 import { keepSaves, sharedSaves } from "./saves.ts";
+import { putInTrash, takeFromTrash, trashedAs } from "./trash.ts";
 import { moveLastUndo } from "./undo.ts";
 
 export type { Copy } from "./copy.ts";
@@ -66,7 +67,7 @@ const readBrought = () =>
  * Keeps a copy in place of the one it came from, whose mark is `base`. If another tab has written
  * there since, both are kept, and this one gets an id of its own. Gives the copy as it is kept.
  */
-export function keepCopy(copy: Copy, base: string | null): Promise<Copy> {
+export function keepCopy(copy: Copy, base: string | null, ownId = newId([copy.id])): Promise<Copy> {
   return inStore(COPIES, "readwrite", async (store) => {
     const old: unknown = await answer(store.get(copy.id));
     const own = isCopy(old) && old.writer === copy.writer;
@@ -78,7 +79,7 @@ export function keepCopy(copy: Copy, base: string | null): Promise<Copy> {
     const whole = images ? { ...copy, images } : copy;
     // A page with an older version doesn't say where its copy came from.
     const from = copy.from ?? (free && isCopy(old) ? old.from : undefined);
-    const kept = free ? { ...whole, ...(from && { from }) } : { ...whole, id: newId([copy.id]) };
+    const kept = free ? { ...whole, ...(from && { from }) } : { ...whole, id: ownId };
     await answer(store.put(kept));
     return kept;
   });
@@ -142,15 +143,25 @@ export function isFull(error: unknown): boolean {
   return error instanceof DOMException && error.name === "QuotaExceededError";
 }
 
-/** Deletes all copies, whichever tab or version of Plotty they come from. */
-export async function deleteCopies(): Promise<void> {
-  sessionStorage.removeItem(TAB_COPY);
-  sessionStorage.removeItem(TAB_ORIGINALS);
-  sessionStorage.removeItem(TAB);
-  for (const key of [...keysWith(LAST_MOMENT), ...keysWith(LEFT_OUT)]) localStorage.removeItem(key);
+/** Deletes the copies with these ids, wherever they are, also what closed pages left of them. */
+export async function deleteCopiesOf(ids: readonly string[]): Promise<void> {
+  const ofTab = readTabCopy();
+  if (ofTab && ids.includes(ofTab.id)) dropTabCopy();
+  for (const key of keysWith(LAST_MOMENT)) {
+    const kept = tryTo((): unknown => JSON.parse(localStorage.getItem(key) ?? "null"));
+    if (isRecord(kept) && isCopy(kept.copy) && ids.includes(kept.copy.id))
+      localStorage.removeItem(key);
+  }
+  const kept = (await readBrought()).filter(({ id }) => ids.includes(id));
   // These first, or they would come back when the others are gone and these aren't.
-  await deleteOlder();
-  await inStore(COPIES, "readwrite", (store) => answer(store.clear()));
+  await deleteOlder(
+    ids,
+    kept.flatMap(({ from }) => (from ? [from] : [])),
+  );
+  await inStore(COPIES, "readwrite", (store) =>
+    Promise.all(ids.map((id) => answer(store.delete(id)))),
+  );
+  for (const id of ids) localStorage.removeItem(LEFT_OUT + id);
 }
 
 /** The id of the copy that this tab had last. */
@@ -193,6 +204,12 @@ export function setTabCopyAside(copy: Copy): boolean {
 export function readTabOriginals(): readonly Copy[] {
   const kept = tryTo((): unknown => JSON.parse(sessionStorage.getItem(TAB_ORIGINALS) ?? "[]"));
   return Array.isArray(kept) ? kept.filter(isCopy).map(usable) : [];
+}
+
+/** Takes those with these ids from the ones that were set aside, once they are kept elsewhere. */
+export function dropTabOriginals(ids: readonly string[]): void {
+  const left = readTabOriginals().filter(({ id }) => !ids.includes(id));
+  tryTo(() => sessionStorage.setItem(TAB_ORIGINALS, JSON.stringify(left)));
 }
 
 export function dropTabCopy(): void {
@@ -263,7 +280,8 @@ async function saveLastMoments(): Promise<readonly Copy[]> {
   const older = keys.length === 0 ? [] : await readOlder().catch(() => []);
   const brought = keys.length === 0 ? [] : await readBrought().catch(() => []);
   for (const key of keys) {
-    const kept = tryTo((): unknown => JSON.parse(localStorage.getItem(key) ?? "null"));
+    const words = tryTo(() => localStorage.getItem(key));
+    const kept = tryTo((): unknown => JSON.parse(words ?? "null"));
     if (!isRecord(kept) || !isCopy(kept.copy)) continue;
     const left = usable(kept.copy);
     const base = typeof kept.base === "string" ? kept.base : null;
@@ -284,12 +302,18 @@ async function saveLastMoments(): Promise<readonly Copy[]> {
       ...(images && { images }),
       ...(from && { from }),
     };
-    const keep = (each: Copy) => keepCopy(each, base);
     try {
+      // What a page left that didn't know of Trash must not bring the story back, nor get lost.
+      const trashed = await trashedAs(copy.id);
+      const ownId = newId([copy.id]);
+      if (trashed) await putInTrash([ownId], Date.now());
+      const keep = (each: Copy) =>
+        trashed?.isEmptied ? keepCopy({ ...each, id: ownId }, null) : keepCopy(each, base, ownId);
       // Without images it gets those of the copy before, which have room already.
       const { kept: there, leftOut } = copy.images
         ? await keepWhatFits(copy, keep)
         : { kept: await keep(copy), leftOut: [] };
+      if (trashed && there.id !== ownId) await takeFromTrash(ownId);
       if (there.id !== left.id) {
         if (readTab() === left.id) keepTab(there.id);
         moveLastUndo(copy.writer, there.id);
@@ -297,7 +321,8 @@ async function saveLastMoments(): Promise<readonly Copy[]> {
           .then(({ past }) => keepSaves(past))
           .catch(() => undefined);
       }
-      localStorage.removeItem(key);
+      // The page can have left something newer there in the meantime.
+      if (localStorage.getItem(key) === words) localStorage.removeItem(key);
       // There is room for them where the whole copy was.
       const without = copy.images
         ? copy.images.filter(({ id }) => leftOut.includes(id))

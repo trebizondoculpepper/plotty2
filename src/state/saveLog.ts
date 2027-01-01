@@ -61,9 +61,9 @@ export class SaveLog {
   /** Lets go of what belongs to stories that have no copy any more. */
   readonly tidy = (stories: readonly string[]) => this.next(() => deleteSaves(stories));
 
-  readonly clear = () => {
-    this.ofPage = [];
-    return this.next(() => deleteSaves());
+  /** These stories were deleted, and what the browser had of this with them. */
+  readonly forget = (stories: readonly string[]) => {
+    this.ofPage = this.ofPage.filter(({ story }) => !stories.includes(story));
   };
 
   /** All that is known of one story, the newest first. */

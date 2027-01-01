@@ -165,7 +165,7 @@ test("the choice is for every story, and is there after a refresh", async ({ pag
   await expect(autosaveChoice(page).getByRole("radio", { name: "This tab only" })).toBeChecked();
 });
 
-test("copies are deleted on the second click, with the keyboard", async ({ page }) => {
+test("the settings open at the choice and say where stories are deleted", async ({ page }) => {
   await openBlank(page);
   await rename(page, "Cinder");
   await news(page).getByRole("button", { name: "Got it" }).click();
@@ -176,16 +176,10 @@ test("copies are deleted on the second click, with the keyboard", async ({ page 
   await expect(place).toBeFocused();
   await expect(autosaveChoice(page)).toContainText("Your story is never in it.");
   await expectAccessible(page);
-  await tabTo(page, button(page, "Delete autosaved copies"));
-  await page.keyboard.press("Enter");
-  await button(page, "Click again to delete").press("Enter");
-  await expect(autosaveChoice(page)).toContainText("Deleted.");
+  await expect(autosaveChoice(page)).toContainText("There you can move them to Trash");
   await page.keyboard.press("Escape");
   await expect(button(page, "Autosave settings…")).toBeFocused();
-  await expect(autosave(page)).toContainText("Not autosaved yet.");
   await expectTitle(page, "Cinder");
-  await page.reload();
-  await expectTitle(page, "");
 });
 
 test("the tab of Story says what waits, and nothing once all is kept", async ({ page }) => {

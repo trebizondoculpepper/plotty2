@@ -64,8 +64,13 @@ export function snapshotWith(
   });
 }
 
-export const deleteSnapshots = (): Promise<unknown> =>
-  inStore(SNAPSHOTS, "readwrite", (store) => answer(store.clear()));
+/** Deletes all states of these stories, with their images. */
+export const deleteSnapshotsOf = (stories: readonly string[]): Promise<unknown> =>
+  inStore(SNAPSHOTS, "readwrite", async (store) => {
+    const keys = await Promise.all(stories.map((story) => keysOf(store, story)));
+    const images = await Promise.all(stories.map((story) => imagesIn(store, story)));
+    await Promise.all([...keys.flat(), ...images.flat()].map((key) => answer(store.delete(key))));
+  });
 
 /** Gives its id, or null when the last state is the same or another tab has kept this one. */
 function add(copy: Copy): Promise<string | null> {
@@ -88,6 +93,19 @@ function add(copy: Copy): Promise<string | null> {
 }
 
 const imagesOf = (story: string) => `image-${story}-`;
+
+/** The ids of the images of a story, apart from those of another whose id begins with the same. */
+async function imagesIn(store: IDBObjectStore, story: string): Promise<readonly string[]> {
+  const start = imagesOf(story);
+  const ids = (await answer(store.getAllKeys())).filter(
+    (id) => typeof id === "string" && id.startsWith(start),
+  );
+  const rows = await Promise.all(ids.map((id) => answer<unknown>(store.get(id))));
+  return rows
+    .filter(isImageRow)
+    .filter(({ id, picture }) => id.slice(start.length, id.lastIndexOf("-")) === picture)
+    .map(({ id }) => id);
+}
 
 /** Keeps an image unless it is there, and gives the id of its row. */
 async function addImage(store: IDBObjectStore, story: string, { id: picture, image }: StoredImage) {
@@ -134,10 +152,7 @@ function thin(story: string, now: number): Promise<void> {
     const served = keys.filter((key) => gone.has(timeOf(key)));
     if (served.length === 0) return;
     await Promise.all(served.map((key) => answer(store.delete(key))));
-    const start = imagesOf(story);
-    const images = (await answer(store.getAllKeys())).filter(
-      (id) => typeof id === "string" && id.startsWith(start),
-    );
+    const images = await imagesIn(store, story);
     if (images.length === 0) return;
     const left: readonly unknown[] = await answer(store.index("story").getAll(story));
     // Something that can't be read may still show any of them.

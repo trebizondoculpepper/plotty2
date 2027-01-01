@@ -44,7 +44,8 @@ export function Dialog(props: DialogProps) {
       className={styles.dialog}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        // React hands on what happens in a dialog inside this one, which closes alone.
+        if (event.target === event.currentTarget) onClose();
       }}
     >
       {!holdsView && (

@@ -8,6 +8,8 @@ const MORE_PATIENCE = 5000;
 interface PagesOptions {
   /** Another page has written the copy with this id. */
   readonly onWritten: (id: string) => void;
+  /** Another page moved something to Trash or out of it, or deleted it there. */
+  readonly onTrashed: () => void;
   /** Whether this page has the story open, and keeps it in the browser. */
   readonly holds: (id: string) => boolean;
   /** Gives the story that is open another title, and says whether it is kept. */
@@ -24,12 +26,13 @@ export class Pages {
   private asked = 0;
   private readonly page: string;
 
-  constructor(page: string, { onWritten, holds, rename }: PagesOptions) {
+  constructor(page: string, { onWritten, onTrashed, holds, rename }: PagesOptions) {
     this.page = page;
     this.channel?.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
       // Pages with an older Plotty know only this.
       if (typeof data === "string") onWritten(data);
       if (!isRecord(data)) return;
+      if (data.what === "trash") onTrashed();
       const { ask, id, title, of } = data;
       if (typeof ask !== "string" || typeof id !== "string") return;
       if (data.what === "who has it" && holds(id)) {
@@ -44,6 +47,8 @@ export class Pages {
   }
 
   readonly written = (id: string) => this.channel?.postMessage(id);
+
+  readonly trashed = () => this.channel?.postMessage({ what: "trash" });
 
   /** Has one of the other pages rename a story. Gives null when none has it open. */
   readonly rename = async (id: string, title: string): Promise<boolean | null> => {
