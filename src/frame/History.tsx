@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { Autosave, AutosaveState } from "../state/autosave.ts";
 import { rowsOf, type HistoryRow } from "../state/historyRows.ts";
-import { isAutosave, isSave, type Entry, type Save } from "../storage/saves.ts";
+import type { Attempt } from "../storage/attempts.ts";
+import { isAutosave, isRequest, isSave, type Entry, type Save } from "../storage/saves.ts";
 import { Dialog } from "../ui/Dialog.tsx";
+import { count as countWords } from "../ui/words.ts";
 import { TechnicalDetails } from "./TechnicalDetails.tsx";
 import styles from "./History.module.css";
 
@@ -40,6 +42,42 @@ function outcomeOf({ to, outcome }: Save): string {
         ? "Not saved. The browser couldn’t make the file."
         : "Not saved. The browser refused to keep it.";
   }
+}
+
+const REASONS: Readonly<Record<NonNullable<Attempt["reason"]>, string>> = {
+  offline: "There was no connection.",
+  refused: "The service refused it.",
+  limit: "A limit was reached.",
+  other: "The reason isn’t known.",
+};
+
+function requestOutcome({ outcome, reason }: Attempt): string {
+  if (outcome === "succeeded") return "Succeeded.";
+  if (outcome === "cancelled") return "Cancelled. It can still have cost something.";
+  return `Failed. ${REASONS[reason ?? "other"]}`;
+}
+
+/** What the service didn’t say is called unknown, so that no cost never looks like no charge. */
+function requestDetails({ count, width, height, tokens, cost, ...asked }: Attempt): string {
+  const many = count === null ? "an unknown number of pictures" : countWords(count, "picture");
+  const size = width === null || height === null ? "size unknown" : `${width} by ${height} pixels`;
+  const seconds = (asked.took / 1000).toLocaleString("en", { maximumFractionDigits: 1 });
+  const price = cost?.toLocaleString("en", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 6,
+  });
+  return [
+    `Attempt ${asked.attempt}`,
+    `Model: ${asked.model ?? "unavailable"}`,
+    `Asked for: ${many}, ${size}`,
+    `Time: ${seconds} seconds`,
+    `Usage: ${tokens === null ? "unknown" : countWords(tokens, "token")}`,
+    `Cost: ${price ?? "unknown"}`,
+    `Request ID: ${asked.request ?? "unavailable"}`,
+  ]
+    .map((each) => `${each}.`)
+    .join(" ");
 }
 
 const isKept = ({ outcome }: Save) => outcome === "saved" || outcome === "partly";
@@ -137,7 +175,14 @@ export function History({ autosave, saving, onClose }: HistoryProps) {
               // The first stays the same when the failure goes on.
               <li key={first.id} tabIndex={-1}>
                 <time dateTime={new Date(entry.at).toISOString()}>{timeOf(entry)}</time>
-                {isSave(entry) ? (
+                {isRequest(entry) ? (
+                  <>
+                    <span>
+                      Request for a picture: <b>{requestOutcome(entry)}</b>
+                    </span>
+                    <p className={styles.request}>{requestDetails(entry)}</p>
+                  </>
+                ) : isSave(entry) ? (
                   <span>
                     {PLACES[entry.to]}: <b>{outcomeOf(entry)}</b>
                     {timesWords(times, first)}

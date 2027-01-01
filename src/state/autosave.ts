@@ -67,6 +67,8 @@ import {
 import { newHistory, ofThisBook, restoredHistory, type History } from "./history.ts";
 import { detailsOf } from "../reports/details.ts";
 import type { Details } from "../storage/saves.ts";
+import { asking, type Try } from "./asking.ts";
+import { cleanAttempt, type Asked } from "../storage/attempts.ts";
 import { SaveLog } from "./saveLog.ts";
 import { entriesOf, keepEntries } from "./stepEntries.ts";
 
@@ -588,6 +590,22 @@ export class Autosave {
       this.state.place,
     );
     return id;
+  };
+
+  /**
+   * For a request to a service about this story. It is written down for this one, also when it ends
+   * while another is open.
+   */
+  readonly asking = (asked: Asked): Try => {
+    const { own } = this;
+    return asking(asked, (attempt) => {
+      this.deeds += 1;
+      const id = `${this.writer}-asked-${this.deeds}`;
+      this.log.add(cleanAttempt({ ...attempt, id, story: own.id }), this.state.place);
+      // History can be open, and nothing of the story changed.
+      this.state = { ...this.state };
+      for (const listener of this.listeners) listener();
+    });
   };
 
   /** What was written down with this id was undone, or is done again. */

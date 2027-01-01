@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { message, tabTo } from "./byName.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
@@ -43,6 +44,73 @@ const addSaves = (page: Page, many: number, to: "browser" | "file" = "browser") 
     },
     { many, to },
   );
+
+/** Requests to a service, as they would be written down. No service is asked for anything. */
+const addRequests = (page: Page) =>
+  page.evaluate(async () => {
+    const story = sessionStorage.getItem("plotty.tab");
+    const database = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open("plotty-saves", 1);
+      request.addEventListener("success", () => resolve(request.result));
+    });
+    const transaction = database.transaction("saves", "readwrite");
+    const asked = { operation: "picture", model: "openai/gpt-image-1", count: 1, width: 1024 };
+    const unknown = { request: null, tokens: null, cost: null, reason: null };
+    const results = [
+      { attempt: 1, outcome: "failed", reason: "offline", took: 30 },
+      { attempt: 2, outcome: "failed", reason: "refused", took: 1200 },
+      { attempt: 3, outcome: "succeeded", took: 12_400, tokens: 1290, cost: 0.0375 },
+      { attempt: 1, outcome: "cancelled", took: 2000, model: null, count: 2, width: null },
+      // Something that Plotty never writes isn't shown.
+      { attempt: 9, outcome: "succeeded", took: 1, model: "a text of the author" },
+    ];
+    for (const [i, result] of results.entries())
+      transaction.objectStore("saves").put({
+        ...{ id: `asked-${i}`, story, at: Date.now() + 60_000 + i, height: 768 },
+        ...{ ...asked, ...unknown, ...result },
+        ...(result.outcome === "succeeded" && { request: `gen-1767229392-${"aB3".repeat(20)}` }),
+      });
+    await new Promise((resolve) => transaction.addEventListener("complete", resolve));
+    database.close();
+  });
+
+test("requests for pictures say what came of each try, what it cost, and what isn’t known", async ({
+  page,
+}) => {
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await expectAutosaved(page);
+  await closeAutosaveNews(page);
+  await addRequests(page);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await chooseInMenu(page, "History");
+  const about = (text: string) => rows(page).filter({ hasText: text });
+  await expect(rows(page).filter({ hasText: "Request for a picture" })).toHaveCount(4);
+  await expect(about("Succeeded.")).toContainText(
+    "Attempt 3. Model: openai/gpt-image-1. Asked for: 1 picture, 1024 by 768 pixels. Time: 12.4 seconds. Usage: 1,290 tokens. Cost: $0.0375. Request ID: gen-1767229392-aB3",
+  );
+  await expect(about("There was no connection.")).toContainText(
+    "Attempt 1. Model: openai/gpt-image-1. Asked for: 1 picture, 1024 by 768 pixels. Time: 0 seconds. Usage: unknown. Cost: unknown. Request ID: unavailable.",
+  );
+  await expect(about("Failed. The service refused it.")).toContainText("Attempt 2.");
+  await expect(about("Cancelled. It can still have cost something.")).toContainText(
+    "Model: unavailable. Asked for: 2 pictures, size unknown.",
+  );
+  // The long number of the request breaks, and nothing has to be scrolled sideways.
+  expect(
+    await log(page).evaluate((window) =>
+      [...window.querySelectorAll("li, p")].every((each) => each.scrollWidth <= each.clientWidth),
+    ),
+  ).toBe(true);
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+
+  const download = page.waitForEvent("download");
+  await chooseInMenu(page, "Download story");
+  const file = await readFile(await (await download).path(), "utf8");
+  expect(file).toContain("Cinder");
+  expect(file).not.toMatch(/gpt-image|gen-1767/);
+});
 
 test("the last autosave that worked is told apart from a later one that failed", async ({
   page,

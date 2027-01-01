@@ -3,6 +3,7 @@
  * was changed or opened. It has titles and names, and never the texts or notes of the story, or the
  * name of a file. It never leaves the device, apart from the details of an error that an author sends.
  */
+import { isAttempt, type Attempt } from "./attempts.ts";
 import { answer, inStore, type StoreName } from "./database.ts";
 
 const DESTINATIONS = [
@@ -68,7 +69,7 @@ interface Deed {
   readonly details?: Details;
 }
 
-export type Entry = Save | Deed;
+export type Entry = Save | Deed | Attempt;
 
 const SAVES: StoreName = { database: "plotty-saves", store: "saves", key: "id", group: "story" };
 /** In the store of this tab, for a story that only the tab keeps. */
@@ -169,7 +170,12 @@ function readTabSaves(): readonly Entry[] {
   }
 }
 
-const isEntry = (value: unknown): value is Entry => isSave(value) || isDeed(value);
+const isEntry = (value: unknown): value is Entry =>
+  isSave(value) || isDeed(value) || isRequest(value);
+
+/** A request to a service, which is neither a save nor something that was done to the story. */
+export const isRequest = (value: unknown): value is Attempt =>
+  fieldsOf(value) !== null && typeof value === "object" && value !== null && isAttempt(value);
 
 export function isSave(value: unknown): value is Save {
   const field = fieldsOf(value);

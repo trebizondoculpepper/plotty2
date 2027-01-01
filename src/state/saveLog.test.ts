@@ -203,11 +203,40 @@ test("what one of two tabs did after they went apart is only in its own list", a
   await change(first.autosave, renameStory(first.story, "First"));
   await change(second.autosave, renameStory(second.story, "Second"));
   const deeds = async ({ autosave }: { autosave: Autosave }) =>
-    (await autosave.entries()).flatMap((entry) => (isSave(entry) ? [] : [entry.words]));
+    (await autosave.entries()).flatMap((entry) => ("words" in entry ? [entry.words] : []));
   expect(await deeds(first)).toEqual(["Mine.", "Both."]);
   expect(await deeds(second)).toEqual(["Theirs.", "Both."]);
   const [{ story }] = await savesOf(first.autosave);
   expect(JSON.stringify(await readSaves(story))).not.toContain("Theirs.");
+});
+
+test("a request to a service goes along with the story that goes on from it", async () => {
+  const asked = { operation: "picture", model: null, count: 1, width: null, height: null } as const;
+  const result = { outcome: "succeeded", reason: null, request: null, tokens: null } as const;
+  const first = await openStory();
+  first.autosave.asking(asked)()({ ...result, cost: 1 });
+  await change(first.autosave, renameStory(first.story, "Both"));
+  sessionStorage.clear();
+  const second = await openStory();
+  vi.advanceTimersByTime(1000);
+  first.autosave.asking(asked)()({ ...result, cost: 2 });
+  second.autosave.asking(asked)()({ ...result, cost: 3 });
+  const end = second.autosave.asking(asked)();
+  await change(first.autosave, renameStory(first.story, "First"));
+  await change(second.autosave, renameStory(second.story, "Second"));
+  // It was asked before they went apart, and ended after it.
+  end({ ...result, cost: 4 });
+  const costs = async ({ autosave }: { autosave: Autosave }) => {
+    const shown = (await autosave.entries()).flatMap((each) => ("cost" in each ? [each.cost] : []));
+    const [{ story }] = await savesOf(autosave);
+    const kept = (await readSaves(story)).flatMap((each) => ("cost" in each ? [each.cost] : []));
+    expect(kept.toSorted((a, b) => Number(a) - Number(b))).toEqual(
+      shown.toSorted((a, b) => Number(a) - Number(b)),
+    );
+    return shown.toSorted((a, b) => Number(a) - Number(b));
+  };
+  expect(await costs(first)).toEqual([1, 2]);
+  expect(await costs(second)).toEqual([1, 3, 4]);
 });
 
 test("what is undone is marked wherever it is kept, also after two tabs went apart", async () => {
@@ -220,7 +249,9 @@ test("what is undone is marked wherever it is kept, also after two tabs went apa
   await change(first.autosave, renameStory(first.story, "First"));
   await change(second.autosave, renameStory(second.story, "Second"));
   const marks = async ({ autosave }: { autosave: Autosave }) =>
-    (await autosave.entries()).flatMap((entry) => (isSave(entry) ? [] : [entry.isUndone ?? false]));
+    (await autosave.entries()).flatMap((entry) =>
+      "words" in entry ? [entry.isUndone ?? false] : [],
+    );
   // One of them has a copy of its own, in which the entry has another id.
   for (const each of [first, second]) each.autosave.didUndo(id, true);
   expect([await marks(first), await marks(second)]).toEqual([[true], [true]]);
@@ -315,7 +346,7 @@ test("what was done stands between the saves, also after a refresh", async () =>
   autosave.did("A story couldn’t be opened from a file.", { isDone: false });
   await change(autosave, renameStory(story, "Snow"));
   const entries = await autosave.entries();
-  expect(entries.map((entry) => (isSave(entry) ? entry.outcome : entry.words))).toEqual([
+  expect(entries.map((entry) => ("words" in entry ? entry.words : entry.outcome))).toEqual([
     "saved",
     "A story couldn’t be opened from a file.",
     "The scene “Ash” was added.",

@@ -1,4 +1,4 @@
-import { isAutosave, isSave, type Entry } from "../storage/saves.ts";
+import { isAutosave, isRequest, isSave, type Entry } from "../storage/saves.ts";
 
 /** What History shows as one: an entry, or a failure that went on. */
 export interface HistoryRow {
@@ -42,7 +42,8 @@ export function rowsOf(entries: readonly Entry[]): readonly HistoryRow[] {
   return rows;
 }
 
-const nameOf = (entry: Entry) => (isSave(entry) ? entry.to : entry.words);
+/** A request has none, since each try is a row of its own. */
+const nameOf = (entry: Entry) => (isRequest(entry) ? null : isSave(entry) ? entry.to : entry.words);
 
 const isAgain = (one: Entry, other: Entry) =>
   one.details !== undefined &&
