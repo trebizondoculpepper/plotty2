@@ -142,7 +142,7 @@ Pictures: [Wheel](../skins/swiss-international/wheel.webp), [Scenes](../skins/sw
 
 ### Penguin
 
-A paperback of the early 1960s. Warm cream (`#f8f1df`), bands of burnt orange (`#ea7a2e`) and black letters without serifs. The bands are the bar at the top, the headings of columns and dialogs, and the top of the page in Text. A scene or chapter with a colour keeps it, below a narrow band. The wheel has an orange ring around the hub and at the rim. There is no emblem of any publisher.
+A paperback of the early 1960s. Warm cream (`#f8f1df`), bands of burnt orange (`#ea7a2e`) and black letters without serifs. The bands are the bar at the top, the headings of columns and dialogs, and the top of the page in Text. A scene with a colour keeps it, below a narrow band. A chapter with a colour has it over its whole heading, which is as high and as square as those beside it, with the same dark line below. The wheel has an orange ring around the hub and at the rim. There is no emblem of any publisher.
 
 Pictures: [Wheel](../skins/penguin/wheel.webp), [Scenes](../skins/penguin/scenes.webp), [the Scene Inspector](../skins/penguin/edit-scene.webp), [on a phone](../skins/penguin/narrow.webp).
 

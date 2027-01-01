@@ -3,6 +3,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { drag, example, openScenes } from "./scenes.ts";
 import { chooseInMenu } from "./open.ts";
+import { openChapterMenu } from "./chapterMenu.ts";
+import { choose } from "./skins.ts";
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
@@ -305,3 +307,52 @@ test.describe("on a phone", () => {
     expect(await isWide()).toBe(false);
   });
 });
+
+/** Where the parts of a column stand, seen from its top, and what its heading looks like. */
+const shapeOf = (page: Page, name: string) =>
+  column(page, name).evaluate((section) => {
+    const heading = section.querySelector("header");
+    const button = section.querySelector('header button[aria-label^="Menu of"]');
+    const cards = heading?.nextElementSibling;
+    if (!heading || !button || !cards) throw new Error("The column lacks a part");
+    const from = (part: Element) =>
+      Math.round(part.getBoundingClientRect().top - section.getBoundingClientRect().top);
+    const look = getComputedStyle(heading);
+    return {
+      heading: from(heading),
+      title: from(heading.querySelector("h2") ?? heading),
+      button: from(button),
+      cards: from(cards),
+      line: `${look.borderBottomWidth} ${look.borderBottomColor}`,
+      above: look.borderTopWidth,
+      corners: look.borderRadius,
+    };
+  });
+
+for (const width of [1280, 320]) {
+  test(`in Penguin a chapter with a colour stands like the others, ${width} pixels wide`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openScenes(page);
+    await choose(page, "Penguin");
+    const before = await shapeOf(page, "Storm");
+    expect(before).toMatchObject({ above: "0px", corners: "0px" });
+    const paint = () =>
+      column(page, "Storm")
+        .locator("header")
+        .evaluate((header) => getComputedStyle(header).backgroundColor);
+    const orange = await paint();
+    for (const color of ["Deep blue", "No colour"]) {
+      await openChapterMenu(page, "Storm");
+      await page.getByRole("menuitem", { name: /^Colour: / }).click();
+      await page.getByRole("menuitemradio", { name: color, exact: true }).click();
+      await expect(page.getByRole("menu")).toHaveCount(0);
+      if (color === "No colour") await expect.poll(paint).toBe(orange);
+      else await expect.poll(paint).not.toBe(orange);
+      for (const name of ["Arrival", "Storm", "Home"])
+        expect(await shapeOf(page, name)).toEqual(before);
+      await expectAccessible(page);
+    }
+  });
+}

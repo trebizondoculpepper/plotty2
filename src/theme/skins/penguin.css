@@ -168,9 +168,14 @@ dialog > [data-part="caption"] {
 }
 
 /* A scene with a colour keeps it, below a band. */
-[data-window][data-paint] [data-part="caption"],
-[data-part="heading"][data-paint] {
+[data-window][data-paint] [data-part="caption"] {
   border-top: 5px solid #ea7a2e;
+}
+
+/* A chapter with a colour has it all over, and stands as high as the ones beside it. */
+header[data-part="heading"][data-paint] {
+  border-color: #1a1a1a;
+  border-radius: 0;
 }
 
 dialog > [data-part="caption"] {
