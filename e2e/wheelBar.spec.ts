@@ -116,6 +116,23 @@ for (const { kind, layout, width } of [
   });
 }
 
+for (const width of [320, 1300]) {
+  test("View options stays in the first row at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openScenes(page);
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    const offset = () =>
+      gear(page).evaluate((button) => {
+        const row = document.querySelector('[data-part="bars"]')!.getBoundingClientRect();
+        const face = button.getBoundingClientRect();
+        return [face.top - row.top, row.right - face.right];
+      });
+    expect(await offset()).toEqual([8, 16]);
+    await page.getByRole("option", { name: "Snow", exact: true }).click();
+    expect(await offset()).toEqual([8, 16]);
+  });
+}
+
 test("the gear is clear and whole in every skin", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await openScenes(page);

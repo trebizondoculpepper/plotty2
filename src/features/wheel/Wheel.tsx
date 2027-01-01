@@ -57,7 +57,7 @@ export function Wheel(props: ViewProps) {
   const news = placed.length > 0 && !hasSizes(placed, size) ? NOTHING_YET[size] : undefined;
   return (
     <>
-      <div className={styles.bar} data-over={!isByChapter}>
+      <div className={styles.bar}>
         <ViewOptions
           label="Wheel settings"
           now={`Layout: ${layout}. Scene size: ${SIZE_NAMES[size]}. Story structure guidance: ${story.guide ? GUIDES[story.guide].name : "Off"}${isByChapter || hasTurning ? "" : ". Rotation controls: Hidden"}`}
