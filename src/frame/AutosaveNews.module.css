@@ -5,6 +5,11 @@
   align-items: center;
 }
 
+/* It has to be there before it says something, and takes no room until then. */
+.row output:empty {
+  margin-right: -8px;
+}
+
 .unseen {
   position: absolute;
   overflow: hidden;

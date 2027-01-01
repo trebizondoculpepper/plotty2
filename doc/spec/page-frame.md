@@ -303,12 +303,12 @@ The tab [Setup](story-page.md#autosave) says in every view when there is somethi
 - The dot goes without a word, and only when the latest change is kept. A copy that is older than that leaves it there.
 - The sign lies over the corner of the tab, so nothing moves when it comes or goes.
 
-**A failure is also said at once, above every view,** as a [warning of a loss](common-rules.md#telling-what-happened): "Autosave is unavailable. This browser refuses to keep a copy, for example because it is full. Download the story to keep your work." It has "Try again", "Download story" and "Hide details".
+**A failure is also said at once, above every view,** as a [warning of a loss](common-rules.md#telling-what-happened): "Autosave is unavailable. This browser refuses to keep a copy, for example because it is full. Download the story to keep your work." It has "Try again", "Download story" and "Hide details", and stands in the region "Warnings".
 
 - "Hide details" leaves one line with "Autosave is unavailable.", "Try again", "Download story" and "Show details". The line stays in every view, like the sign on the tab, for as long as the danger does.
 - It goes only when all of the story has been kept again, which is said for a screen reader as "Autosave works again.", or when autosave is turned off. Choosing another place for the copies, or deleting them, isn't enough.
 - It is told once. Something new, such as another picture without room, is told again and shows the details. Whether they are hidden isn't remembered after a reload.
-- If the focus is on one of its buttons when it goes, the focus goes to the tab of the view.
+- If the focus is on one of its buttons when it goes, the focus goes to the first button of the next warning, or to the tab of the view if there is none.
 
 ### The reminder to save
 

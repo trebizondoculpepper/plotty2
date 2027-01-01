@@ -249,7 +249,7 @@ test("a failure is said in any view, until a copy can be kept again", async ({ p
   await button(page, "+ New tag").click();
   await page.keyboard.type("Mara");
   await page.keyboard.press("Enter");
-  const trouble = page.getByRole("region", { name: "Autosave problem" });
+  const trouble = page.getByRole("region", { name: "Warnings" });
   await expect(trouble.getByRole("alert")).toContainText("Download the story");
   await expect(storyTab(page)).toHaveAccessibleDescription("Autosave is unavailable.");
   await expectAccessible(page);
@@ -303,7 +303,7 @@ test("a failure isn’t over before there is a copy, wherever copies are kept", 
     Object.assign(globalThis, { makeRoom: () => Object.assign(Storage.prototype, { setItem }) });
   });
   await rename(page, "Cinders");
-  const trouble = page.getByRole("region", { name: "Autosave problem" });
+  const trouble = page.getByRole("region", { name: "Warnings" });
   await trouble.getByRole("button", { name: "Hide details" }).click();
   await choosePlace(page, "This tab only");
   await expect(trouble).toBeVisible();

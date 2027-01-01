@@ -11,13 +11,8 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import styles from "./App.module.css";
 import { useStillPage } from "./ui/useStillPage.ts";
-import {
-  AutosaveNews,
-  AutosaveTrouble,
-  CopyProblems,
-  LostSteps,
-  TrashNews,
-} from "./frame/AutosaveNews.tsx";
+import { AutosaveNews, CopyProblems, LostSteps, TrashNews } from "./frame/AutosaveNews.tsx";
+import { StoryWarnings } from "./frame/StoryWarnings.tsx";
 import { autosaveMark } from "./frame/autosaveMark.ts";
 import { PANEL_ID, tabId, VIEW_START_ID } from "./frame/tabIds.ts";
 import { ChapterBar } from "./frame/ChapterBar.tsx";
@@ -1246,7 +1241,7 @@ export function App({ views, opened }: AppProps) {
                     onGone={focusTab}
                   />
                 )}
-                <AutosaveTrouble
+                <StoryWarnings
                   autosave={autosave}
                   state={saving}
                   story={story}

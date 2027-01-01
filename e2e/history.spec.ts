@@ -168,7 +168,7 @@ test("an error that was closed is still there, with its details", async ({ page 
     // oxlint-disable-next-line no-await-in-loop -- one after the other
     await rename(page, name);
     // oxlint-disable-next-line no-await-in-loop -- one after the other
-    await expect(page.getByRole("region", { name: "Autosave problem" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Warnings" })).toBeVisible();
     // oxlint-disable-next-line no-await-in-loop -- until it was tried
     await page.waitForTimeout(1200);
   }

@@ -225,7 +225,7 @@ test("a report that is open shows what was sent of the same failure from History
     };
   });
   await rename(page, "Zebrine");
-  const trouble = page.getByRole("region", { name: "Autosave problem" });
+  const trouble = page.getByRole("region", { name: "Warnings" });
   await named(trouble, "Report this bug").click();
   const first = await text(trouble).inputValue();
   // The times in the text are whole seconds.

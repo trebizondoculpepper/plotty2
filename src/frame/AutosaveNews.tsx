@@ -1,207 +1,19 @@
-import {
-  useEffect,
-  useEffectEvent,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffectEvent, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Story } from "../model/story.ts";
-import { picturedNames } from "../model/pictures.ts";
 import { divisionOf } from "../model/storyKind.ts";
-import { detailsOf } from "../reports/details.ts";
-import type { Details } from "../storage/saves.ts";
-import { note } from "../reports/reports.ts";
 import type { Autosave, AutosaveState, CopyProblem } from "../state/autosave.ts";
-import { originOf } from "../state/history.ts";
 import { count, listed } from "../ui/words.ts";
 import { Mistakes } from "./Mistakes.tsx";
-import { TechnicalDetails } from "./TechnicalDetails.tsx";
 import styles from "./AutosaveNews.module.css";
 
-interface AutosaveTroubleProps {
-  readonly autosave: Autosave;
-  readonly state: AutosaveState;
-  readonly story: Story;
-  readonly onSaveFile: () => void;
-  /** Called when the message goes, and with it what had the focus. */
-  readonly onGone: () => void;
-}
-
-/** Says in every view that no copy can be kept, or no whole one, until one can again. */
-export function AutosaveTrouble({
-  autosave,
-  state,
-  story,
-  onSaveFile,
-  onGone,
-}: AutosaveTroubleProps) {
-  // One that was deleted since then is missed by nobody.
-  const leftOut = state.leftOut.filter((id) => story.pictures.some((each) => each.id === id));
-  const { unkept, noSnapshot } = state;
-  const troubles =
-    state.place === "off" || state.gone
-      ? []
-      : state.failed
-        ? ["failed"]
-        : [
-            ...leftOut,
-            ...(unkept > 0 ? [`undo ${state.trims}`] : []),
-            ...(noSnapshot ? ["snapshot"] : []),
-          ];
-  const isTrouble = troubles.length > 0;
-  /** Changes with the words. */
-  const trouble = isTrouble ? [...troubles, unkept].join(" ") : "";
-  const pictures = listed(picturedNames(story, leftOut).map((name) => `“${name}”`));
-  const [was, setWas] = useState<{ trouble: string; all: readonly string[] }>({
-    trouble: "",
-    all: [],
-  });
-  /** How often there was something new, such as another picture without room. */
-  const [news, setNews] = useState(0);
-  const [isOpen, setIsOpen] = useState(true);
-  /** Only news is an alert. Otherwise showing the details would be said as one again. */
-  const [isAlert, setIsAlert] = useState(true);
-  const [tries, setTries] = useState(0);
-  /** The story that had the trouble last. */
-  const [troubled, setTroubled] = useState<Story | null>(null);
-  if (trouble !== was.trouble) {
-    const isNew = troubles.some((each) => !was.all.includes(each));
-    setWas({ trouble, all: troubles });
-    setIsAlert(isNew);
-    if (isNew) {
-      setNews(news + 1);
-      setIsOpen(true);
-      setTries(0);
-    }
-    if (isTrouble) setTroubled(originOf(story));
-  }
-  const details = useId();
-
-  const hasFailed = state.failed !== null;
-  useEffect(() => {
-    if (hasFailed) note("Autosave can’t keep a copy");
-  }, [hasFailed]);
-
-  async function retry() {
-    if (!(await autosave.retry())) setTries((before) => before + 1);
-  }
-
-  return (
-    <>
-      <output className={styles.unseen}>
-        {troubled === originOf(story) &&
-          !isTrouble &&
-          state.savedAt !== null &&
-          "Autosave works again."}
-      </output>
-      {isTrouble && (
-        <Trouble isSmall={!isOpen} onGone={onGone}>
-          <div key={news} id={details} role={isAlert ? "alert" : undefined}>
-            {state.failed && (
-              <p>
-                <strong>Autosave is unavailable.</strong>
-                {isOpen &&
-                  " This browser refuses to keep a copy, for example because it is full. Download the story to keep your work."}
-              </p>
-            )}
-            {!state.failed && leftOut.length > 0 && (
-              <p>
-                <strong>Not every picture is autosaved.</strong>
-                {isOpen && (
-                  <>
-                    {" "}
-                    This browser has no room for{" "}
-                    {leftOut.length === 1
-                      ? "a picture"
-                      : `${leftOut.length.toLocaleString("en")} pictures`}{" "}
-                    of {pictures}. {unkept > 0 ? "The rest of the story" : "Everything else"} is
-                    kept. Download the story to keep all of it.
-                  </>
-                )}
-              </p>
-            )}
-            {!state.failed && unkept > 0 && (
-              <p>
-                <strong>Not every step of Undo is kept.</strong>
-                {isOpen && (
-                  <>
-                    {" "}
-                    This browser is full, or refuses to keep them. Once Plotty closes, the oldest{" "}
-                    {unkept === 1 ? "step" : count(unkept, "step")} can’t be undone any more.
-                    {leftOut.length === 0 && " Your story itself is kept."}
-                  </>
-                )}
-              </p>
-            )}
-            {!state.failed && noSnapshot && (
-              <p>
-                <strong>No earlier state could be kept.</strong>
-                {isOpen && (
-                  <>
-                    {" "}
-                    While you write, Plotty keeps how your story was every few minutes. This browser
-                    is full, or refuses to keep that.
-                    {leftOut.length === 0 && " Your story itself is kept as it is now."}
-                  </>
-                )}
-              </p>
-            )}
-          </div>
-          <div className={styles.row}>
-            <button type="button" onClick={() => void retry()}>
-              Try again
-            </button>
-            <button type="button" onClick={onSaveFile}>
-              Download story
-            </button>
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              aria-controls={details}
-              onClick={() => {
-                setIsOpen(!isOpen);
-                setIsAlert(false);
-              }}
-            >
-              {isOpen ? "Hide details" : "Show details"}
-            </button>
-            <output>{tries > 0 && <span key={tries}>It still can’t be kept.</span>}</output>
-          </div>
-          {isOpen && <TechnicalDetails details={technicalOf(state, leftOut.length > 0)} />}
-        </Trouble>
-      )}
-    </>
-  );
-}
-
-function technicalOf(
-  { failed, savedAt, unkept, noSnapshot }: AutosaveState,
-  lacksPictures: boolean,
-): Details {
-  if (failed) {
-    const reason = failed.isFull ? "browser-full" : "browser-refused";
-    return detailsOf({ operation: "autosave", reason, at: failed.at });
-  }
-  if (noSnapshot && !lacksPictures && unkept === 0) {
-    const reason = noSnapshot.isFull ? "browser-full" : "browser-refused";
-    return detailsOf({ operation: "keep an earlier state", reason, at: noSnapshot.at });
-  }
-  return lacksPictures
-    ? detailsOf({ operation: "autosave pictures", reason: "browser-full", at: savedAt })
-    : detailsOf({ operation: "autosave steps of Undo", reason: "undo-not-kept", at: savedAt });
-}
-
 interface TroubleProps {
-  readonly name?: string;
-  readonly isSmall: boolean;
+  readonly name: string;
   readonly onGone: () => void;
   readonly children: ReactNode;
 }
 
 /** It can go by itself while one of its buttons has the focus. */
-function Trouble({ name = "Autosave problem", isSmall, onGone, children }: TroubleProps) {
+function Trouble({ name, onGone, children }: TroubleProps) {
   const section = useRef<HTMLElement>(null);
   const leave = useEffectEvent(onGone);
   useLayoutEffect(() => {
@@ -211,7 +23,7 @@ function Trouble({ name = "Autosave problem", isSmall, onGone, children }: Troub
     };
   }, []);
   return (
-    <section ref={section} aria-label={name} data-small={isSmall} className={styles.notice}>
+    <section ref={section} aria-label={name} className={styles.notice}>
       {children}
     </section>
   );
@@ -238,7 +50,7 @@ export function TrashNews({ gone, onRestore, onSaveFile, onGone }: TrashNewsProp
     if (!isKept) setTries((before) => before + 1);
   };
   return (
-    <Trouble isSmall={false} onGone={onGone} name="Story in Trash">
+    <Trouble onGone={onGone} name="Story in Trash">
       <p key={gone} role="alert">
         {gone === "trash" ? (
           <>

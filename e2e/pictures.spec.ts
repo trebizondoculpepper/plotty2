@@ -93,7 +93,7 @@ test("without room for a picture, the words are kept and the picture is named", 
   });
   await loadFile(page, story, "Two of Mara");
   await rename(page, "Mara twice");
-  const trouble = page.getByRole("region", { name: "Autosave problem" });
+  const trouble = page.getByRole("region", { name: "Warnings" });
   await expect(trouble.getByRole("alert")).toHaveText(
     "Not every picture is autosaved. This browser has no room for a picture of “Mara”. Everything else is kept. Download the story to keep all of it.",
   );

@@ -105,7 +105,7 @@ test("a failure of autosave has them too, with why it failed", async ({ page }) 
     };
   });
   await rename(page, "Mara");
-  const trouble = page.getByRole("region", { name: "Autosave problem" });
+  const trouble = page.getByRole("region", { name: "Warnings" });
   await trouble.getByRole("button", { name: "Technical details" }).click();
   await expect(text(trouble)).toHaveValue(/^Code: browser-full\nOperation: autosave\n/);
   await expect(text(trouble)).not.toHaveValue(PRIVATE);

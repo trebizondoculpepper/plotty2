@@ -4,7 +4,7 @@ import { tabTo } from "./byName.ts";
 import { closeAutosaveNews, openBlank } from "./open.ts";
 import { rename } from "./storyTitle.ts";
 
-const problem = (page: Page) => page.getByRole("region", { name: "Autosave problem" });
+const problem = (page: Page) => page.getByRole("region", { name: "Warnings" });
 
 /** The titles of the earlier states that the browser has. */
 const states = (page: Page) =>

@@ -8,7 +8,7 @@ import { expectTitle, rename } from "./storyTitle.ts";
 import { newStory } from "../src/model/story.ts";
 
 const log = (page: Page) => page.getByRole("dialog", { name: "History" });
-const problem = (page: Page) => page.getByRole("region", { name: "Autosave problem" });
+const problem = (page: Page) => page.getByRole("region", { name: "Warnings" });
 
 async function named(page: Page, titles: readonly string[]) {
   await openBlank(page);
