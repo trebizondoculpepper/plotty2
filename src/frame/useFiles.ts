@@ -14,7 +14,7 @@ import { fileNameFor, titleFrom } from "../storage/fileNames.ts";
 import { readStory } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 
-type Source = "file" | "copy";
+export type Source = "file" | "copy";
 
 const SOURCES: Readonly<Record<Source, string>> = {
   file: "a file",
@@ -30,7 +30,12 @@ interface FilesOptions {
   /** The name of the file that holds the story as it is now. */
   readonly inFile: string | null;
   /** Puts another story in place of this one, with what the author last looked at in it, if known. */
-  readonly onOpen: (story: Story, screen: Screen | null, steps: OpenedSteps | null) => void;
+  readonly onOpen: (
+    story: Story,
+    from: Source,
+    screen: Screen | null,
+    steps: OpenedSteps | null,
+  ) => void;
   /** Takes what there is to tell the author. */
   readonly onTell: (news: News) => void;
   /** Something that failed before works now, so nobody has to be told of it any more. */
@@ -98,7 +103,7 @@ export function useFiles(options: FilesOptions) {
     });
   }
 
-  /** Only once the whole text is read and checked does the story change. */
+  /** Only once the whole text is read and checked does the story change. Gives whether it did. */
   async function open(
     { file, images }: Pick<Copy, "file" | "images">,
     from: Source,
@@ -106,26 +111,31 @@ export function useFiles(options: FilesOptions) {
     begin: (story: Story, steps: OpenedSteps | null, isWhole: boolean) => Story,
     /** What could be undone in it before, which a file never says. */
     stepsBefore: (story: Story) => Promise<OpenedSteps | null> = () => Promise.resolve(null),
-  ) {
+  ): Promise<boolean> {
     opening.current += 1;
     const own = opening.current;
     const read = readStory(file, images);
     if (!read.ok) {
       notOpened(from, read.message, read.reason);
-      return;
+      return false;
     }
     const { mistakes } = read;
     if (mistakes.length > 0) note("A story opened with mistakes");
     const steps = mistakes.length === 0 ? await stepsBefore(read.story) : null;
-    if (own !== opening.current) return;
+    if (own !== opening.current) return false;
     // What was done to the story before belongs in its own list.
     edits.settle();
     const story = begin(read.story, steps, mistakes.length === 0);
     const lost = mistakes.length === 0 ? "" : " Parts of it couldn’t be read.";
     autosave.did(`“${storyTitle(story)}” was opened from ${SOURCES[from]}.${lost}`);
-    onOpen(story, screen, steps);
-    if (mistakes.length === 0) onSettled("open");
-    else {
+    onOpen(story, from, screen, steps);
+    if (mistakes.length === 0) {
+      onSettled("open");
+      // The page looks the same to who can't see it.
+      if (from === "copy") {
+        onTell({ kind: "notice", about: "open", title: `“${storyTitle(story)}” is open.` });
+      }
+    } else {
       const many = mistakes.length.toLocaleString("en");
       const things = mistakes.length === 1 ? "thing" : "things";
       const were = mistakes.length === 1 ? "wasn’t" : "weren’t";
@@ -137,6 +147,7 @@ export function useFiles(options: FilesOptions) {
         mistakes,
       });
     }
+    return true;
   }
 
   return {
@@ -182,7 +193,33 @@ export function useFiles(options: FilesOptions) {
         return titled;
       });
     },
-    openCopy: (copy: Copy) => {
+    /** For a story in this browser that isn't open. */
+    downloadCopy: async (copy: Copy): Promise<string | null> => {
+      const read = readStory(copy.file, copy.images);
+      const isWhole = read.ok && read.mistakes.length === 0;
+      const name = fileNameFor(copy.title);
+      try {
+        // A file of it would lack what can't be read, and nobody would be told.
+        if (!isWhole) throw new Error("It isn't whole");
+        download(name, writeStory(read.story));
+      } catch (error) {
+        onTell({
+          kind: "error",
+          about: "save",
+          title: `“${storyTitle(copy)}” wasn’t downloaded.`,
+          more: [
+            isWhole
+              ? "The browser couldn’t make the file."
+              : "Not all of it can be read. Open it first: Plotty then says what it could read.",
+          ],
+          details: detailsOf({ operation: "save to a file", ...(isWhole && { error }) }),
+        });
+        return null;
+      }
+      await autosave.copyInFile(copy, name);
+      return `${name} was handed to the browser to download.`;
+    },
+    openCopy: (copy: Copy): Promise<boolean> => {
       const begin = (found: Story, steps: OpenedSteps | null, isWhole: boolean) => {
         // The same story, which shares what didn't change with what it was before.
         const story = steps?.history.story ?? found;
@@ -191,7 +228,7 @@ export function useFiles(options: FilesOptions) {
         if (steps) edits.know(steps.history);
         return story;
       };
-      void open(copy, "copy", autosave.screenOf(copy), begin, (found) =>
+      return open(copy, "copy", autosave.screenOf(copy), begin, (found) =>
         autosave.stepsBefore(copy, found),
       );
     },

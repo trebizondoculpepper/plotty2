@@ -25,7 +25,8 @@ const ABOUT = "version";
 export function useSaveStory({ story, change, autosave, onTell, onSettled }: SaveStoryOptions) {
   const [isNaming, setIsNaming] = useState(false);
 
-  async function saveNamed(title: string) {
+  /** Gives whether the browser has it. */
+  async function saveNamed(title: string): Promise<boolean> {
     const origin = originOf(story);
     const outcome = await autosave.saveVersion();
     if (outcome.how === "failed") {
@@ -44,11 +45,12 @@ export function useSaveStory({ story, change, autosave, onTell, onSettled }: Sav
         ],
         details: outcome.details,
       });
-      return;
+      return false;
     }
     onSettled(ABOUT);
     if (outcome.how === "saved") count("version.save");
     onTell({ kind: "notice", about: ABOUT, title: wordsOf(outcome, title) });
+    return true;
   }
 
   function wordsOf(
@@ -89,6 +91,8 @@ export function useSaveStory({ story, change, autosave, onTell, onSettled }: Sav
 
   return {
     save,
+    /** For a story that has a name. */
+    saveNow: () => saveNamed(storyTitle(story)),
     isNaming,
     closeNaming: () => setIsNaming(false),
     saveAs: (name: string) => {

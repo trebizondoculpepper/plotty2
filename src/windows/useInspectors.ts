@@ -208,6 +208,10 @@ export function useInspectors(story: Story, view: string | undefined) {
         turnOpensAgain();
       setKept((now) => keepOnly(now, story, key));
     },
+    /** Whether one of them has changes that aren't in the story yet. */
+    holdsWork,
+    /** Lets go of those changes. */
+    giveUpWork: () => setKept((now) => now.reduce(withoutDraft, now)),
     /** All of them, also those that are out of sight in another view. */
     open,
     here,

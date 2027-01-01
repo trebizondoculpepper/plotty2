@@ -1,0 +1,80 @@
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(132px, 50% - 8px), 1fr));
+  gap: 20px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelf li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.said {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.shelf .cover {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  /* A long title makes it higher. */
+  min-height: 184px;
+  padding: 8px 6px 8px 10px;
+  border: 1px solid var(--text-quiet);
+  border-radius: 2px 6px 6px 2px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* The frame that old books have round their title. */
+.cover span {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  box-sizing: border-box;
+  padding: 8px 4px;
+  border: 1px solid currentcolor;
+  overflow-wrap: anywhere;
+}
+
+.about {
+  display: flex;
+  gap: 4px;
+  align-items: start;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.about p {
+  min-width: 0;
+  margin: 0;
+}
+
+.about .more {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.menu {
+  display: grid;
+  gap: 6px;
+}
+
+.menu button {
+  min-height: 32px;
+  padding-block: 6px;
+}

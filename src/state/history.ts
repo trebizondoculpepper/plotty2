@@ -72,16 +72,9 @@ export function changeStory(
   };
 }
 
-/**
- * Puts another story in place of this one, as a step of its own however fast it follows. One that
- * comes with a history of its own has that first. The story before it comes after its first version.
- */
-export function replaceStory(
-  { past, story: before }: History,
-  story: Story,
-  own: History = newHistory(story),
-): History {
-  return { ...own, past: [...past, before, ...own.past], story };
+/** Puts another story in place of this one, as a step of its own however fast it follows. */
+export function replaceStory({ past, story: before }: History, story: Story): History {
+  return { ...newHistory(story), past: [...past, before] };
 }
 
 export function undo(history: History): History {

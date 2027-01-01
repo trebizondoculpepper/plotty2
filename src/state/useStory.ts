@@ -14,16 +14,18 @@ interface Kept {
   readonly turn: Turn | null;
   /** How often something was undone or redone. */
   readonly turns: number;
+  /** What there was before the last change, if that one can still turn out to fail. */
+  readonly tried: History | null;
 }
 
 type Step = (kept: Kept) => Kept;
 
-const start = (history: History): Kept => ({ history, turn: null, turns: 0 });
+const start = (history: History): Kept => ({ history, turn: null, turns: 0, tried: null });
 
 /** A step that only changes the history. */
 const inHistory =
   (step: (history: History) => History): Step =>
-  (kept) => ({ ...kept, history: step(kept.history) });
+  (kept) => ({ ...kept, history: step(kept.history), tried: null });
 
 const turning =
   (how: Turn["how"], step: (history: History) => History): Step =>
@@ -31,7 +33,7 @@ const turning =
     const history = step(kept.history);
     if (history === kept.history) return kept;
     const turn = { how, before: kept.history.story, after: history.story };
-    return { history, turn, turns: kept.turns + 1 };
+    return { history, turn, turns: kept.turns + 1, tried: null };
   };
 
 /** The story that is open, with its undo, which can go back to before the page opened. Every change to it goes through here. */
@@ -49,15 +51,27 @@ export function useStory(opened: History) {
   return {
     story,
     change,
-    /** One that was opened before can have a history of its own. */
-    replace: useCallback(
-      (other: Story, own?: History) => step(inHistory((now) => replaceStory(now, other, own))),
+    /** A change that `takeBack` can make undone, also what it did to Redo, until there is another. */
+    attempt: useCallback((edit: (story: Story) => Story) => {
+      const at = Date.now();
+      step((kept) => {
+        const history = changeStory(kept.history, edit, at, true);
+        return { ...kept, history, tried: kept.history };
+      });
+    }, []),
+    takeBack: useCallback(
+      () => step((kept) => ({ ...kept, history: kept.tried ?? kept.history, tried: null })),
       [],
     ),
+    /** Undo leads back to the one before. */
+    replace: useCallback((other: Story) => step(inHistory((now) => replaceStory(now, other))), []),
     past,
     future,
-    /** Begins with another story, before which there was none. */
-    start: useCallback((other: Story) => step(inHistory(() => newHistory(other))), []),
+    /** Begins with another story and what was done to it. Undo never leads to the one before. */
+    start: useCallback(
+      (other: Story, own: History = newHistory(other)) => step(inHistory(() => own)),
+      [],
+    ),
     /** What was undone or redone last, until the story changes again. */
     turn: turn?.after === story ? turn : null,
     turns,

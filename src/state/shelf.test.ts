@@ -1,0 +1,331 @@
+// @vitest-environment jsdom
+import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
+import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
+import { addPicture } from "../model/pictures.ts";
+import { newStory, renameStory, type Story } from "../model/story.ts";
+import { addTag } from "../model/tags.ts";
+import { keepCopy, readCopies } from "../storage/copies.ts";
+import { readStory } from "../storage/readStory.ts";
+import { lastVersion } from "../storage/versions.ts";
+import { openStory } from "./autosave.ts";
+import { changeStory, undo, type History } from "./history.ts";
+import { Pages } from "./pages.ts";
+
+beforeEach(() => {
+  vi.stubGlobal("indexedDB", new IDBFactory());
+  // Each page has one, and they would hear each other from one test to the next.
+  vi.stubGlobal("BroadcastChannel", undefined);
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  localStorage.clear();
+  sessionStorage.clear();
+});
+
+/** The pages of one browser, which hear each other at once. */
+class Channel extends EventTarget {
+  private static readonly all = new Set<Channel>();
+  constructor() {
+    super();
+    Channel.all.add(this);
+  }
+  postMessage(data: unknown) {
+    for (const each of Channel.all) {
+      if (each !== this) each.dispatchEvent(new MessageEvent("message", { data }));
+    }
+  }
+}
+
+async function pass(time = 1200) {
+  await vi.advanceTimersByTimeAsync(time);
+  for (let turns = 0; turns < 40; turns++) {
+    // oxlint-disable-next-line no-await-in-loop -- one turn after another
+    await readCopies();
+  }
+}
+
+/** Two stories in the browser, of which "Snow" is open. */
+async function two() {
+  const opened = await openStory();
+  const ash = changeStory(opened.steps.history, (now) => renameStory(now, "Ash"), Date.now());
+  opened.autosave.follow(ash.story, ash);
+  await pass();
+  const snow = renameStory(newStory(), "Snow");
+  opened.autosave.begin(snow, { isBegun: true });
+  await pass();
+  const { autosave } = opened;
+  const [{ id }] = await autosave.otherCopies();
+  return { autosave, ash: id, snow };
+}
+
+const shelf = async ({ shelf: look }: Awaited<ReturnType<typeof two>>["autosave"]) =>
+  (await look()).books.map(({ title, saved, isOpen }) => ({
+    title,
+    saved: saved && saved.isNow,
+    isOpen,
+  }));
+
+/** Opens one as the page does, and gives its history. */
+async function openCopy(autosave: Awaited<ReturnType<typeof two>>["autosave"], id: string) {
+  const copy = await autosave.copyOf(id);
+  if (!copy) throw new Error("It is gone");
+  const read = readStory(copy.file, copy.images);
+  if (!read.ok) throw new Error(read.message);
+  const steps = await autosave.stepsBefore(copy, read.story);
+  autosave.begin(steps.history.story, { copy, steps });
+  return { history: steps.history, lost: steps.lost };
+}
+
+const titlesBack = (history: History) => {
+  const titles = [history.story.title];
+  for (let now = history; now.past.length > 0;) {
+    now = undo(now);
+    titles.push(now.story.title);
+  }
+  return titles;
+};
+
+test("the shelf has every story, the last one changed first, and no blank one", async () => {
+  const blank = await openStory();
+  expect(await blank.autosave.shelf()).toEqual({ books: [], isWhole: true });
+  const { autosave } = await two();
+  expect(await shelf(autosave)).toEqual([
+    { title: "Snow", saved: null, isOpen: true },
+    { title: "Ash", saved: null, isOpen: false },
+  ]);
+});
+
+test("only a version that the browser has counts as saved", async () => {
+  const { autosave, ash, snow } = await two();
+  await openCopy(autosave, ash);
+  const saving = autosave.saveVersion();
+  await pass();
+  expect(await saving).toMatchObject({ how: "saved" });
+  autosave.begin(renameStory(snow, "Rain"), { isBegun: true });
+  await pass();
+  const savedOf = async () =>
+    (await shelf(autosave)).find(({ title }) => title === "Ash")?.saved ?? null;
+  expect(await savedOf()).toBe(true);
+  // The copy still says so when the versions are gone.
+  await new Promise((resolve) => {
+    indexedDB.deleteDatabase("plotty-versions").addEventListener("success", resolve);
+  });
+  expect(await savedOf()).toBeNull();
+});
+
+test("another title leaves the id, the versions and the steps of a story as they are", async () => {
+  const { autosave, ash } = await two();
+  await openCopy(autosave, ash);
+  const saving = autosave.saveVersion();
+  await pass();
+  await saving;
+  autosave.begin(renameStory(newStory(), "Rain"), { isBegun: true });
+  await pass();
+
+  expect(await autosave.rename(ash, "Ashes")).toBe("renamed");
+  const copies = await readCopies();
+  expect(copies.map(({ title }) => title).toSorted()).toEqual(["Ashes", "Rain", "Snow"]);
+  expect(copies.find(({ id }) => id === ash)?.title).toBe("Ashes");
+  expect((await lastVersion(ash))?.title).toBe("Ash");
+  expect(await shelf(autosave)).toContainEqual({ title: "Ashes", saved: false, isOpen: false });
+
+  const { history, lost } = await openCopy(autosave, ash);
+  expect(lost).toBe(0);
+  expect(titlesBack(history)).toEqual(["Ashes", "Ash", ""]);
+  expect((await autosave.entries()).map((each) => ("words" in each ? each.words : ""))).toContain(
+    "The title of the story changed.",
+  );
+  // It goes on in the same place.
+  const next = changeStory(history, (now) => renameStory(now, "Embers"), Date.now() + 5000);
+  autosave.follow(next.story, next);
+  await pass();
+  expect((await readCopies()).find(({ id }) => id === ash)?.title).toBe("Embers");
+  expect(await readCopies()).toHaveLength(3);
+});
+
+test("a story that is gone, damaged or refused keeps its title, and says why", async () => {
+  const { autosave, ash } = await two();
+  expect(await autosave.rename("nobody", "Ashes")).toBe("gone");
+  const copy = await autosave.copyOf(ash);
+  if (!copy) throw new Error("It is gone");
+  await keepCopy({ ...copy, id: "bad", mark: "bad", file: "alert(1)" }, null);
+  expect(await autosave.rename("bad", "Ashes")).toBe("damaged");
+  // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+  const { put } = IDBObjectStore.prototype;
+  const spy = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+    throw new DOMException("Full", "QuotaExceededError");
+  });
+  expect(await autosave.rename(ash, "Ashes")).toBe("refused");
+  // Another tab writes between reading the copy and keeping the new title.
+  spy.mockImplementation(function (this: IDBObjectStore, row: unknown) {
+    return put.call(this, row);
+  });
+  // oxlint-disable-next-line typescript/unbound-method -- as above
+  const { get } = IDBObjectStore.prototype;
+  vi.spyOn(IDBObjectStore.prototype, "get").mockImplementation(function (
+    this: IDBObjectStore,
+    key: IDBValidKey | IDBKeyRange,
+  ) {
+    if (this.name === "copies") put.call(this, { ...copy, mark: "later" });
+    return get.call(this, key);
+  });
+  expect(await autosave.rename(ash, "Ashes")).toBe("changed");
+  vi.restoreAllMocks();
+  expect((await readCopies()).find(({ id }) => id === ash)?.title).toBe("Ash");
+});
+
+test("a download from the shelf is known to the story, which stays the same copy", async () => {
+  const { autosave, ash } = await two();
+  const copy = await autosave.copyOf(ash);
+  if (!copy) throw new Error("It is gone");
+  const at = Date.now();
+  await autosave.copyInFile(copy, "Ash.story.ts");
+  expect(await autosave.copyOf(ash)).toEqual({ ...copy, inFile: "Ash.story.ts", downloadedAt: at });
+  await openCopy(autosave, ash);
+  expect(autosave.getState()).toMatchObject({ inFile: "Ash.story.ts", downloads: { at } });
+});
+
+test("a story that only Undo leads to is known to be lost, until Undo goes there", async () => {
+  const { autosave, snow } = await two();
+  const edited = renameStory(snow, "Snowfall");
+  // What is kept in the browser is safe.
+  autosave.follow(edited);
+  await pass();
+  autosave.begin(renameStory(newStory(), "Rain"), { isBegun: true });
+  await pass();
+  expect(autosave.leftBehind()).toEqual([]);
+  autosave.choosePlace("off");
+  const rain: Story = renameStory(newStory(), "Rainfall");
+  autosave.follow(rain);
+  expect(await autosave.secure()).toBe(false);
+  autosave.begin(renameStory(newStory(), "Fog"), { isBegun: true });
+  expect(autosave.leftBehind()).toEqual(["Rainfall"]);
+  autosave.follow(rain);
+  expect(autosave.leftBehind()).toEqual(["Fog"]);
+  autosave.forgetBehind();
+  expect(autosave.leftBehind()).toEqual([]);
+});
+
+test("a story left behind without room for its picture is known to be lost", async () => {
+  const { autosave, snow } = await two();
+  const tagged = addTag(snow, "Mara");
+  if (!tagged.ok) throw new Error(tagged.problem);
+  const image = "data:image/png;base64,iVBORw0KGgo=";
+  const edit = addPicture(tagged.story, tagged.thing.id, { source: "Tall", image });
+  if (!edit.ok) throw new Error(edit.problem);
+  // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+  const { put } = IDBObjectStore.prototype;
+  vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(function (
+    this: IDBObjectStore,
+    copy: { readonly images?: readonly unknown[] },
+  ) {
+    if (copy.images?.length) throw new DOMException("Full", "QuotaExceededError");
+    return put.call(this, copy);
+  });
+  // The other one opens while this one is still being saved.
+  autosave.follow(edit.story);
+  autosave.begin(renameStory(newStory(), "Rain"), { isBegun: true });
+  await pass();
+  expect(autosave.leftBehind()).toEqual(["Snow"]);
+  // And when it was known already.
+  autosave.follow(edit.story);
+  expect(autosave.leftBehind()).toEqual([]);
+  await pass();
+  autosave.begin(renameStory(newStory(), "Fog"), { isBegun: true });
+  await pass();
+  expect(autosave.leftBehind()).toEqual(["Snow"]);
+  // With room it is kept after all.
+  vi.restoreAllMocks();
+  autosave.follow(edit.story);
+  expect(await autosave.secure()).toBe(true);
+  autosave.begin(renameStory(newStory(), "Hail"), { isBegun: true });
+  await pass();
+  expect(autosave.leftBehind()).toEqual([]);
+});
+
+test("a story whose last save fails after another opened is known to be lost", async () => {
+  const { autosave, snow } = await two();
+  const spy = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+    throw new DOMException("Full", "QuotaExceededError");
+  });
+  const edited = renameStory(snow, "Snowfall");
+  autosave.follow(edited);
+  const rain = renameStory(newStory(), "Rain");
+  autosave.begin(rain, { isBegun: true });
+  await pass();
+  expect(autosave.leftBehind()).toEqual(["Snowfall"]);
+  autosave.inFile(rain, "Rain.story.ts");
+  await pass();
+  // The one that is open is in a file, and the other still isn't.
+  expect(await autosave.secure()).toBe(true);
+  expect(autosave.leftBehind()).toEqual(["Snowfall"]);
+  // Once Undo went there and it is kept, it is safe.
+  spy.mockRestore();
+  autosave.follow(edited);
+  await pass();
+  autosave.follow(rain);
+  await pass();
+  expect(autosave.leftBehind()).toEqual([]);
+});
+
+test("with autosave off the story that is open changed when the author changed it", async () => {
+  const { autosave, snow } = await two();
+  autosave.choosePlace("off");
+  autosave.follow(renameStory(snow, "Snowfall"));
+  const at = Date.now();
+  await pass(60_000);
+  const open = async () => (await autosave.shelf()).books.find(({ isOpen }) => isOpen);
+  expect(await open()).toMatchObject({ title: "Snowfall", changedAt: at });
+});
+
+test("the story that is open is saved only while the browser has its version", async () => {
+  const { autosave } = await two();
+  const saving = autosave.saveVersion();
+  await pass();
+  await saving;
+  expect((await shelf(autosave))[0]).toEqual({ title: "Snow", saved: true, isOpen: true });
+  await new Promise((resolve) => {
+    indexedDB.deleteDatabase("plotty-versions").addEventListener("success", resolve);
+  });
+  expect((await shelf(autosave))[0]).toEqual({ title: "Snow", saved: null, isOpen: true });
+});
+
+test("a title that another page asks for goes back when the browser refuses it", async () => {
+  vi.stubGlobal("BroadcastChannel", Channel);
+  const { autosave, snow } = await two();
+  let story: Story = snow;
+  const take = (next: Story) => {
+    story = next;
+    autosave.follow(story);
+  };
+  const takeBack = vi.fn<() => void>();
+  autosave.renameWith({ rename: (title) => take(renameStory(story, title)), takeBack });
+  const [{ id }] = (await readCopies()).filter(({ title }) => title === "Snow");
+  vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+    throw new DOMException("Full", "QuotaExceededError");
+  });
+  const other = new Pages("other", {
+    onWritten: () => {},
+    holds: () => false,
+    rename: () => Promise.resolve(false),
+  });
+  const ask = async () => {
+    const renaming = other.rename(id, "Snowfall");
+    await pass(100);
+    await pass();
+    expect(await renaming).toBe(false);
+    expect(story.title).toBe("Snow");
+  };
+  // Something was done since, which stays, so only the title goes back.
+  await ask();
+  expect(story).not.toBe(snow);
+  // Otherwise all is as it was.
+  const before = story;
+  takeBack.mockImplementation(() => take(before));
+  await ask();
+  expect(story).toBe(before);
+});

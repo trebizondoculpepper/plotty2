@@ -4,8 +4,10 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
-import { choosePlace } from "./autosaved.ts";
+import { choosePlace, expectAutosaved } from "./autosaved.ts";
+import { books, showMyStories, titlesOnShelf } from "./myStories.ts";
 import { chooseInMenu } from "./open.ts";
+import { expectTitle, rename } from "./storyTitle.ts";
 import { jotter } from "./jotterNotes.ts";
 import { asPublished, type Sent } from "./reports.ts";
 import { example } from "./scenes.ts";
@@ -698,6 +700,38 @@ test("replacing words is one use, for one or for all at once, and finding them i
   await expect.poll(replaced, { timeout: 30_000 }).toEqual(["text.replace", "text.replace"]);
   await waitForAll(page);
   expect(replaced()).toEqual(["text.replace", "text.replace"]);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("opening another story is one use and renaming it is one, and looking is none", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await expectAutosaved(page);
+  await chooseInMenu(page, "New story");
+  await page.getByRole("button", { name: "Create story" }).click();
+  await rename(page, `${SECRET} two`);
+  await expectAutosaved(page);
+  await showMyStories(page);
+  // The one that is open is no other.
+  await books(page).first().locator("[data-cover]").click();
+  await showMyStories(page);
+  const other = books(page).last();
+  await other.getByRole("button", { name: /^More for / }).click();
+  await other.getByRole("button", { name: /^Rename / }).click();
+  await page.keyboard.type(`${SECRET} three`);
+  await page.keyboard.press("Enter");
+  await expect(titlesOnShelf(page).first()).toHaveText(`${SECRET} three`);
+  await titlesOnShelf(page).first().press("Enter");
+  await expectTitle(page, `${SECRET} three`);
+  const counted = () => uses(sent).filter((use) => /^stor(?:y\.open|ies)/.test(use));
+  await expect.poll(counted, { timeout: 30_000 }).toEqual(["stories.rename", "story.open-copy"]);
+  await waitForAll(page);
+  expect(counted()).toEqual(["stories.rename", "story.open-copy"]);
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 

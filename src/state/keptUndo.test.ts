@@ -483,16 +483,15 @@ test("each story has its own steps, also when it is opened in place of another",
   const { story } = steps.history;
   expect(story).toEqual(ashes);
   again.autosave.begin(story, { copy, steps });
-  again.become(replaceStory(again.history, story, steps.history));
+  again.become(steps.history);
   again.undo();
   expect(again.title).toBe("Ash");
   await pass();
   expect((await readCopies()).map(({ title }) => title)).toEqual(["Ash", "Snowfall"]);
-  // Before the first version of it comes the story that was open before.
+  // Undo never leads to the story that was open before.
   again.undo();
   again.undo();
-  expect(again.title).toBe("Snowfall");
-  again.redo();
+  expect(again.title).toBe("");
   again.redo();
   await pass();
   // The copies made on the way there and back end before the last one begins.

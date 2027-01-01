@@ -11,6 +11,7 @@ import { choosePlace } from "./autosaved.ts";
 import { button, expectSaid } from "./byName.ts";
 import { chooseGuidance, closeGuidance, guidance, openGuidance } from "./guidance.ts";
 import { chooseInMenu, expectCan } from "./open.ts";
+import { books, showMyStories } from "./myStories.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, throughScreens, view } from "./skins.ts";
 import { chooseInText } from "./textOptions.ts";
@@ -139,6 +140,18 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     async (page) => {
       await chooseInMenu(page, "Save story");
       await expectSaid(page, "in My Stories on this browser.");
+    },
+  ],
+  [
+    "looking at the stories in this browser",
+    async (page) => {
+      await showMyStories(page);
+      await books(page)
+        .first()
+        .getByRole("button", { name: /^More for / })
+        .click();
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
     },
   ],
   [

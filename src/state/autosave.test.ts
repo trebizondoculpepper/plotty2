@@ -170,7 +170,7 @@ test("a copy that can't be read is named, stays, and the next one opens", async 
   expect(again.story.title).toBe("Good");
   expect(again.problems).toEqual([
     {
-      name: "Untitled",
+      name: "Unnamed story",
       stays: "browser",
       why: "This isn't a story file. The problem is on line 1.",
     },

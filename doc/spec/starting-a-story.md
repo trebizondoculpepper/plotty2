@@ -4,7 +4,7 @@ The app is for experimenting creatively with stories. There are three ways to st
 
 1. **A template.** Begin with the first beats of a known structure, such as the Hero's Journey, or with a completely blank story. [Templates](templates.md) lists them.
 2. **An example story.** Begin with a [finished plan](#the-example-stories), to look around in and change.
-3. **A saved story.** Open a story file that the app saved.
+3. **A story that is there.** Open one from [My Stories](page-frame.md#open-story), or a story file that the app saved.
 
 **A story is just a story.** However it began, it is the same kind of thing and can be changed in the same ways. It has no state such as draft, trusted, checked or finished.
 
@@ -28,7 +28,7 @@ Choosing a card shows its beats in order in it, under the description, and for a
 
 "Create story" stays in sight while the cards scroll. It makes the story and opens it on the view that opens first, with all its chapters showing.
 
-A group without templates doesn't show. Below the cards are the other ways to start: the stories autosaved in this browser, and "Load story".
+A group without templates doesn't show. Below the cards are the other ways to start: "Open story", which shows [My Stories](page-frame.md#open-story) when this browser has another story, and "Load story".
 
 **When it shows:**
 

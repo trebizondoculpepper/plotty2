@@ -32,7 +32,10 @@ import { NewStory } from "./frame/NewStory.tsx";
 import { Welcome, type WayOn } from "./frame/Welcome.tsx";
 import { endWelcome, isWelcomed, turnTours } from "./state/tours.ts";
 import { writeOnce } from "./frame/pencil.ts";
-import { lastParts, useFiles } from "./frame/useFiles.ts";
+import { lastParts, useFiles, type Source } from "./frame/useFiles.ts";
+import { KeepFirst } from "./frame/KeepFirst.tsx";
+import { MyStories } from "./frame/MyStories.tsx";
+import { useMyStories } from "./frame/useMyStories.ts";
 import { Tabs } from "./frame/Tabs.tsx";
 import { SystemSettings, type Setting } from "./frame/SystemSettings.tsx";
 import { NameStory } from "./frame/NameStory.tsx";
@@ -88,7 +91,7 @@ import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type ViewProps } from "./view.ts";
 import { isOvertaken, isSameThing, isUnsaved, type Inspector } from "./state/inspectors.ts";
 import { inspectorNames } from "./windows/inspectorNames.ts";
-import { useJotterDraftsKept } from "./state/jotterDrafts.ts";
+import { dropJotterDrafts, hasJotterDrafts, useJotterDraftsKept } from "./state/jotterDrafts.ts";
 import { saveDrafts } from "./windows/saveDrafts.ts";
 import { UnsavedFirst } from "./windows/UnsavedFirst.tsx";
 import { Docks } from "./windows/Docks.tsx";
@@ -134,8 +137,9 @@ function startOf(name: string, from: Start): Story {
 
 /** The page around the views. */
 export function App({ views, opened }: AppProps) {
-  const { story, past, future, change, replace, start, turn, turns, before, after, ...history } =
+  const { story, past, future, change, replace, start, turn, turns, before, after, ...rest } =
     useStory(opened.steps.history);
+  const { attempt, takeBack, ...history } = rest;
   useUndoKeys(history);
   const [said, setSaid] = useSaid(turns);
   const moment = { story: originOf(story), turns };
@@ -271,6 +275,30 @@ export function App({ views, opened }: AppProps) {
   const scene = story.scenes.find(({ id }) => id === current);
 
   const inspectors = useInspectors(story, openId);
+  const myStories = useMyStories({
+    autosave,
+    onRename: (title) => change((now) => renameStory(now, title), true),
+    onOpenCopy: files.openCopy,
+    onGiveUp: files.giveUpOpening,
+    onDownloadCopy: files.downloadCopy,
+    onDownload: files.save,
+    onTell: tell,
+    unfinished: () => [
+      ...(inspectors.holdsWork ? ["Changes in an Inspector"] : []),
+      ...(hasJotterDrafts() ? ["A new note in the Jotter"] : []),
+      ...(ideaDraft.trim() === "" ? [] : ["What you typed for a new idea"]),
+    ],
+  });
+  const { asked } = myStories;
+  // Another tab gives this story another title, and it has to be there before it is kept.
+  useEffect(
+    () =>
+      autosave.renameWith({
+        rename: (title) => flushSync(() => attempt((now) => renameStory(now, title))),
+        takeBack: () => flushSync(takeBack),
+      }),
+    [autosave, attempt, takeBack],
+  );
   const editButton = useRef<HTMLButtonElement>(null);
   const [wereWaiting, setWereWaiting] = useState(0);
   if (inspectors.waiting !== wereWaiting) {
@@ -299,8 +327,15 @@ export function App({ views, opened }: AppProps) {
     else focusTab();
   }
 
-  function show(other: Story, screen: Screen | null, steps: OpenedSteps | null) {
-    replace(other, steps?.history);
+  function show(other: Story, from: Source, screen: Screen | null, steps: OpenedSteps | null) {
+    // A story from My Stories goes on by itself, and Undo never leads out of it.
+    if (from === "copy") {
+      start(other, steps?.history);
+      // The author agreed to that before.
+      inspectors.giveUpWork();
+      dropJotterDrafts();
+      autosave.forgetBehind();
+    } else replace(other);
     setLostSteps((all) => new Map(all).set(originOf(other), steps?.lost ?? 0));
     setFollowedId(null);
     setColors(ANY_COLOR);
@@ -583,6 +618,7 @@ export function App({ views, opened }: AppProps) {
       setWantsExample(false);
       setBeginning("asked");
     },
+    onOpen: myStories.show,
     onLoad: () => chooser.current?.click(),
     onSave: versions.save,
     onDownload: files.askToSave,
@@ -614,6 +650,7 @@ export function App({ views, opened }: AppProps) {
       },
       menu: {
         "New story": menu.onNew,
+        "Open story": menu.onOpen,
         "Load story": menu.onLoad,
         "Save story": menu.onSave,
         "Download story": menu.onDownload,
@@ -671,6 +708,7 @@ export function App({ views, opened }: AppProps) {
     ideaDraft,
     onAutosave: () => setSetting("autosave"),
     onSave: versions.save,
+    onStories: myStories.show,
     onDownload: files.askToSave,
     saving,
     onIdeaDraft: setIdeaDraft,
@@ -1235,13 +1273,35 @@ export function App({ views, opened }: AppProps) {
                 isFirst={beginning === "first"}
                 isUnsaved={saving.inFile === null && !autosave.isUntouched()}
                 onCreate={create}
-                onOpenCopy={files.openCopy}
+                onOpen={myStories.show}
                 onLoad={(file) => void files.load(file)}
                 onDownload={files.save}
                 onClose={() => {
                   files.giveUpOpening();
                   setBeginning(null);
                 }}
+              />
+            )}
+            {myStories.isOpen && (
+              <MyStories
+                autosave={autosave}
+                onOpen={myStories.open}
+                onRename={myStories.rename}
+                onDownload={myStories.download}
+                onClose={myStories.close}
+              />
+            )}
+            {asked && (
+              <KeepFirst
+                {...{ story, saving, unfinished: asked.unfinished }}
+                next={storyTitle(asked.book)}
+                isSafe={!autosave.wouldLose()}
+                onOpen={() => void myStories.goTo(asked.book)}
+                onWithout={() => void myStories.secureFirst(asked.book)}
+                onTryAgain={() => myStories.secureFirst(asked.book)}
+                onSave={() => myStories.saveFirst(asked.book, versions.saveNow)}
+                onDownload={files.save}
+                onClose={myStories.giveUp}
               />
             )}
             {versions.isNaming && (

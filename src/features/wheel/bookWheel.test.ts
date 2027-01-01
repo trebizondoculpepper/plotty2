@@ -54,6 +54,7 @@ const PROPS: ViewProps = {
   wheelTurns: { subscribe: () => nothing, get: () => UNTURNED, set: nothing },
   onAutosave: nothing,
   onSave: nothing,
+  onStories: nothing,
   onDownload: nothing,
   undo: nothing,
   onCurrent: nothing,

@@ -19,6 +19,8 @@ export interface ViewProps {
   readonly onAutosave: () => void;
   /** Saves the story in My Stories, as in the menu. */
   readonly onSave: () => void;
+  /** Opens My Stories, as in the menu. */
+  readonly onStories: () => void;
   /** Has the browser download the story, as in the menu. */
   readonly onDownload: () => void;
   /** Takes back the last change, for a message that offers it. */

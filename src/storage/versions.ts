@@ -40,6 +40,20 @@ export function keepVersion(
 export const lastVersion = (story: string): Promise<Version | null> =>
   inStore(VERSIONS, "readonly", (store) => lastOf(store, story));
 
+/** When the last version of each story was saved. */
+export function versionTimes(): Promise<ReadonlyMap<string, number>> {
+  return inStore(VERSIONS, "readonly", async (store) => {
+    // The ids alone say it, and are in this order.
+    const ids = await answer(store.getAllKeys());
+    return new Map(
+      ids.flatMap((id) => {
+        const [, at, story] = (typeof id === "string" && /^(\d+)-(.+)$/su.exec(id)) || [];
+        return story === undefined ? [] : [[story, Number(at)] as const];
+      }),
+    );
+  });
+}
+
 /** The last version of each story, apart from these stories, as copies to open. */
 export function lastVersions(except: readonly string[]): Promise<readonly Copy[]> {
   return inStore(VERSIONS, "readonly", async (store) => {

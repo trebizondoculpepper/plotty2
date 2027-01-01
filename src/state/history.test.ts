@@ -97,16 +97,13 @@ test("only the book that is open counts as its history", () => {
   expect(ofThisBook(undo(undo(edited)))).toEqual({ stories: [start.story, first.story], at: 1 });
 });
 
-test("a story that was open before has its own steps first, and then the story before it", () => {
-  const before = changed(start, rename("B"));
+test("a story that was open before has its own steps", () => {
   const [one, two, three] = ["1", "2", "3"].map((title) => newStory(title));
-  const own = restoredHistory([one, two, three], 1);
-  const opened = replaceStory(before, two, own);
+  const opened = restoredHistory([one, two, three], 1);
   expect(undo(opened).story).toBe(one);
+  expect(undo(undo(opened)).story).toBe(one);
   expect(redo(opened).story).toBe(three);
   expect(ofThisBook(opened)).toEqual({ stories: [one, two, three], at: 1 });
-  expect(undo(undo(opened)).story).toBe(before.story);
-  expect(redo(undo(undo(opened))).story).toBe(one);
 });
 
 test("moving several scenes is one step, and undo restores their order and chapters", () => {

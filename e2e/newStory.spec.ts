@@ -4,6 +4,7 @@ import { expectInFile, expectTitle, rename } from "./storyTitle.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu, openBlank, expectCan } from "./open.ts";
+import { cover, myStories, showMyStories, titlesOnShelf } from "./myStories.ts";
 
 const screen = (page: Page) => page.getByRole("dialog", { name: "New story" });
 const name = (page: Page) => screen(page).getByRole("textbox", { name: "Name of the story" });
@@ -92,22 +93,31 @@ test("a new story takes the place of the open one, which can be saved first and 
   await expectInFile(page, true);
 });
 
-test("the other copies in the browser are listed, and open again", async ({ page }) => {
+test("the other stories in the browser open again from the screen", async ({ page }) => {
   await openBlank(page);
   await rename(page, "Mine");
+  // Otherwise both are kept in the same millisecond.
+  await expectAutosaved(page);
   await create(page, "Other");
   await expectAutosaved(page);
   await chooseInMenu(page, "New story");
-  const copies = screen(page).getByRole("region", { name: "My Stories in this browser" });
-  await expect(copies.getByRole("listitem")).toHaveText([/^Mine\d+ \w+, \d\d:\d\dOpen$/]);
+  const open = screen(page).getByRole("button", { name: "Open story" });
+  await open.press("Enter");
+  await expect(titlesOnShelf(page)).toHaveText(["Other", "Mine"]);
+  // Back in the screen that it was opened from.
+  await page.keyboard.press("Escape");
+  await expect(myStories(page)).toHaveCount(0);
+  await expect(open).toBeFocused();
   await expectAccessible(page);
-  await copies.getByRole("button", { name: /^Open Mine/ }).click();
+  await open.press("Enter");
+  await cover(page, "Mine").press("Enter");
   await expect(screen(page)).toHaveCount(0);
+  await expect(myStories(page)).toHaveCount(0);
   await expectTitle(page, "Mine");
   await page.reload();
   await expectTitle(page, "Mine");
-  await chooseInMenu(page, "New story");
-  await expect(copies.getByRole("listitem")).toHaveText([/^Other/]);
+  await showMyStories(page);
+  await expect(titlesOnShelf(page)).toHaveText(["Other", "Mine"]);
 });
 
 test("a file can be loaded from the screen, and a bad one leaves it open", async ({ page }) => {

@@ -31,24 +31,8 @@
   margin: 0 0 8px;
 }
 
-.copies {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.copies li {
+.others {
   display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-
-.copies span {
-  min-width: 0;
-  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+  gap: 8px;
 }

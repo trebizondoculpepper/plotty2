@@ -28,14 +28,20 @@ export function useJotterDraft(story: Story, id: string) {
   return [draft, set] as const;
 }
 
-const isUnfinished = () =>
+/** Lets go of all of them, which the author agreed to. */
+export function dropJotterDrafts(): void {
+  drafts.clear();
+  for (const listener of listeners) listener();
+}
+
+export const hasJotterDrafts = () =>
   [...drafts.values()].some((ofStory) => [...ofStory.values()].some((words) => words !== ""));
 
 /** Has the browser ask before the page closes with such notes in it, also of a story that Undo leads back to. */
 export function useJotterDraftsKept() {
   useEffect(() => {
     const onLeaving = (event: BeforeUnloadEvent) => {
-      if (isUnfinished()) event.preventDefault();
+      if (hasJotterDrafts()) event.preventDefault();
     };
     window.addEventListener("beforeunload", onLeaving);
     return () => window.removeEventListener("beforeunload", onLeaving);

@@ -2,7 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { tabTo } from "./byName.ts";
-import { closeAutosaveNews, openBlank } from "./open.ts";
+import { cover, showMyStories, titlesOnShelf } from "./myStories.ts";
+import { chooseInMenu, closeAutosaveNews, openBlank } from "./open.ts";
 import { expectTitle, rename } from "./storyTitle.ts";
 
 /**
@@ -39,12 +40,6 @@ const older = (page: Page, titles: readonly string[] = []) =>
 
 const notice = (page: Page) => page.getByRole("region", { name: "Autosaved copies" });
 
-async function openNewStory(page: Page) {
-  await page.getByRole("button", { name: "Menu", exact: true }).press("Enter");
-  await page.getByRole("menuitem", { name: "New story", exact: true }).press("Enter");
-  return page.getByRole("region", { name: "My Stories in this browser" });
-}
-
 test("the stories of an older version are all there, and a ninth takes nobody’s place", async ({
   page,
 }) => {
@@ -59,7 +54,7 @@ test("the stories of an older version are all there, and a ninth takes nobody’
 
   // Only what couldn't come along is said.
   await expect(notice(page).getByRole("alert")).toHaveText(
-    /^The copy of “Broken” in this browser can’t be opened\..*The copy itself is unchanged\. “New story” in the menu lists it\.$/,
+    /^The copy of “Broken” in this browser can’t be opened\..*The copy itself is unchanged\. “Open story” in the menu lists it\.$/,
   );
   await expect(notice(page).locator(":focus")).toHaveCount(0);
   // On the wheel, the buttons that float over it would lie over others at this place of the page.
@@ -71,24 +66,27 @@ test("the stories of an older version are all there, and a ninth takes nobody’
   await expect(notice(page)).toHaveCount(0);
 
   // The last one of the list is reached with the keys.
-  let list = await openNewStory(page);
-  const names = ["Fog", "Fog (3)", "Untitled", "Broken", "Fog (2)", "Untitled (2)", "Snow"];
-  await expect(list.locator("li strong")).toHaveText(names);
+  await showMyStories(page);
+  const names = ["Fog", "Fog (3)", "Unnamed story", "Broken", "Fog (2)", "Unnamed story", "Snow"];
+  await expect(titlesOnShelf(page)).toHaveText(["Ash", ...names]);
+  // Half under the bar with "Close", a button counts as too small. So look at all of them at once.
+  await page.setViewportSize({ width: 320, height: 1800 });
   await expectAccessible(page);
-  const snow = list.getByRole("button", { name: /^Open Snow, / });
+  await page.setViewportSize({ width: 320, height: 700 });
+  const snow = cover(page, "Snow");
   await tabTo(page, snow);
   await expect(snow).toBeInViewport({ ratio: 1 });
   await page.keyboard.press("Enter");
   await expectTitle(page, "Snow");
 
-  await openNewStory(page);
+  await chooseInMenu(page, "New story");
   await page.getByRole("textbox", { name: "Name of the story" }).fill("Ninth");
   await page.keyboard.press("Enter");
   await expectAutosaved(page);
   await page.reload();
   await expect(notice(page)).toHaveCount(0);
-  list = await openNewStory(page);
-  await expect(list.locator("li strong")).toHaveText(["Ash", ...names]);
+  await showMyStories(page);
+  await expect(titlesOnShelf(page)).toHaveText(["Ninth", "Ash", ...names]);
   expect(await older(page)).toBe(before);
 });
 
@@ -108,7 +106,7 @@ test("a story that the browser has no room for opens from where it was", async (
     "“Fog” is still where older versions of Plotty kept it. This browser refuses to keep it beside your other stories, for example because it is full. Plotty tries again each time it opens.",
   );
   await expectAccessible(page);
-  const list = await openNewStory(page);
-  await expect(list.locator("li strong")).toHaveText(["Fog"]);
+  await showMyStories(page);
+  await expect(titlesOnShelf(page)).toHaveText(["Ash", "Fog"]);
   expect(await older(page)).toBe(before);
 });

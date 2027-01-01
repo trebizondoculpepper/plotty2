@@ -12,6 +12,7 @@ const ITEMS = [
   "Undo",
   "Redo",
   "New story",
+  "Open story",
   "Load story",
   "Save story",
   "Download story",
@@ -81,6 +82,8 @@ test("the menu asks for a file with the keyboard, and a click beside it closes i
   await page.keyboard.press("Enter");
   // Keys that come before the menu has the focus go elsewhere.
   await expect(item(page, "New story")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(item(page, "Open story")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(item(page, "Load story")).toBeFocused();
   await page.keyboard.press("Enter");

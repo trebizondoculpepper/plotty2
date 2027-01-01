@@ -3,19 +3,25 @@ import { Dialog } from "../ui/Dialog.tsx";
 import styles from "./NameStory.module.css";
 
 interface NameStoryProps {
+  readonly title?: string;
+  /** The name that it has. */
+  readonly initial?: string;
+  /** The words on the button. */
+  readonly action?: string;
   /** Takes a name that has more than spaces in it. */
   readonly onName: (name: string) => void;
   readonly onClose: () => void;
 }
 
-/** Asks for a name before a story without one is saved. */
-export function NameStory({ onName, onClose }: NameStoryProps) {
+/** Asks for a name, such as before a story without one is saved. */
+export function NameStory(props: NameStoryProps) {
+  const { title = "Name your story", initial = "", action = "Save story", onName, onClose } = props;
   const id = useId();
   /** How often it was tried without a name. */
   const [tries, setTries] = useState(0);
   return (
     <Dialog
-      title="Name your story"
+      title={title}
       onClose={onClose}
       holdsWork
       buttons={
@@ -24,7 +30,7 @@ export function NameStory({ onName, onClose }: NameStoryProps) {
             Cancel
           </button>
           <button type="submit" form={id}>
-            Save story
+            {action}
           </button>
         </>
       }
@@ -46,6 +52,10 @@ export function NameStory({ onName, onClose }: NameStoryProps) {
           id={`${id}-name`}
           type="text"
           name="title"
+          data-focus-first
+          defaultValue={initial}
+          // Typing puts another one in its place.
+          onFocus={({ target }) => target.select()}
           autoComplete="off"
           aria-required="true"
           aria-invalid={tries > 0}

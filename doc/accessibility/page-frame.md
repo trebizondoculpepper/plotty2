@@ -343,11 +343,11 @@ The notice about [coming back](../spec/page-frame.md#coming-back) (#533).
 
 > What happened to my story? What is missing? Go on with it.
 
-| Spoken intent                | Target                                          | Path                       | Spoken result                                                                                                                                                                                                     |
-| ---------------------------- | ----------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "What happened to my story?" | An alert, once when the page opens              | None. The focus stays      | "“Cinder” was recovered, but not all of it. It opened with 1 chapter, 1 scene and 1 tag. 2 things were left out or replaced, as the details say. The copy itself is unchanged. “New story” in the menu lists it." |
-| "What is missing?"           | "Show details" in the region "Autosaved copies" | `Return`, a click or a tap | "expanded", and then the list "What wasn’t right", where each entry begins with its tag, scene, chapter or idea                                                                                                   |
-| "Go on with it"              | "Continue with recovered story"                 | The same                   | The focus is on the tab of the view                                                                                                                                                                               |
+| Spoken intent                | Target                                          | Path                       | Spoken result                                                                                                                                                                                                      |
+| ---------------------------- | ----------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| "What happened to my story?" | An alert, once when the page opens              | None. The focus stays      | "“Cinder” was recovered, but not all of it. It opened with 1 chapter, 1 scene and 1 tag. 2 things were left out or replaced, as the details say. The copy itself is unchanged. “Open story” in the menu lists it." |
+| "What is missing?"           | "Show details" in the region "Autosaved copies" | `Return`, a click or a tap | "expanded", and then the list "What wasn’t right", where each entry begins with its tag, scene, chapter or idea                                                                                                    |
+| "Go on with it"              | "Continue with recovered story"                 | The same                   | The focus is on the tab of the view                                                                                                                                                                                |
 
 The test in [e2e/autosave.spec.ts](../../e2e/autosave.spec.ts) does this with keys at 320 pixels, and `expectAccessible` finds nothing. No screen reader or speech input was tried, nor the zoom of a browser.
 
@@ -357,13 +357,13 @@ What comes in from [an older version of Plotty](../spec/page-frame.md#stories-fr
 
 > Is everything still there? Open the one that I haven't seen for long.
 
-| Spoken intent                                | Target                                                                       | Path                                   | Spoken result                                                                           |
-| -------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------- |
-| "Is everything still there?"                 | An alert in the region "Autosaved copies", only when something stayed behind | None. The focus stays                  | Which story stayed where it was, why, and that "New story" lists it                     |
-| "I know"                                     | "OK" there                                                                   | `Return`, a click or a tap             | The focus is on the tab of the view                                                     |
-| "Open the oldest one, whatever it is called" | Its "Open" button in the list "My Stories in this browser"                   | `Tab`, then `Return`, a click or a tap | "Open Snow, 31 Dec, 16:15". Stories without a title have numbers, and all have the time |
+| Spoken intent                                | Target                                                                       | Path                                   | Spoken result                                                        |
+| -------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
+| "Is everything still there?"                 | An alert in the region "Autosaved copies", only when something stayed behind | None. The focus stays                  | Which story stayed where it was, why, and that "Open story" lists it |
+| "I know"                                     | "OK" there                                                                   | `Return`, a click or a tap             | The focus is on the tab of the view                                  |
+| "Open the oldest one, whatever it is called" | Its cover in [My Stories](#my-stories)                                       | `Tab`, then `Return`, a click or a tap | "Snow, changed on 31 Dec 2026 at 16:15". All have the time           |
 
-The first test in [e2e/olderCopies.spec.ts](../../e2e/olderCopies.spec.ts) does this with keys at 320 pixels, with a list of seven. The last button scrolls into sight as it gets the focus. The second shows the words for a browser without room. `expectAccessible` finds nothing in the notice and the list. No screen reader or speech input was tried, nor the zoom of a browser.
+The first test in [e2e/olderCopies.spec.ts](../../e2e/olderCopies.spec.ts) does this with keys at 320 pixels, with eight stories. The last cover scrolls into sight as it gets the focus. The second shows the words for a browser without room. `expectAccessible` finds nothing in the notice and the list. No screen reader or speech input was tried, nor the zoom of a browser.
 
 ## Save story
 
@@ -380,6 +380,28 @@ A version that the author keeps in [My Stories](../spec/page-frame.md#save-story
 | "Is it saved?"       | The region "My Stories" in Setup                                 | Headings, or `Tab` to its button                                      | "Saved at 14:05. No changes since." A sign stands before it, and the words say the same                                                        |
 
 The tests in [e2e/saveStory.spec.ts](../../e2e/saveStory.spec.ts) do this with keys, and the dialog and the error at 320 pixels. `expectAccessible` finds nothing in the dialog, with and without its alert, in the error and in Setup. No screen reader or speech input was tried, nor the zoom of a browser.
+
+## My Stories
+
+All stories in this browser as books (#804). The [plan](https://github.com/trebizondoculpepper/plotty2/issues/804#issuecomment-8277214622) is on the ticket, and [Open story](../spec/page-frame.md#open-story) says what it does.
+
+> Open the story about Ash. Which of the two is it? Call it Ashes. Don't lose what I have.
+
+| Spoken intent            | Target                                                                                              | Path                                           | Spoken result                                                                                        | How it is shown                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| "Open story"             | The item in the menu, or the button in Setup or New story                                           | `Return`, a click or a tap                     | The dialog "My Stories", with the focus on the cover of the story that is open, or else on the first | The first test, and "the other stories in the browser open again from the screen" |
+| "Open Ash"               | The cover, a button "Ash, changed at 14:05". Its description is "Draft", "Saved" or what else holds | `Tab`, then `Return`, a click or a tap         | "“Ash” is open." The focus is back on what opened My Stories                                         | The first test                                                                    |
+| "Which Ash?"             | The same. With the same time as well, "no. 2" comes last                                            | `Tab`                                          | The time, which also stands below the cover                                                          | "the same titles are told apart"                                                  |
+| "What can I do with it?" | "⋮", named "More for Ash, changed at 14:05"                                                         | `Return`, a click or a tap                     | "Expanded". "Rename" and "Download story" come next. `Escape` closes them, with the focus on "⋮"     | "what can be done with a book opens beside it"                                    |
+| "Rename"                 | That button, and the field "Name of the story"                                                      | `Return`, type, `Return`                       | "“Ash” is called “Ashes” now." The focus is on "Rename" again                                        | The same                                                                          |
+| "Don't lose what I have" | The dialog "Keep “Snow” first?" or "Something isn’t saved yet"                                      | It opens by itself, with the focus on "Cancel" | What would be lost and why, and what can be done. `Escape` goes back to the cover                    | The three tests on autosave, room and notes                                       |
+| "Go back"                | "Close"                                                                                             | `Escape`, a click or a tap                     | What was there before, with its focus                                                                | The first test                                                                    |
+
+The tests in [e2e/myStories.spec.ts](../../e2e/myStories.spec.ts) do this with keys. `expectAccessible` finds nothing in the shelf, in an open book and in the three questions. At 320 pixels, which is a zoom of 400%, two books stand side by side, and a word of 42 letters in a title doesn't make the dialog wider than the window. The colour of a cover says nothing that the words don't. White on each of the 22 colours has a contrast of at least 4.5, which [a unit test](../../src/theme/colors.test.ts) checks. No screen reader, speech input, real phone, high contrast of a system or zoom of a browser was tried.
+
+![My Stories with six books, two of them with the same title](pictures/my-stories.png)
+
+![The same at 320 pixels, with what can be done with one book](pictures/my-stories-320.png)
 
 ## The welcome
 

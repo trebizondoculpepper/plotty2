@@ -71,6 +71,18 @@ export const LABELS: Table = {
   ],
 };
 
+/** The covers in My Stories. They are dark enough for a title in white. */
+const COVERS: readonly Color[] = [22, 29].flatMap((lightness) =>
+  HUES.map(([, hue]) => hsl(hue, 58, lightness)),
+);
+
+/** Always the same one for a story, whatever its title is. It comes from the id alone. */
+export function coverOf(id: string): Color {
+  let sum = 0x811c9dc5;
+  for (const sign of id) sum = Math.imul(sum ^ (sign.codePointAt(0) ?? 0), 0x01000193) >>> 0;
+  return COVERS[((sum ^ (sum >>> 15)) >>> 0) % COVERS.length];
+}
+
 export const TEXT_COLORS: Table = table(68, [
   [28, 10],
   [38, 28],

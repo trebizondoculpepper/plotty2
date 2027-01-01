@@ -3,6 +3,7 @@ import { TAG_TYPES } from "../model/tagTypes.ts";
 import { contrast, hsl, lineOn, textOn } from "./colors.ts";
 import {
   colorWords,
+  coverOf,
   HIGHLIGHT_COLORS,
   LABELS,
   NAMED_TEXT_COLORS,
@@ -25,6 +26,14 @@ test("contrast goes from 1 to 21, whichever colour comes first", () => {
   expect(contrast("#000000", "#ffffff")).toBeCloseTo(21);
   expect(contrast("#ffffff", "#000000")).toBeCloseTo(21);
   expect(contrast("#378add", "#378add")).toBe(1);
+});
+
+test("a cover can be read, stays with its story and each of the 22 is used", () => {
+  const ids = Array.from({ length: 200 }, (_, i) => `s${(i * 7919).toString(36)}`);
+  const covers = ids.map(coverOf);
+  expect(ids.map(coverOf)).toEqual(covers);
+  for (const cover of covers) expect(contrast(cover, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+  expect(new Set(covers).size).toBe(22);
 });
 
 test("a tag's line keeps a strong colour, and darkens a pale one until it shows", () => {

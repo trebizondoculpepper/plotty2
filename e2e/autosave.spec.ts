@@ -383,7 +383,7 @@ export const story: Story = {
   await page.reload();
   const notice = page.getByRole("region", { name: "Autosaved copies" });
   await expect(notice.getByRole("alert")).toHaveText(
-    "“Cinder” was recovered, but not all of it. It opened with 1 chapter, 1 scene and 1 tag. 2 things were left out or replaced, as the details say. The copy itself is unchanged. “New story” in the menu lists it.",
+    "“Cinder” was recovered, but not all of it. It opened with 1 chapter, 1 scene and 1 tag. 2 things were left out or replaced, as the details say. The copy itself is unchanged. “Open story” in the menu lists it.",
   );
   // On the wheel, the buttons that float over it would lie over others at this place of the page.
   await page.getByRole("tab", { name: "Tags", exact: true }).click();

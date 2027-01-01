@@ -24,7 +24,7 @@ Typing in either can be [undone](common-rules.md#undo) as anywhere else.
 
 ## My Stories
 
-When the author last [saved](page-frame.md#save-story) the story: "● You haven’t saved this story yet.", "✓ Saved at 14:07. No changes since." or "● Saved at 14:07. The story has changed since." Undo back to what was saved counts as no change, also after the page was opened again. The button "Save story" does what the menu does.
+When the author last [saved](page-frame.md#save-story) the story: "● You haven’t saved this story yet.", "✓ Saved at 14:07. No changes since." or "● Saved at 14:07. The story has changed since." Undo back to what was saved counts as no change, also after the page was opened again. The buttons "Save story" and ["Open story"](page-frame.md#open-story) do what the menu does.
 
 ## Story file
 
