@@ -144,6 +144,57 @@ test.describe("on a wide screen", () => {
     await expectAccessible(page);
   });
 
+  test("a stamp has the edge of a sticker, which covers no other and keeps to forced colours", async ({
+    page,
+  }) => {
+    await openScenes(page, stamped());
+    const look = (selector: string, name: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate(
+          (element, property) => getComputedStyle(element).getPropertyValue(property),
+          name,
+        );
+    const chip = 'main [data-stamp="question"]';
+    expect(await look(chip, "box-shadow")).toBe("rgb(255, 255, 255) 0px 0px 0px 2px inset");
+    const body = await look(chip, "background-color");
+    const ink = await look(chip, "color");
+
+    await page.getByRole("tab", { name: "Wheel" }).click();
+    const marks = page.locator('main [data-stamps-of="sash"] [data-stamp]');
+    await expect(marks).toHaveCount(3);
+    const wheelChip = 'main [data-stamps-of="sash"] [data-stamp="question"]';
+    expect(await look(`${wheelChip} > circle`, "fill")).toBe("rgb(255, 255, 255)");
+    expect(await look(`${wheelChip} > circle:nth-of-type(2)`, "fill")).toBe(body);
+    expect(await look(`${wheelChip} > text`, "fill")).toBe(ink);
+    // The edges of neighbours touch at most, and the steps between them are what they were.
+    const gaps = await marks.evaluateAll((all) => {
+      const at = all.map((mark) => {
+        const found = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(
+          mark.getAttribute("transform") ?? "",
+        );
+        const edge = mark.querySelector("circle");
+        const radius = Number(edge?.getAttribute("r")) + 0.25;
+        return { x: Number(found?.[1]), y: Number(found?.[2]), radius };
+      });
+      return at
+        .slice(1)
+        .map(
+          (mark, i) => Math.hypot(mark.x - at[i].x, mark.y - at[i].y) - mark.radius - at[i].radius,
+        );
+    });
+    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(-0.05);
+    await expectAccessible(page, ["label-content-name-mismatch"]);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    const text = await look("body", "color");
+    const ground = await look("body", "background-color");
+    expect(await look(`${wheelChip} > circle`, "stroke")).toBe(text);
+    expect(await look(`${wheelChip} > circle:nth-of-type(2)`, "fill")).toBe(ground);
+    expect(await look(`${wheelChip} > text`, "fill")).toBe(text);
+  });
+
   test("the wheel shows three stamps and counts the rest", async ({ page }) => {
     await openScenes(page, stamped());
     await page.getByRole("tab", { name: "Wheel" }).click();

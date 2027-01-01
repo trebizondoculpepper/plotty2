@@ -23,8 +23,11 @@ export function WheelStamps({ scene, stamps, placeOf }: WheelStampsProps) {
       {stamps.slice(0, MOST_STAMPS).map((stamp, i) => (
         <g key={stamp.kind} data-stamp={stamp.kind} transform={at(i)} className={styles.stamp}>
           <title>{stampName(stamp)}</title>
-          <circle r={STAMP} />
-          <text fontSize={stamp.kind === "words" ? 9 : 12}>{STAMP_LOOKS[stamp.kind].sign}</text>
+          <circle r={STAMP + 0.75} className={styles.edge} />
+          <circle r={STAMP - 1} />
+          <text className={styles.sign} fontSize={stamp.kind === "words" ? 9 : 12}>
+            {STAMP_LOOKS[stamp.kind].sign}
+          </text>
         </g>
       ))}
       {rest.length > 0 && (

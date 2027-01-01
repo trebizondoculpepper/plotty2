@@ -1,63 +1,72 @@
-.stamp > circle {
-  stroke-width: 1;
+/* White out to a fine line. With that it is as wide as the step to the next one. */
+.stamp > .edge {
+  fill: var(--sticker);
+  stroke: var(--sticker-line);
+  stroke-width: 0.5;
 }
 
-.stamp > text {
+/* By its class, since the ink has to win over that of the titles. */
+.stamp > .sign {
   font-weight: 700;
 }
 
-.stamp[data-stamp="question"] > circle {
+.stamp[data-stamp="question"] > circle:not(.edge) {
   fill: var(--stamp-question);
-  stroke: var(--stamp-question-text);
 }
 
-.stamp[data-stamp="question"] > text {
+.stamp[data-stamp="question"] > .sign {
   fill: var(--stamp-question-text);
 }
 
-.stamp[data-stamp="fix"] > circle {
+.stamp[data-stamp="fix"] > circle:not(.edge) {
   fill: var(--stamp-fix);
-  stroke: var(--stamp-fix-text);
 }
 
-.stamp[data-stamp="fix"] > text {
+.stamp[data-stamp="fix"] > .sign {
   fill: var(--stamp-fix-text);
 }
 
-.stamp[data-stamp="keep"] > circle {
+.stamp[data-stamp="keep"] > circle:not(.edge) {
   fill: var(--stamp-keep);
-  stroke: var(--stamp-keep-text);
 }
 
-.stamp[data-stamp="keep"] > text {
+.stamp[data-stamp="keep"] > .sign {
   fill: var(--stamp-keep-text);
 }
 
-.stamp[data-stamp="star"] > circle {
+.stamp[data-stamp="star"] > circle:not(.edge) {
   fill: var(--stamp-star);
-  stroke: var(--stamp-star-text);
 }
 
-.stamp[data-stamp="star"] > text {
+.stamp[data-stamp="star"] > .sign {
   fill: var(--stamp-star-text);
 }
 
-.stamp[data-stamp="rewrite"] > circle {
+.stamp[data-stamp="rewrite"] > circle:not(.edge) {
   fill: var(--stamp-rewrite);
-  stroke: var(--stamp-rewrite-text);
 }
 
-.stamp[data-stamp="rewrite"] > text {
+.stamp[data-stamp="rewrite"] > .sign {
   fill: var(--stamp-rewrite-text);
 }
 
-.stamp[data-stamp="words"] > circle {
+.stamp[data-stamp="words"] > circle:not(.edge) {
   fill: var(--stamp-words);
-  stroke: var(--stamp-words-text);
 }
 
-.stamp[data-stamp="words"] > text {
+.stamp[data-stamp="words"] > .sign {
   fill: var(--stamp-words-text);
+}
+
+/* A drawing keeps its colours, unless it is told otherwise. */
+@media (forced-colors: active) {
+  .stamp[data-stamp] > circle:not(.edge) {
+    fill: Canvas;
+  }
+
+  .stamp[data-stamp] > .sign {
+    fill: CanvasText;
+  }
 }
 
 .bulb {

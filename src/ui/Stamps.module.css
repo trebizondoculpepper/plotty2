@@ -20,6 +20,13 @@
   user-select: none;
 }
 
+/* On a scene, rather than on the sheet. The edge lies within the size that it had without one. */
+.sticker {
+  border: 1px solid var(--sticker-line);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--sticker);
+}
+
 .stamp[data-stamp="question"] {
   background: var(--stamp-question);
   color: var(--stamp-question-text);

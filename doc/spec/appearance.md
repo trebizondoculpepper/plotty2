@@ -325,6 +325,8 @@ Where a tag is drawn as a line or a dot in Wheel, Encounters and Intensity, a co
 | Rewrite  | ↻    | `#72243e` | `#f9dce6` |
 | Text     | Aa   | `#444441` | `#eceae3` |
 
+**On a scene a stamp looks like a sticker that was cut out.** Its round body has a white edge close around it, and around that a fine grey line, `#6b6b6b`, so that it stands out from a pale scene too. This is the same in every skin, and on the wheels as on cards and in lists. The edge takes no room of its own: stamps stand where they would without it, and don't cover each other or a grip. It fades with its scene, and with forced colours the system's own take its place. On the sheet of the [Stamps window](shared-windows.md#stamps) they have no such edge, since they aren't on anything yet.
+
 ### Ideas
 
 | Type   | Card      | Text      |

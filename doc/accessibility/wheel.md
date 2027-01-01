@@ -487,3 +487,22 @@ The plan is on [#710](https://github.com/trebizondoculpepper/plotty2/issues/710)
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried. A window 560 pixels wide stands for a zoom of 230%                                                                                                     |
 
 The tests are in [e2e/scenePreview.spec.ts](../../e2e/scenePreview.spec.ts), and [previewPlaces.test.ts](../../src/features/wheel/previewPlaces.test.ts) tries grips and pointers anywhere in the window.
+
+## The edge of a stamp
+
+A stamp on a scene has a white edge with a fine grey line around it, on the wheels as on cards and in lists (#753). Names, hints, places and every action are as before.
+
+| Criterion                | Result | Evidence                                                                                                                                              |
+| ------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.3 Contrast           | Pass   | The sign has its ink on its own paper, which `skins.test.ts` measures in every skin. On the wheel it had the colour of the titles until now           |
+| 1.4.11 Non-text contrast | Pass   | The line, `#6b6b6b`, has 5.3:1 against the white of the edge, and `skins.test.ts` asks for 3:1                                                        |
+| Forced colours           | Pass   | [A test](../../e2e/stamps.spec.ts) reads the system's colours from all four parts on the wheel                                                        |
+| Nothing is covered       | Pass   | The same test measures that neighbours touch at most                                                                                                  |
+| By eye                   | Seen   | Narrow scenes, Neon, a pale scene and forced colours, in the pictures below. No other skin but Noir was looked at, and no browser’s own zoom was used |
+
+| Looked at      | Before                                             | After                                             |
+| -------------- | -------------------------------------------------- | ------------------------------------------------- |
+| Narrow scenes  | [Picture](pictures/stamps-before-small-wheel.png)  | [Picture](pictures/stamps-after-small-wheel.png)  |
+| Neon           | [Picture](pictures/stamps-before-dark-wheel.png)   | [Picture](pictures/stamps-after-dark-wheel.png)   |
+| Pale scenes    | [Picture](pictures/stamps-before-pale-cards.png)   | [Picture](pictures/stamps-after-pale-cards.png)   |
+| Forced colours | [Picture](pictures/stamps-before-forced-wheel.png) | [Picture](pictures/stamps-after-forced-wheel.png) |

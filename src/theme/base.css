@@ -14,6 +14,15 @@
   }
 }
 
+/* The edge of a stamp is drawn on the wheels, where the system changes no colour by itself. */
+@media (forced-colors: active) {
+  /* Twice, since the style sheet of the skin comes last. */
+  :root:root {
+    --sticker: Canvas;
+    --sticker-line: CanvasText;
+  }
+}
+
 body {
   margin: 0;
   background: var(--page);
@@ -171,6 +180,8 @@ button:disabled,
   --chapter-tab-text: var(--text-quiet);
   --chapter-tab-chosen: var(--surface);
   --chapter-tab-chosen-text: var(--text-quiet);
+  --sticker: var(--surface);
+  --sticker-line: var(--line);
   --stamp-question: var(--surface);
   --stamp-question-text: var(--text-quiet);
   --stamp-fix: var(--surface);

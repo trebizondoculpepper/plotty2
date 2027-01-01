@@ -88,6 +88,11 @@ describe.each(skins)("$path", ({ styles, values }) => {
     expect(contrast(color("danger"), color("surface"))).toBeGreaterThanOrEqual(3);
   });
 
+  test("the edge of a stamp is white, and its line can be seen on that", () => {
+    expect(color("sticker")).toBe("#ffffff");
+    expect(contrast(color("sticker-line"), color("sticker"))).toBeGreaterThanOrEqual(3);
+  });
+
   test("nothing moves", () => {
     expect(styles).not.toMatch(/@keyframes|animation|transition/);
   });

@@ -16,7 +16,7 @@ export function Stamps({ scene }: { readonly scene: Scene }) {
           aria-label={`Stamp: ${stampName(stamp)}`}
           title={stampName(stamp)}
           data-stamp={stamp.kind}
-          className={styles.stamp}
+          className={`${styles.stamp} ${styles.sticker}`}
         >
           {STAMP_LOOKS[stamp.kind].sign}
         </span>
