@@ -42,6 +42,7 @@ const COUNTED_FROM: Readonly<Record<Use, string>> = {
   "note.link": "2026-12-31",
   "note.unlink": "2026-12-31",
   "notes.float": "2027-01-01",
+  "threads.selection": "2027-01-01",
   "note.detach": "2027-01-01",
   "inspector.keep": "2026-12-31",
   "inspector.follow": "2026-12-31",

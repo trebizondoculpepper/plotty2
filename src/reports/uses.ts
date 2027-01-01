@@ -28,6 +28,7 @@ export const USES = [
   "note.link",
   "note.unlink",
   "notes.float",
+  "threads.selection",
   "note.detach",
   "inspector.keep",
   "inspector.follow",

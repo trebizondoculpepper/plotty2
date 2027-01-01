@@ -1,0 +1,122 @@
+/*
+ * It has the height of the panel whatever is selected, so that the page never moves, and the end of
+ * the chart can be scrolled clear of it. Until then it lies over the chart, which gets the clicks
+ * beside it.
+ */
+.foot {
+  --panel: min(360px, calc(100dvh - var(--below, 0px) - 180px));
+
+  position: sticky;
+  bottom: calc(var(--messages, 0px) + var(--below, 0px) + 20px);
+  z-index: 2;
+  box-sizing: border-box;
+  height: var(--panel);
+  margin-top: 12px;
+  pointer-events: none;
+}
+
+.foot:focus-within {
+  z-index: 3;
+}
+
+.row,
+.panel {
+  position: absolute;
+  bottom: 0;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.row {
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  /* No wider than the list of tags, so that the chart beside it stays free. */
+  width: min(260px, 100%);
+}
+
+.bar {
+  display: contents;
+}
+
+.row button {
+  box-shadow: 0 2px 8px var(--window-shadow);
+}
+
+.panel {
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(320px, 100%);
+  max-height: var(--panel);
+  border: 1px solid var(--text-quiet);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 28px var(--window-shadow);
+}
+
+.caption,
+.buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 4px 4px 12px;
+}
+
+.caption {
+  border-bottom: 1px solid var(--line);
+}
+
+.caption h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+}
+
+.buttons {
+  justify-content: end;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 4px;
+}
+
+.content h4 {
+  margin: 4px 8px;
+  font-size: 14px;
+}
+
+/* Under the tabs, which are in several rows there, enough of the chart stays free. */
+@container page (width < 760px) {
+  .foot {
+    --panel: min(260px, 36dvh);
+  }
+
+  .panel {
+    width: 100%;
+  }
+}
+
+/* With a zoom of 400% the page is that low. All of it scrolls then, and some of the chart shows. */
+@media (max-height: 399.98px) {
+  .foot {
+    --panel: 60dvh;
+  }
+
+  .panel {
+    overflow: auto;
+  }
+
+  .content {
+    flex: none;
+    overflow: visible;
+  }
+}

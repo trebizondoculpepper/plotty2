@@ -370,6 +370,18 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "putting the list of what is selected away, opening it again and clearing it",
+    async (page) => {
+      await view(page, "Threads").click();
+      await page.locator("[data-scene-row] [data-scene]").first().click();
+      await button(page, "Close Selected").click();
+      await button(page, "1 scene selected").click();
+      await page.getByRole("button", { name: /^Deselect / }).click();
+      await page.locator("[data-scene-row] [data-scene]").first().click();
+      await button(page, "Clear selection").click();
+    },
+  ],
+  [
     "going from Threads to Encounters and back",
     async (page) => {
       await view(page, "Threads").click();

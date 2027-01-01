@@ -1,10 +1,10 @@
 # What would tell which features are used
 
-This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Thirty-four of them are counted, the first ones since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). [The report](#the-report) says how often each was used.
+This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Thirty-five of them are counted, the first ones since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). [The report](#the-report) says how often each was used.
 
 ## In short
 
-- Of 116 things that an author can do, 34 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 63 are gaps.
+- Of 117 things that an author can do, 35 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 63 are gaps.
 - The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With what is counted it is known which views are opened, but not whether anyone does anything there.
 - Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
 
@@ -176,11 +176,12 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 ### Threads and Intensity
 
-| What an author can do                                       | What is one use                                                                                        | Counter                             | State |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------- | ----- |
-| Choosing the kind of tags, which tags show, and their order | The choice changed. Never which tags                                                                   | `threads.choose`                    | gap   |
-| Graph and table in Intensity                                | The other layout was chosen                                                                            | `intensity.layout`, with the layout | gap   |
-| Setting an intensity                                        | It changed, by dragging a point, a key or a field, in any view. One drag counts once. Never the number | `tag.intensity`                     | gap   |
+| What an author can do                                                    | What is one use                                                                                                  | Counter                             | State   |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------- |
+| Choosing the kind of tags, which tags show, and their order              | The choice changed. Never which tags                                                                             | `threads.choose`                    | gap     |
+| Hiding or showing the list of what is selected in Threads and Encounters | The author put it away, or opened it again. Not when it opens or goes with the selection. Never what is selected | `threads.selection`                 | counted |
+| Graph and table in Intensity                                             | The other layout was chosen                                                                                      | `intensity.layout`, with the layout | gap     |
+| Setting an intensity                                                     | It changed, by dragging a point, a key or a field, in any view. One drag counts once. Never the number           | `tag.intensity`                     | gap     |
 
 ### Text and writing
 

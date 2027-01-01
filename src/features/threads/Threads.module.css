@@ -1,3 +1,13 @@
+/* For a screen reader. The tab says it too. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .quiet {
   color: var(--text-quiet);
 }

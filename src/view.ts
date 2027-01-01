@@ -109,8 +109,8 @@ export interface View {
   /**
    * Where the tools for scenes are. Without it, they stand above the view, beside the scene that was
    * clicked last. "inside": the view shows them itself, with `ToolsContext`. "menu": the menu of a
-   * scene is enough, and only "Scene actions" shows. "none": the view is not about scenes, so that
-   * the whole row goes.
+   * scene is enough, so that the whole row goes, and the view has a place for "Scene actions" with
+   * `BarContext`. "none": the view is not about scenes, and has no such row either.
    */
   readonly sceneTools?: "inside" | "menu" | "none";
   /**

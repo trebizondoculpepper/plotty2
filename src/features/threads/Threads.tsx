@@ -10,12 +10,14 @@ import { textOn } from "../../theme/colors.ts";
 import { scenePlaces } from "../../ui/sceneMoves.ts";
 import { WholeStory } from "../../ui/WholeStory.tsx";
 import type { ViewProps } from "../../view.ts";
+import { BarContext } from "../../ui/barContext.ts";
 import { SceneActions } from "../../ui/SceneActions.tsx";
 import { useSelection, type Selecting } from "../../ui/useSelection.ts";
 import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import styles from "./Threads.module.css";
 import { linkWords } from "./linkWords.ts";
 import { showsKind } from "./showsKind.ts";
+import { Selection } from "./Selection.tsx";
 import { TagKinds } from "./TagKinds.tsx";
 import { Web } from "./Web.tsx";
 
@@ -59,6 +61,8 @@ export function Threads({
   const selecting = useSelection({ order, current, onCurrent, onOpen, onSelected });
   /** The tag of the lane that was last used, since a scene can be in several. */
   const [used, setUsed] = useState<string | null>(null);
+  /** Where "Scene actions" stands. */
+  const [bar, setBar] = useState<HTMLElement | null>(null);
 
   function pick(id: string) {
     onPickTags(id === picked ? [] : [id]);
@@ -68,12 +72,7 @@ export function Threads({
 
   return (
     <>
-      <h2>{isWeb ? "Encounters" : "Threads"}</h2>
-      <p className={styles.quiet}>
-        {isWeb
-          ? "Where the tags meet, through the whole story."
-          : "Each tag through the whole story."}
-      </p>
+      <h2 className={styles.unseen}>{isWeb ? "Encounters" : "Threads"}</h2>
       <WholeStory story={story} chosenChapters={chosenChapters} />
       <div className={styles.columns}>
         <TagChoiceList
@@ -88,54 +87,68 @@ export function Threads({
           onAdded={() => setKinds([])}
           filter={<TagKinds tags={story.tags} chosen={kinds} onChoose={setKinds} />}
         />
-        <SceneActions
-          story={story}
-          change={change}
-          undo={undo}
-          selecting={selecting}
-          onJotter={onSceneJotter}
-          className={styles.main}
-        >
-          {rows.length === 0 && (
-            <p>
-              {hasNone && "No tags yet. Tag a scene to follow it here."}
-              {!hasNone &&
-                listed.length === 0 &&
-                (kinds.length === 0
-                  ? "All tags are of the kind Utility. Choose it in “Tag kind” to see them."
-                  : "No tag is of this kind.")}
-              {listed.length > 0 && "Choose a tag to see its thread."}
-            </p>
-          )}
-          {isWeb && rows.length > 0 && (
-            <Web
-              story={story}
-              threads={rows}
-              picked={picked}
-              onPick={pick}
-              faded={filter.faded}
-              current={current}
-              selecting={selecting}
-              onOpenTag={onOpenTag}
-            />
-          )}
-          {!isWeb &&
-            rows.map((thread) => (
-              <Lane
-                key={thread.tag.id}
-                thread={thread}
-                isFaded={picked !== null && thread.tag.id !== picked}
-                places={places}
-                current={current}
+        <BarContext value={bar}>
+          <SceneActions
+            story={story}
+            change={change}
+            undo={undo}
+            selecting={selecting}
+            onJotter={onSceneJotter}
+            className={styles.main}
+          >
+            {rows.length === 0 && (
+              <p>
+                {hasNone && "No tags yet. Tag a scene to follow it here."}
+                {!hasNone &&
+                  listed.length === 0 &&
+                  (kinds.length === 0
+                    ? "All tags are of the kind Utility. Choose it in “Tag kind” to see them."
+                    : "No tag is of this kind.")}
+                {listed.length > 0 && "Choose a tag to see its thread."}
+              </p>
+            )}
+            {isWeb && rows.length > 0 && (
+              <Web
+                story={story}
+                threads={rows}
+                picked={picked}
+                onPick={pick}
                 faded={filter.faded}
+                current={current}
                 selecting={selecting}
-                isUsed={thread.tag.id === used}
-                onUse={() => setUsed(thread.tag.id)}
                 onOpenTag={onOpenTag}
               />
-            ))}
-        </SceneActions>
+            )}
+            {!isWeb &&
+              rows.map((thread) => (
+                <Lane
+                  key={thread.tag.id}
+                  thread={thread}
+                  isFaded={picked !== null && thread.tag.id !== picked}
+                  places={places}
+                  current={current}
+                  faded={filter.faded}
+                  selecting={selecting}
+                  isUsed={thread.tag.id === used}
+                  onUse={() => setUsed(thread.tag.id)}
+                  onOpenTag={onOpenTag}
+                />
+              ))}
+          </SceneActions>
+        </BarContext>
       </div>
+      <Selection
+        story={story}
+        scenes={selecting.selected}
+        tags={rows.flatMap(({ tag }) => (tag.id === picked ? [tag] : []))}
+        onDeselect={selecting.deselect}
+        onUnpick={() => onPickTags([])}
+        onClear={() => {
+          selecting.clear();
+          onPickTags([]);
+        }}
+        onBar={setBar}
+      />
     </>
   );
 }

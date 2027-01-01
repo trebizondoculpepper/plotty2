@@ -117,6 +117,9 @@ export function useSelection({ order, current, onCurrent, onOpen, onSelected }: 
     /** Makes a scene the only one that is selected. */
     select,
     open,
+    /** Takes a scene out of the selection. */
+    deselect: (id: string) => setSelection(takeOut(selection, id)),
+    clear: () => setSelection(NOTHING),
     areaProps: {
       onKeyDown,
       onClick({ target }: MouseEvent) {

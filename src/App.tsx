@@ -1054,42 +1054,38 @@ export function App({ views, opened }: AppProps) {
 
   const tools = (
     <>
-      {open?.sceneTools !== "menu" && (
-        <>
-          <button
-            ref={editButton}
-            type="button"
-            aria-expanded={inspectors.follower?.isCollapsed === false}
-            onClick={() =>
-              inspectors.follower?.isCollapsed === false
-                ? closeInspector(inspectors.follower)
-                : openEditor()
-            }
-          >
-            Scene Inspector
-          </button>
-          <button
-            ref={jotterButton}
-            type="button"
-            aria-expanded={inspectors.seesJotter}
-            onClick={() => {
-              const jotter = inspectors.here.find(({ kind }) => kind === "jotter");
-              if (jotter && inspectors.seesJotter) closeInspector(jotter);
-              else openJotter(null);
-            }}
-          >
-            Jotter
-          </button>
-          <button
-            ref={stamping.button}
-            type="button"
-            aria-expanded={stamping.isOpen}
-            onClick={stamping.isOpen ? stamping.close : stamping.open}
-          >
-            Stamps
-          </button>
-        </>
-      )}
+      <button
+        ref={editButton}
+        type="button"
+        aria-expanded={inspectors.follower?.isCollapsed === false}
+        onClick={() =>
+          inspectors.follower?.isCollapsed === false
+            ? closeInspector(inspectors.follower)
+            : openEditor()
+        }
+      >
+        Scene Inspector
+      </button>
+      <button
+        ref={jotterButton}
+        type="button"
+        aria-expanded={inspectors.seesJotter}
+        onClick={() => {
+          const jotter = inspectors.here.find(({ kind }) => kind === "jotter");
+          if (jotter && inspectors.seesJotter) closeInspector(jotter);
+          else openJotter(null);
+        }}
+      >
+        Jotter
+      </button>
+      <button
+        ref={stamping.button}
+        type="button"
+        aria-expanded={stamping.isOpen}
+        onClick={stamping.isOpen ? stamping.close : stamping.open}
+      >
+        Stamps
+      </button>
       <span ref={setBar} className={styles.bar} />
     </>
   );
@@ -1268,7 +1264,7 @@ export function App({ views, opened }: AppProps) {
                       onFilterColor={(color) => filterColor("chapter", color)}
                       chooser={chapterChooser}
                     />
-                    {open?.sceneTools !== "none" && (
+                    {open?.sceneTools !== "none" && open?.sceneTools !== "menu" && (
                       <section aria-label="This view" data-part="bar" className={styles.view}>
                         <div className={styles.current}>
                           <SelectedNames

@@ -126,10 +126,10 @@ export const TOURS: readonly Tour[] = [
     name: "Threads",
     messages: [
       {
-        id: "thread-scenes",
+        id: "thread-selection",
         target: "[data-scene-row] [data-scene], [data-dot]",
         words:
-          "Click a scene to select it; double-click it for the Scene Inspector. Right-click it for what else you can do.",
+          "Click a scene to select it; double-click it for the Scene Inspector. Right-click it for what else you can do. What you select is listed in a panel. Close it to see all of the chart; your selection stays.",
       },
     ],
   },

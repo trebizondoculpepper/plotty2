@@ -16,13 +16,18 @@ interface SelectedScenesProps {
   readonly ids: readonly string[];
   /** Takes one out of the selection, and changes nothing else. */
   readonly onDeselect: (id: string) => void;
+  /** It stays beside the page, so it takes no focus by itself, and what it is in says how many there are. */
+  readonly isInPanel?: boolean;
 }
 
 /** The selected scenes one below the other, each of which can be taken out. */
-export function SelectedScenes({ story, ids, onDeselect }: SelectedScenesProps) {
+export function SelectedScenes(props: SelectedScenesProps) {
+  const { story, ids, onDeselect, isInPanel = false } = props;
   const list = useRef<HTMLUListElement>(null);
   const [said, setSaid] = useSaid();
-  useEffect(() => list.current?.querySelector("button")?.focus(), []);
+  useEffect(() => {
+    if (!isInPanel) list.current?.querySelector("button")?.focus();
+  }, [isInPanel]);
   const scenes = ids.flatMap((id) => story.scenes.find((scene) => scene.id === id) ?? []);
   const names = distinctTitles(scenes, scenePlaces(story));
   const places = quarters(story);
@@ -54,7 +59,7 @@ export function SelectedScenes({ story, ids, onDeselect }: SelectedScenesProps) 
           </li>
         ))}
       </ul>
-      <Said>{said}</Said>
+      {!isInPanel && <Said>{said}</Said>}
     </>
   );
 }

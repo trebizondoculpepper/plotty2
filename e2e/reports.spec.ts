@@ -604,6 +604,30 @@ test("letting the margin notes float, or one alone, is one use each time, and pu
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 
+test("hiding the list of what is selected and showing it again are a use each, and selecting is none", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Threads", exact: true }).click();
+  const scene = page.locator("[data-scene-row] [data-scene]").first();
+  await scene.click();
+  await page.getByRole("button", { name: "Clear selection" }).click();
+  await scene.click();
+  await page.getByRole("button", { name: "Close Selected" }).click();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "Selected", exact: true })).toBeFocused();
+  const twice = ["threads.selection", "threads.selection"];
+  const own = () => uses(sent).filter((use) => use.startsWith("threads."));
+  await expect.poll(own, { timeout: 30_000 }).toEqual(twice);
+  await waitForAll(page);
+  expect(own()).toEqual(twice);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
 test("a note that is added in the Jotter is a use, and one that is cancelled or blank isn’t", async ({
   page,
   baseURL,

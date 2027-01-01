@@ -6,9 +6,11 @@ A **thread** is a view of a tag over time. It follows one [tag](story-model.md#t
 
 There are two views of threads, each with a tab of its own, side by side. **Threads** has a lane for each tag, and answers what becomes of it. **Encounters** draws each tag as a line, and answers who meets whom, and when. All that is said here of the list of tags and of selecting scenes goes for both.
 
-**What is chosen in one of them is there in the other:** the tags that show and their order, "Tag kind", the words in the search of the list, the tag that is picked out, and the selected scenes. On arrival each of these can be seen without opening anything: the name of the tag is pressed in the list, selected scenes have their ring, "Tag kind" says what it shows, and the line of the [filter](common-rules.md#how-things-fade) stands above the view. None of it is only a colour.
+**What is chosen in one of them is there in the other:** the tags that show and their order, "Tag kind", the words in the search of the list, the tag that is picked out, and the selected scenes. On arrival each of these can be seen without opening anything: the name of the tag is pressed in the list, selected scenes have their ring, the numbers of both are in the [list of what is selected](#what-is-selected) or on its button, "Tag kind" says what it shows, and the line of the [filter](common-rules.md#how-things-fade) stands above the view. None of it is only a colour.
 
-Both always cover the whole story, also when only some chapters are chosen, and say so.
+Both always cover the whole story, also when only some chapters are chosen, and say so then.
+
+**The chart begins right below the chapters.** There is no row of tools, and a screen reader alone gets the name of the view as a heading. What is selected is in a [list over the chart](#what-is-selected). **Why:** a writer comes here to see who is where and who meets whom, and a row that is mostly empty pushes that down.
 
 ## The places in a thread
 
@@ -80,6 +82,17 @@ In both views scenes are [selected and opened as in every view](common-rules.md#
 - `Tab` stops once in each lane, and once in Encounters. When a menu or window closes, the focus is back in the same lane.
 - The other view shows the same scenes, so the selection stays when the author goes there.
 - `Escape` closes the pop-up of a dot first, and then clears the selection.
+
+## What is selected
+
+A panel "Selected" lies over the lower right of the chart, and along the bottom of a page narrower than 760 pixels. It opens with the first thing that is selected, without taking the focus, and goes when nothing is.
+
+- **"Scenes (3)"** has the selected scenes below each other, in the order of the story, each with its colour, its whole title and "Deselect". **"Tags (1)"** has the tag that is picked out, in the same way. A group without anything doesn't show. A long list scrolls in the panel.
+- **"Deselect"** takes one out and changes nothing else. The focus goes to the next one, or to the panel when the list was the last of its group. When nothing is left, it goes to that scene or tag on the page.
+- **"Scene actions"** opens the scene menu for the selected scenes. **"Clear selection"** lets go of the scenes and the tag. `Escape` in the chart lets go of the scenes, as everywhere.
+- **"×", or `Escape` in the panel, puts it away. The selection stays.** From then on it stays away, also for another selection, in the other view and after a refresh, until the author opens it again with **"3 scenes, 1 tag selected"**. That button stands at the bottom left with "Scene actions" while something is selected, and always has the numbers of now. This device remembers the choice.
+- **The chart never moves for it.** The panel lies over the chart, and the page has room for it below the end of the chart, so that everything can be scrolled clear of it.
+- A screen reader is told the numbers when they change, such as "3 scenes, 1 tag selected", and at the end "Nothing is selected."
 
 ## Clearing
 

@@ -99,7 +99,7 @@ test("in Threads a scene is selected in every lane, and the keys stay in theirs"
   await clock[1].click();
   await expectSelected(shoe, [false, false, true, false]);
   await expectSelected(clock, [false, true, false]);
-  await expect(about(page)).toContainText("Rose");
+  await expect(button(page, "Deselect Rose")).toBeVisible();
   await expect(editTitle(page)).toHaveCount(0);
   await expectAccessible(page);
 
@@ -190,13 +190,14 @@ test("the scene menu opens in both views, and gives the focus back", async ({ pa
   await expect(dot(page, "Snow")).toBeFocused();
 });
 
-test("the row above Threads has the scene and its actions, and no other buttons", async ({
+test("Threads has no row of tools, and the actions of a scene come with the selection", async ({
   page,
 }) => {
   await openScenes(page, tagged());
   await button(page, "Stamps").click();
   await page.getByRole("tab", { name: "Threads" }).click();
-  await expect(about(page).getByRole("button")).toHaveText(["Scene actions"]);
+  await expect(about(page)).toHaveCount(0);
+  await expect(button(page, "Scene actions")).toHaveCount(0);
   // A window from another view closes too, and the focus stays on the page.
   const stamps = page.getByRole("region", { name: "Stamps", exact: true });
   await stamps.getByRole("button", { name: "Close Stamps", exact: true }).click();
@@ -204,8 +205,6 @@ test("the row above Threads has the scene and its actions, and no other buttons"
   await expect(page.getByRole("tab", { name: "Threads" })).toBeFocused();
 
   await box(page, "Clock", "Rose").click();
-  await expect(about(page)).toContainText("Rose");
-  await expect(about(page).getByRole("button")).toHaveCount(2);
   await button(page, "Scene actions").press("Enter");
   await item(page, "Jotter").press("Enter");
   await jotter(page).getByRole("button", { name: "Add note on Rose" }).press("Enter");
