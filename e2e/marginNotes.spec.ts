@@ -25,7 +25,7 @@ function example(): Story {
   };
   return {
     ...newStory("Cinderella"),
-    chapters: [{ id: "cball", title: "The palace", color: null, notes: "" }],
+    chapters: [{ id: "cball", title: "The palace", color: null }],
     scenes: [
       { ...rest, id: "sflight", title: "The flight", precis: PRECIS, text: TEXT },
       { ...rest, id: "ssearch", title: "The search", precis: "", text: "<p>He looks.</p>" },

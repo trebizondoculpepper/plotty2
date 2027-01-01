@@ -6,7 +6,7 @@ There are three sizes of the same editor:
 
 - The **page** is for the main text of a scene. It has every tool, and its passages can have notes.
 - **Paper** is for the précis and the main text of a scene on the page of [Text](text.md#writing). It has the tools of the note field or of the page, but only while it has the focus, and no lines or frame of its own.
-- A **note field** is for the précis, Jotter notes, the words of ideas and comments. It has B, I, U, the two lists, the text colour and Clear in a small bar of its own. Formatting and pasting work the same. It has no smart quotes. Only in the précis can passages have notes.
+- A **note field** is for the précis, the notes in the Jotter, the words of ideas and comments. It has B, I, U, the two lists, the text colour and Clear in a small bar of its own. Formatting and pasting work the same. It has no smart quotes. Only in the précis can passages have notes.
 
 ## Tools
 

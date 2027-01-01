@@ -272,7 +272,7 @@ A way of looking at one chapter's scenes at a time. The circle of the book stays
 
 - Above each wheel: the chapter's title, "⋯" for its [menu](page-frame.md#chapter-menu), a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Each has one [ring with marks](#turning) too, which turns all of it. Turning one doesn't turn the others.
 - Double-clicking the title opens the [Chapter Inspector](page-frame.md#chapter-inspector).
-- "Jotter" opens the Jotter on that chapter. "●" before the word means that the chapter has notes.
+- "Jotter" opens the Jotter on that chapter. "●" before the word means that the chapter has notes that aren't resolved.
 - "Arrangement" in the [Wheel settings](#tools) has two choices. "Wrap" puts the wheels in rows. "Continuum" puts them in one line that scrolls sideways.
 - **The scenes of a chapter share its whole circle,** equally or by the chosen [size](#scene-size), in story order from the top. So these wheels don't use the places on the big wheel.
 - **Unplaced scenes are in no chapter.** They stand together above the wheels, whichever chapters are chosen, and belong to none of them.

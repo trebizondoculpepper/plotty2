@@ -152,6 +152,19 @@ test("a save that fails stays on the page, and can be tried again or downloaded"
   expect(await versions(page)).toEqual(["Cinder"]);
 });
 
+test("a save takes along the title of a chapter that is being typed", async ({ page }) => {
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await choosePlace(page, "Off");
+  await button(page, "Add a chapter").click();
+  await page.keyboard.type("Arrival");
+  await page.keyboard.press("ControlOrMeta+s");
+  await expectSaid(page, "Saved “Cinder”");
+  await page.reload();
+  await expectTitle(page, "Cinder");
+  await expect(page.getByText("Arrival. Double-click for the Chapter Inspector")).toHaveCount(1);
+});
+
 test("the error of a save goes with its story, since its buttons are about the open one", async ({
   page,
 }) => {

@@ -64,7 +64,7 @@ export function moveChapter(story: Story, id: string, spot: ChapterPlace): Story
     return { ok: true, story, thing };
   }
   if (moved.chapters.length > 0) return { ok: true, story: moved, thing };
-  const chapters = [{ id: freshId(story), title: firstTitle(story.kind), color: null, notes: "" }];
+  const chapters = [{ id: freshId(story), title: firstTitle(story.kind), color: null }];
   return { ok: true, story: { ...moved, chapters }, thing };
 }
 
@@ -101,7 +101,6 @@ export function splitChapterAt(
     id: freshId(story),
     title: `New ${divisionOf(story).one}`,
     color: null,
-    notes: "",
   };
   const moved = new Set(own.slice(at));
   const after = story[part].findIndex(({ id }) => id === scene.chapter) + 1;
@@ -117,7 +116,7 @@ export function splitChapterAt(
 }
 
 /**
- * Deletes a chapter with its title, colour and notes. Its scenes stay, behind those that are in no
+ * Deletes a chapter with its title and colour. Its scenes and ideas stay, the scenes behind those that are in no
  * chapter already. The book keeps its last chapter.
  */
 export function deleteChapter(story: Story, id: string): StoryEdit<Chapter, "missing" | "last"> {

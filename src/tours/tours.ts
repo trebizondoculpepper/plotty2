@@ -33,6 +33,18 @@ export const TOURS: readonly Tour[] = [
   },
   {
     view: null,
+    name: "Jotter",
+    messages: [
+      {
+        id: "jotter-notes",
+        target: "[data-window='jotter'] [data-adds-note]",
+        words:
+          "Each note in the Jotter is an idea of its own now, and is in Ideas too. “Add note” begins another. “Resolve” marks it as done, and “Unlink” takes it off this list and keeps the idea.",
+      },
+    ],
+  },
+  {
+    view: null,
     name: "Inspectors",
     messages: [
       {

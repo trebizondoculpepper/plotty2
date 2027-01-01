@@ -33,7 +33,7 @@ It is the [editor of the Scene Inspector](writing-text.md) without its paper, so
 
 - the start or the end of this scene, the end of the previous scene, or the start of the next one. Those are the placed scenes in story order, also across chapters;
 - a new scene right after this one, or a new unplaced scene, which has the words as its main text;
-- the [Jotter](finding.md#jotter) notes on this scene, for what is cut. They come below what is there;
+- a new note on this scene in the [Jotter](finding.md#each-note-is-an-idea), for what is cut;
 - another scene, chosen by chapter and scene, at the start or the end of its text.
 
 A place where the words can't go is off and says why, such as "This is the first scene" or "They are there already".

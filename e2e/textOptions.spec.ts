@@ -16,7 +16,6 @@ const plain = (id: string, words: Partial<Scene>): Scene => ({
   prompt: "",
   precis: "",
   text: "",
-  notes: "",
   tags: [],
   color: null,
   stamps: [],

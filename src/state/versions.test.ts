@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { addPicture } from "../model/pictures.ts";
 import { newStory, renameStory, type Story } from "../model/story.ts";
 import { addTag } from "../model/tags.ts";
-import { readCopies } from "../storage/copies.ts";
+import { keepCopy, readCopies } from "../storage/copies.ts";
 import { readStory } from "../storage/readStory.ts";
 import { lastVersions } from "../storage/versions.ts";
 import { changeStory, undo, type History } from "./history.ts";
@@ -247,6 +247,20 @@ test("Undo back to what was saved counts as no change, also after the page opene
   expect(versionOf(again.autosave)).toEqual({ at, isNow: true });
   await pass();
   expect(versionOf((await openStory()).autosave)).toEqual({ at, isNow: true });
+});
+
+test("a story stays saved when a page of notes from an older Plotty becomes an idea", async () => {
+  const { autosave } = await begin("Cinder");
+  const at = Date.now();
+  await autosave.saveVersion();
+  await pass();
+  const [copy] = await readCopies();
+  const file = copy.file.replace('title: "Cinder",', 'title: "Cinder",\n  notes: "<p>Ask Jo</p>",');
+  expect(file).not.toBe(copy.file);
+  await keepCopy({ ...copy, savedAt: copy.savedAt + 1, file }, copy.mark);
+  const again = await openStory();
+  expect(again.story.ideas.map(({ text }) => text)).toEqual(["<p>Ask Jo</p>"]);
+  expect(versionOf(again.autosave)).toEqual({ at, isNow: true });
 });
 
 test("a version counts as saved though its copy doesn't say so yet", async () => {

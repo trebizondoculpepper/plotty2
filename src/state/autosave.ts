@@ -317,6 +317,9 @@ async function versionIn(
   const last = await lastVersion(copy.id).catch(() => "unknown" as const);
   if (last === "unknown") return saidOf(copy, stories[at]);
   if (!last) return null;
+  // Another Plotty can have written the same story in other words.
+  if (copy.version?.at === last.savedAt && copy.version.isNow)
+    return { at: last.savedAt, story: stories[at] };
   const isIt = (story: Story | undefined) =>
     story !== undefined && isSame(last, { file: writeStory(story, true), images: imagesOf(story) });
   const story = [stories[at], stories[at + (copy.version?.away ?? 0)]].find(isIt) ?? null;

@@ -49,7 +49,6 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
       parts: [
         ["title", "title"],
         ["color", "colour"],
-        ["notes", "notes"],
       ],
     }),
     changesOf<Scene>(before, after, manner, {
@@ -61,7 +60,6 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
         ["color", "colour"],
         ["precis", "précis"],
         ["text", "main text"],
-        ["notes", "notes"],
         ["tags", "tags"],
         ["stamps", "stamps"],
         ["importance", "importance"],
@@ -110,7 +108,7 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
   const said = [
     ...(before.title === after.title ? [] : ["The title of the story changed."]),
     ...(before.synopsis === after.synopsis ? [] : ["The synopsis of the story changed."]),
-    ...(before.kind === after.kind && before.notes === after.notes && before.hub === after.hub
+    ...(before.kind === after.kind && before.hub === after.hub
       ? []
       : ["The settings of the story changed."]),
     ...(before.guide === after.guide ? [] : [`Story structure guidance is ${guideName(after)}.`]),

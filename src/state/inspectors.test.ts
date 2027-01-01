@@ -338,29 +338,29 @@ describe("when the story changes", () => {
 });
 
 describe("a draft of a chapter", () => {
-  const edited = (story: Story, chapter: Chapter, notes: string) => {
-    const done = editChapter(story, chapter.id, { notes });
+  const edited = (story: Story, chapter: Chapter, title: string) => {
+    const done = editChapter(story, chapter.id, { title });
     if (!done.ok) throw new Error(String(done.problem));
     return done.thing;
   };
 
   test("holds only what was changed", () => {
     const { chapter } = begin();
-    const draft = drafted(drafted({}, chapter, "title", "Gale"), chapter, "notes", "<p>Loud</p>");
-    expect(Object.keys(draft)).toEqual(["title", "notes"]);
-    expect(Object.keys(drafted(draft, chapter, "title", "Storm"))).toEqual(["notes"]);
+    const draft = drafted(drafted({}, chapter, "title", "Gale"), chapter, "color", "#aa0000");
+    expect(Object.keys(draft)).toEqual(["title", "color"]);
+    expect(Object.keys(drafted(draft, chapter, "title", "Storm"))).toEqual(["color"]);
   });
 
   test("says when the same field has changed elsewhere, until that is taken", () => {
     const { story, chapter } = begin();
-    const draft = drafted({}, chapter, "notes", "<p>Mine</p>");
-    expect(isOvertaken(draft, chapter, "notes")).toBe(false);
-    const now = edited(story, chapter, "<p>Theirs</p>");
-    expect(isOvertaken(draft, now, "notes")).toBe(true);
-    expect(isOvertaken(draft, now, "title")).toBe(false);
-    const more = drafted(draft, now, "notes", "<p>Mine too</p>");
-    expect(isOvertaken(more, now, "notes")).toBe(true);
-    expect(drafted(more, now, "notes", now.notes)).toEqual({});
+    const draft = drafted({}, chapter, "title", "Mine");
+    expect(isOvertaken(draft, chapter, "title")).toBe(false);
+    const now = edited(story, chapter, "Theirs");
+    expect(isOvertaken(draft, now, "title")).toBe(true);
+    expect(isOvertaken(draft, now, "color")).toBe(false);
+    const more = drafted(draft, now, "title", "Mine too");
+    expect(isOvertaken(more, now, "title")).toBe(true);
+    expect(drafted(more, now, "title", now.title)).toEqual({});
   });
 });
 
@@ -391,12 +391,12 @@ test("the notes of a new one show as they were chosen last, and a note from a li
 
 test("words that were put back are unsaved work when the chapter has others by now", () => {
   const { story, chapter } = begin();
-  let draft = drafted({}, chapter, "notes", "Wind");
+  let draft = drafted({}, chapter, "title", "Wind");
   const later = changed(story, (now) => ({
     ...now,
-    chapters: now.chapters.map((each) => ({ ...each, notes: "Rain" })),
+    chapters: now.chapters.map((each) => ({ ...each, title: "Rain" })),
   }));
-  draft = drafted(draft, later.chapters[0], "notes", chapter.notes);
+  draft = drafted(draft, later.chapters[0], "title", chapter.title);
   const all = setInspector(inspect([], later, "chapter", chapter.id, { from }), 1, { draft });
   expect(isUnsaved(all[0], later)).toBe(true);
   const less = changed(later, (now) => ({ ...now, chapters: [] }));

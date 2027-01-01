@@ -104,6 +104,7 @@ interface Story {
   pictures?: Picture[];
   /** Those that stand for their scene, at most one for each scene. */
   scenePictures?: Picture[];
+  /** Only in older files: see "Pages of notes". */
   notes?: RichText;
   hub?: Hub;
   /** Guidance is off when left out. */
@@ -123,6 +124,7 @@ interface Story {
 interface Chapter {
   title: string;
   color?: Color;
+  /** Only in older files. */
   notes?: RichText;
 }
 
@@ -178,6 +180,7 @@ interface Scene {
   angle?: number;
   precis?: RichText;
   text?: RichText;
+  /** Only in older files. */
   notes?: RichText;
   tags?: TagLink[];
 }
@@ -276,6 +279,15 @@ About some of them:
 - **`drawing`** is described in [Ideas](ideas.md#how-a-drawing-is-saved).
 - **`stamp` of a tag** says which of the six [stamps](story-model.md#utility-tags-are-stamps) it is. A tag without it can be a stamp too, since only its type decides that. An older version of the app leaves `stamp` and `words` out and says so.
 - **`fix`, `keep` and `rewrite`** are the stamps for something to fix, a tick and a rewrite. `{ words: … }` is the one with the writer's own words.
+
+### Pages of notes
+
+An older version of the app kept one page of `notes` on the book, on each chapter and on each scene. The app still reads them, and no longer writes them.
+
+- **Each page with words becomes one [idea](finding.md#each-note-is-an-idea)** that `belongsTo` what it was about, with its format. A page without words becomes nothing.
+- **The idea's name says which page it was,** such as `idea_m1_jotter` or `idea_book_jotter`. So reading the same file again gives the same idea. Once the story is saved, the file has the idea and no page, and nothing is made twice.
+- **The file that was opened stays as it was,** until the author saves over it.
+- **An older version of the app** opens a new file and shows these notes as ideas. Its Jotter is empty then. What is written there gives the file a page again, which becomes another idea beside the first.
 
 ## Saving
 

@@ -12,17 +12,16 @@ The results show while the author types. Capitals don't matter, and signs are on
 
 The results are in groups, in this order. In a group they are in the order of the story, and commands in that of the page.
 
-| Group    | What it finds                                                                              | Where a result leads                                                                                                  |
-| -------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Scenes   | Titles, précis, the words of stamps, and prompts that the app didn't write                 | The field in [the Scene Inspector](shared-windows.md#scene-inspector)                                                 |
-| Text     | The main texts                                                                             | "Main text" in the Scene Inspector, which opens if it is folded                                                       |
-| Chapters | Titles. In a play the group is "Acts"                                                      | The tab of the chapter, which gets the focus and isn't chosen. One that is unplaced opens its Inspector, on the title |
-| Tags     | Names, each other name, descriptions and notes of tags, and their roles in scenes          | The field in the [library](tags.md#by-tag), or in the Scene Inspector                                                 |
-| Ideas    | Ideas, also resolved ones and their passages, and the words on links                       | The card in [Ideas](ideas.md), or its place in Resolved                                                               |
-| Notes    | [Notes on passages](writing-text.md#a-note-on-a-passage-becomes-an-idea), and the passages | The note or its passage, in the list of notes in the Scene Inspector                                                  |
-| Jotter   | The notes on scenes, on chapters and on the whole book                                     | The [Jotter](#jotter), on that page                                                                                   |
-| Story    | The title and the synopsis                                                                 | The page [Setup](story-page.md)                                                                                       |
-| Commands | [What Plotty can do](#commands)                                                            | It is done, or what it opens has the focus                                                                            |
+| Group    | What it finds                                                                                                       | Where a result leads                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Scenes   | Titles, précis, the words of stamps, and prompts that the app didn't write                                          | The field in [the Scene Inspector](shared-windows.md#scene-inspector)                                                 |
+| Text     | The main texts                                                                                                      | "Main text" in the Scene Inspector, which opens if it is folded                                                       |
+| Chapters | Titles. In a play the group is "Acts"                                                                               | The tab of the chapter, which gets the focus and isn't chosen. One that is unplaced opens its Inspector, on the title |
+| Tags     | Names, each other name, descriptions and notes of tags, and their roles in scenes                                   | The field in the [library](tags.md#by-tag), or in the Scene Inspector                                                 |
+| Ideas    | Ideas, among them the notes in the [Jotter](#jotter), also resolved ones and their passages, and the words on links | The card in [Ideas](ideas.md), or its place in Resolved                                                               |
+| Notes    | [Notes on passages](writing-text.md#a-note-on-a-passage-becomes-an-idea), and the passages                          | The note or its passage, in the list of notes in the Scene Inspector                                                  |
+| Story    | The title and the synopsis                                                                                          | The page [Setup](story-page.md)                                                                                       |
+| Commands | [What Plotty can do](#commands)                                                                                     | It is done, or what it opens has the focus                                                                            |
 
 A prompt is found only while the scene has no précis, since it doesn't show otherwise. The words in the hub of the wheel and in sketches aren't searched.
 
@@ -99,7 +98,25 @@ A tab that doesn't apply is off and says why:
 
 Clicking a tab that is off says why, for 3 seconds. "Jotter" on a [chapter's wheel](wheel.md) opens the window at that chapter, also when a scene was clicked, and opens it again if it was collapsed.
 
-Below the tabs is the name of the scene or chapter, or the story's title or "Whole book". The rest is a [note field](writing-text.md) that says "Jot something down..." and is saved as it is typed.
+Below the tabs is the name of the scene or chapter, or the story's title or "Whole book". Then come the [notes](#each-note-is-an-idea).
+
+### Each note is an idea
+
+The Jotter lists every [idea](ideas.md) that is linked directly to the scene, the chapter or the book, whichever way it was linked, in the order in which they were made. Notes on passages aren't among them, unless they are linked directly too.
+
+- **A note is a [note field](writing-text.md),** and each key is kept at once. It is the same idea in Ideas, with the same words.
+- **"Add note"** opens an empty field below the others, which says "Jot something down...". "Save" makes one idea of the type Event, without a place on the board, and links it, which is one step for Undo. The note has the focus then. "Cancel" makes nothing, and neither does "Save" without words.
+- **A new note that isn't saved waits** while the Jotter shows something else or is closed, for as long as the page is open. It waits for its own story when another one opens, and Undo leads back to it. The browser asks before the page closes with it. The keys of ["Save story"](page-frame.md#save-story) save it first.
+- **"Resolve"** marks the note "Resolved". It stays in the list, where it can be read, and "Reopen" lets the author write in it again. In Ideas it goes to [Resolved](ideas.md#resolved).
+- **"Unlink"** ends the link with this scene, this chapter or the book, and no other. The idea stays.
+
+**Why ideas:** a thought about a scene can grow, get tags and links, and go on the board, without being written twice.
+
+The card of a scene in [Detail](scenes.md) has the same list.
+
+### Pages of older versions
+
+Until 1 January 2027 a scene, a chapter and the book each had one page of notes. When a story with such pages opens, each page with words becomes one idea, with its formatting and colours, and is linked to what it was about. That holds for story files, for copies in the browser and for the steps of Undo. [The story file](story-file.md#pages-of-notes) says how it is read.
 
 ### The window
 
@@ -107,7 +124,7 @@ It starts at 310 by 330 pixels, near the bottom left. It is dragged by its title
 
 ### Links
 
-Under a scene's Jotter notes on its card, and under notes on passages, the web addresses in the text are listed. Each opens in a new tab, without telling the other site where it came from.
+Under each note in the Jotter, also on the card of a scene, and under notes on passages, the web addresses in the text are listed. Each opens in a new tab, without telling the other site where it came from.
 
 - Only `http://` and `https://` count. An address ends at a space, `<`, `>`, a quote, `)` or `]`. `. , ; : ! ?` at its end are left out. Each address is listed once.
 - It is shown without `https://` and `www.`, and cut with "…" when longer than 38 characters.

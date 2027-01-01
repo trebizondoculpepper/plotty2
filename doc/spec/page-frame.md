@@ -322,13 +322,12 @@ The items are always in this order. What can't be done now is off: the first cha
 
 ### Chapter Inspector
 
-In a play it is the "Act Inspector". An [Inspector](common-rules.md#inspectors) with what belongs to one chapter: its title, its [notes](finding.md#jotter), which are those of the Jotter, and its [colour](shared-windows.md#colours).
+In a play it is the "Act Inspector". An [Inspector](common-rules.md#inspectors) with what belongs to one chapter: its title, its [colour](shared-windows.md#colours) and its linked ideas.
 
 - It opens with "Chapter Inspector" in the [menu](#chapter-menu), and with a double click on the heading of a chapter in Scenes, or on its band or heading on the wheel. Over these the pointer shows "The storm. Double-click for the Chapter Inspector".
 - Its heading says which chapter it is, such as "Chapter 3 — The storm", or "Act 3 — The storm" in a play. The number follows the order of the story and can't be typed. Without a title, or with one that says the same, the heading is only "Chapter 3". The name of the window begins with "Chapter Inspector:", which a screen reader hears.
 - It opens [in a dock at the right](common-rules.md#inspectors). Nothing changes until it is saved: "Save", or `Return` in the title, keeps everything as one step for Undo. "Cancel" changes nothing. Until then the changes [wait](common-rules.md#inspectors), also while something else is done.
-- Colours of words in the notes stay, and are changed in the Jotter.
-- "[Linked ideas](ideas.md#linked-ideas)" has those that are linked directly to the chapter, and not those of its scenes. Linking and unlinking doesn't wait for "Save".
+- "[Linked ideas](ideas.md#linked-ideas)" has those that are linked directly to the chapter, which are its notes in the [Jotter](finding.md#each-note-is-an-idea), and not those of its scenes. Linking and unlinking doesn't wait for "Save".
 
 ### Deleting a chapter
 
@@ -337,7 +336,7 @@ In a play it is the "Act Inspector". An [Inspector](common-rules.md#inspectors) 
 A dialog "Delete “title”?" says so. One without a title is named by where it is: "Delete the untitled chapter 2?", or "Delete the untitled unplaced chapter 1?".
 
 - "Its 5 scenes stay, with everything in them, and go to the end of “Unplaced”.", or "This chapter has no scenes."
-- "This removes its title and its colour.", with "its notes in the Jotter" and "its pictures" if the chapter itself has any.
+- "This removes its title and its colour.", with "its pictures" if the chapter itself has any.
 - "Undo brings the chapter back. Once this page is closed or reloaded, it can only do that if autosave is on."
 - "Cancel" and "Delete chapter". No name has to be typed. **Why:** nothing that was written in a scene is lost.
 
@@ -416,6 +415,7 @@ Messages that explain the parts of the page, one at a time and each once. Every 
 | Text                  | "Click below a scene’s title and write its text right here. The tools for bold, lists and notes show while you write."                                                                           | The first main text on the page                               |
 | Text                  | "This is a note on the words with the same number. Click it to write in it, or click the highlighted words to find it. It shows in Ideas too."                                                   | The first [note in the margin](text.md#notes-in-the-margin)   |
 | Notes                 | "Each note is an idea too, and has a card in Ideas. Click a highlight to find its note, or the words of a note to find its passage. With “Link existing idea…” one idea is the note on several." | The first note of a scene                                     |
+| Jotter                | "Each note in the Jotter is an idea of its own now, and is in Ideas too. “Add note” begins another. “Resolve” marks it as done, and “Unlink” takes it off this list and keeps the idea."         | "Add note", in the open Jotter                                |
 | Inspectors            | "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays."                                            | The first [Inspector](common-rules.md#inspectors)             |
 | Setup                 | "“Save story” keeps the story as it is now, and nothing that you change later touches that. It is in the menu too, or press Ctrl+S, on a Mac ⌘S. Autosave goes on beside it."                    | "Save story" in Setup                                         |
 | Undo                  | "Every step can still be undone, also those from before you closed Plotty. “Undo” is in this menu, or press Ctrl+Z, on a Mac ⌘Z. “History” lists what you did."                                  | "Menu", in a story that opened with steps of an earlier visit |

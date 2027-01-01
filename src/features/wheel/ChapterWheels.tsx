@@ -223,7 +223,6 @@ interface ChapterWheelProps extends Pick<ViewProps, "story" | "current" | "onJot
 function ChapterWheel(props: ChapterWheelProps) {
   const { story, current, chapter, size, selecting, colors, faded, measure, onSpots } = props;
   const { previews, turn, onTurn } = props;
-  const hasNotes = chapter.notes !== "";
   const { selected, sceneProps } = selecting;
   const title = chapterTitle(chapter, story);
   const scenes = new Map(story.scenes.map((scene) => [scene.id, scene]));
@@ -232,6 +231,7 @@ function ChapterWheel(props: ChapterWheelProps) {
   const top = scenes.get(topId ?? "");
   const degrees = Math.round(turn) % 360;
   const { counts } = useContext(IdeaLightsContext);
+  const hasNotes = counts.has(chapter.id);
   const ring = wedges.map(({ scene, ...arc }) => {
     const place = turned(drawn(arc), turn);
     const own = scenes.get(scene);

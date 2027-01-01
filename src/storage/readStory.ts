@@ -33,6 +33,7 @@ import { nearestIntensity } from "../model/tagLinks.ts";
 import { differentNames, firstSymbol } from "../model/tags.ts";
 import { FIRST_TAG_TYPE, TAG_TYPE_IDS, TAG_TYPES, type TagTypeId } from "../model/tagTypes.ts";
 import { readDefinitions, type Definition, type Field, type Value } from "./definitions.ts";
+import { ideasOfPages, type OldPage } from "./oldPages.ts";
 import { FORMAT, TYPE_NAMES, type Kind } from "./writeStory.ts";
 
 /** The image of a picture, for a copy that keeps the images beside the text. */
@@ -106,6 +107,9 @@ class Reader {
 
   /** The id of the tag that is the stamp with words. Tags are read before scenes. */
   private textStamp: string | undefined;
+
+  /** What an older version of the app kept as pages of notes. */
+  private readonly pages: OldPage[] = [];
 
   private readonly images: readonly StoredImage[];
 
@@ -185,6 +189,7 @@ class Reader {
     const placed = this.named("chapter", fields.get("chapters"));
     const unplaced = this.named("chapter", fields.get("unplacedChapters"), placed);
     const book = [...placed, ...this.unlisted("chapter", [...placed, ...unplaced])];
+    this.page(fields, WHOLE_BOOK);
     const story: Story = {
       title: this.text(fields, "title", line),
       kind,
@@ -199,7 +204,6 @@ class Reader {
         this.pictures(this.listed("picture", fields.get("pictures"))),
         fields.get("scenePictures"),
       ),
-      notes: this.richText(fields, "notes"),
       hub: this.hub(fields.get("hub")),
       guide: this.oneOf(fields.get("guide"), GUIDE_IDS, "Guidance is off.") ?? null,
     };
@@ -207,7 +211,8 @@ class Reader {
     const onlyUnplaced = story.scenes.map((scene) =>
       scene.angle !== null && isPlaced(scene) ? { ...scene, angle: null } : scene,
     );
-    const clean: Story = { ...story, scenes: onlyUnplaced };
+    const ideas = [...story.ideas, ...ideasOfPages(this.pages, this.ids)];
+    const clean: Story = { ...story, scenes: onlyUnplaced, ideas };
     const mistakes = this.mistakes.sort((a, b) => a.line - b.line);
     return { ok: true, story: clean, mistakes };
   }
@@ -217,7 +222,7 @@ class Reader {
       const { many } = divisionOf({ kind });
       this.note(line, `The story has no ${many}.`, "It has one now.");
       const taken = [...this.things.values()].map(({ id }) => id);
-      return [{ id: newId(taken), title: firstTitle(kind), color: null, notes: "" }];
+      return [{ id: newId(taken), title: firstTitle(kind), color: null }];
     }
     return this.chapters(things);
   }
@@ -225,11 +230,11 @@ class Reader {
   private chapters(things: readonly Thing[]): readonly Chapter[] {
     return things.map(({ id, definition }) => {
       const fields = this.fieldsOf(definition.value, definition.name, ["title", "color", "notes"]);
+      this.page(fields, { kind: "chapter", id });
       return {
         id,
         title: this.text(fields, "title", definition.line),
         color: this.color(fields, "It has none."),
-        notes: this.richText(fields, "notes"),
       };
     });
   }
@@ -311,6 +316,7 @@ class Reader {
       "target",
       "angle",
     ]);
+    this.page(fields, { kind: "scene", id });
     const chapter = fields.get("chapter");
     const tags: TagLink[] = [];
     for (const entry of this.entries(fields.get("tags"))) {
@@ -331,13 +337,16 @@ class Reader {
       color: this.color(fields, "It has the one of its place."),
       precis: this.richText(fields, "precis", definition.name),
       text: this.richText(fields, "text", definition.name),
-      notes: this.richText(fields, "notes"),
       tags,
       stamps: this.stamps(fields.get("stamps")),
       importance: this.importance(fields.get("importance")),
       target: this.target(fields.get("target")),
       angle: this.angle(fields.get("angle")),
     };
+  }
+
+  private page(fields: ReadonlyMap<string, Field>, link: Belonging): void {
+    this.pages.push({ link, notes: this.richText(fields, "notes") });
   }
 
   private importance(field: Field | undefined): Importance {

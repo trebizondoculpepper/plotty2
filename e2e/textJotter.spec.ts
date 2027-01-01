@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseChapters } from "./chapterBar.ts";
+import { jotter, notesIn, withNotes } from "./jotterNotes.ts";
 import { openKept } from "./open.ts";
 
 const SCENES = 60;
@@ -16,7 +17,6 @@ function long(): Story {
     prompt: "",
     precis: "<p>In short.</p>",
     text: words,
-    notes: `<p>Note on ${at}</p>`,
     tags: [],
     color: null,
     stamps: [],
@@ -26,18 +26,21 @@ function long(): Story {
   });
   const chapter = (id: string, title: string) => ({
     ...{ id, title, color: null },
-    notes: `<p>Note on ${title}</p>`,
   });
-  return {
+  const story: Story = {
     ...newStory("Cinder"),
-    notes: "<p>Note on the book</p>",
     chapters: [chapter("c1", "Arrival"), chapter("c2", "Storm")],
     scenes: Array.from({ length: SCENES }, (_, i) => scene(i + 1)),
   };
+  return withNotes(story, {
+    book: "<p>Note on the book</p>",
+    c1: "<p>Note on Arrival</p>",
+    c2: "<p>Note on Storm</p>",
+    ...Object.fromEntries(story.scenes.map(({ id }) => [id, `<p>Note on ${id.slice(1)}</p>`])),
+  });
 }
 
-const jotter = (page: Page) => page.getByRole("region", { name: "Jotter", exact: true });
-const notes = (page: Page) => jotter(page).getByRole("textbox", { name: "Jotter notes" });
+const notes = (page: Page) => notesIn(jotter(page));
 const pageTab = (page: Page, name: string) =>
   jotter(page).getByRole("button", { name, exact: true });
 const inText = (page: Page, at: number) => page.locator(`[data-reads="s${at}"]`);

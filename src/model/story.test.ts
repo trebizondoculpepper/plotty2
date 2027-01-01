@@ -19,14 +19,13 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
     title: "Cinder",
     kind: "novel",
     synopsis: "",
-    chapters: [{ id: story.chapters[0].id, title: "Chapter 1", color: null, notes: "" }],
+    chapters: [{ id: story.chapters[0].id, title: "Chapter 1", color: null }],
     unplacedChapters: [],
     scenes: [],
     tags: [],
     ideas: [],
     links: [],
     pictures: [],
-    notes: "",
     hub: FIRST_HUB,
     guide: null,
   });
@@ -37,7 +36,7 @@ test("a blank story has one chapter, no scenes and the built-in types", () => {
 test("a new chapter goes at the end, without scenes", () => {
   const before = done(addScene(newStory(), null)).story;
   const { story, thing } = addChapter(before, { title: "The Ball" });
-  expect(thing).toEqual({ id: thing.id, title: "The Ball", color: null, notes: "" });
+  expect(thing).toEqual({ id: thing.id, title: "The Ball", color: null });
   expect(story.chapters.map(({ title }) => title)).toEqual(["Chapter 1", "The Ball"]);
   expect(story.scenes).toEqual(before.scenes);
   expect(addChapter(before).thing.title).toBe("");
@@ -53,7 +52,6 @@ test("a new scene has a title and a prompt, and nothing else", () => {
     prompt: "What change turns the plot?",
     precis: "",
     text: "",
-    notes: "",
     tags: [],
     color: null,
     stamps: [],
@@ -79,7 +77,7 @@ test("a scene can't be put in a chapter that the story doesn't have", () => {
 
 test("editing a scene keeps its id, its chapter, its place and its other words", () => {
   const start = newStory();
-  const first = done(addScene(start, firstChapter(start), { title: "The Gift", notes: "early" }));
+  const first = done(addScene(start, firstChapter(start), { title: "The Gift", text: "early" }));
   const second = done(addScene(first.story, null));
   const written = done(editScene(second.story, first.thing.id, { precis: "<p>Slippers.</p>" }));
   const renamed = done(editScene(written.story, first.thing.id, { title: "", prompt: "Why?" }));
@@ -102,18 +100,13 @@ test("the précis and the main text are kept apart", () => {
 });
 
 test("editing a chapter keeps its id, its place and its scenes", () => {
-  const { story } = addChapter(newStory(), { title: "The Ball", notes: "loud" });
+  const { story } = addChapter(newStory(), { title: "The Ball" });
   const id = firstChapter(story);
   const withScene = done(addScene(story, id));
   const edited = done(editChapter(withScene.story, id, { title: "At Home" }));
-  expect(edited.story.chapters).toEqual([
-    { id, title: "At Home", color: null, notes: "" },
-    story.chapters[1],
-  ]);
+  expect(edited.story.chapters).toEqual([{ id, title: "At Home", color: null }, story.chapters[1]]);
   expect(edited.story.scenes).toEqual([withScene.thing]);
-  expect(done(editChapter(story, story.chapters[1].id, { notes: "" })).thing.title).toBe(
-    "The Ball",
-  );
+  expect(done(editChapter(story, story.chapters[1].id, {})).thing.title).toBe("The Ball");
 });
 
 test("an edit can't change an id or the chapter of a scene", () => {

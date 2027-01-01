@@ -1,3 +1,4 @@
+import { addNoteOn } from "./ideas.ts";
 import { withoutHighlight } from "./passages.ts";
 import { addSceneAt } from "./sceneOrder.ts";
 import { replace, type RichText, type Scene, type Story, type StoryEdit } from "./story.ts";
@@ -19,7 +20,7 @@ export type ProsePlace =
   | { readonly scene: string; readonly at: "start" | "end" }
   /** A new scene, right after the one that the words are from or unplaced. */
   | { readonly newScene: "after" | "unplaced" }
-  /** The notes on the scene that the words are from. */
+  /** A new note in the Jotter, on the scene that the words are from. */
   | "jotter";
 
 /** Why words can't go to a place. */
@@ -41,10 +42,11 @@ export function moveProse(
   const cut = notes.reduce(withoutHighlight, { ...scene, text: rest });
 
   if (to === "jotter") {
-    // Notes on a scene have no passages, so an idea would lose its own.
+    // A note in the Jotter has no passages, so an idea would lose its own.
     if (notes.length > 0) return { ok: false, problem: "notes" };
-    const thing = { ...cut, notes: cut.notes + moved };
-    return { ok: true, story: { ...story, scenes: replace(story.scenes, thing) }, thing };
+    const now = { ...story, scenes: replace(story.scenes, cut) };
+    const noted = addNoteOn(now, moved, { kind: "scene", id: sceneId });
+    return noted.ok ? { ...noted, thing: cut } : { ok: false, problem: "missing" };
   }
 
   if ("scene" in to && to.scene === sceneId) {

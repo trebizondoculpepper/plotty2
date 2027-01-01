@@ -184,12 +184,12 @@ test("changes that waited behind others show in the view where those close", asy
 
 test("saving the changes of others warns before it replaces newer ones", async ({ page }) => {
   await openChapter(page, "Storm");
-  await any(page).getByRole("textbox", { name: "Notes on this chapter" }).fill("Mine.");
+  await title(page).fill("Theirs");
+  await button(page, "Save").click();
+  await openChapter(page, "Theirs");
+  await title(page).fill("Mine");
   await openScene(page, "Rose");
-  await button(page, "Jotter").click();
-  const jotter = page.getByRole("region", { name: "Jotter", exact: true });
-  await jotter.getByRole("button", { name: "Chapter", exact: true }).press("Enter");
-  await jotter.getByRole("textbox", { name: "Jotter notes" }).fill("Theirs.");
+  await chooseInMenu(page, "Undo");
   await chooseInMenu(page, "System settings");
   await several(page).press("Space");
   const warning = settings(page).getByText(

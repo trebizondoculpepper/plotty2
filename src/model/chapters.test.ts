@@ -21,7 +21,6 @@ function scene(id: string, chapter: string | null, words: Partial<Scene> = {}): 
     prompt: "",
     precis: "",
     text: "",
-    notes: "",
     tags: [],
     color: null,
     stamps: [],
@@ -32,7 +31,7 @@ function scene(id: string, chapter: string | null, words: Partial<Scene> = {}): 
   };
 }
 
-const chapter = (id: string): Chapter => ({ id, title: id, color: null, notes: "" });
+const chapter = (id: string): Chapter => ({ id, title: id, color: null });
 const link = (tag: string) => ({ tag, intensity: 0, role: "" });
 const blank = newStory();
 const tag = {
@@ -50,10 +49,9 @@ const story: Story = {
     scene("a", "one", {
       precis: "<p>Two words</p>",
       text: "<p>And three more</p>",
-      notes: "<p>Why?</p>",
       tags: [link("mara"), link("fog"), link("sea")],
     }),
-    scene("b", "one", { notes: "<p></p>" }),
+    scene("b", "one"),
     scene("c", "two", { tags: [link("mara")] }),
     scene("x", null, { tags: [link("fog")] }),
   ],
@@ -88,8 +86,8 @@ test.each<[string, ChapterSpot]>([
 /** Two chapters in the book and two outside it, with everything that they can have. */
 const both: Story = {
   ...story,
-  chapters: [{ ...chapter("one"), color: "#c9dcf5", notes: "<p>Why?</p>" }, chapter("two")],
-  unplacedChapters: [{ ...chapter("old"), color: "#d8eed8", notes: "<p>Cut</p>" }, chapter("new")],
+  chapters: [{ ...chapter("one"), color: "#c9dcf5" }, chapter("two")],
+  unplacedChapters: [{ ...chapter("old"), color: "#d8eed8" }, chapter("new")],
   scenes: [
     ...story.scenes,
     scene("o1", "old", {
@@ -155,7 +153,7 @@ test("the book always has a chapter", () => {
   const alone = { ...both, chapters: [both.chapters[0]] };
   const out = done(moveChapter(alone, "one", { endOf: "unplacedChapters" })).story;
   expect(out.unplacedChapters.at(-1)).toBe(both.chapters[0]);
-  expect(out.chapters).toMatchObject([{ title: "Chapter 1", color: null, notes: "" }]);
+  expect(out.chapters).toMatchObject([{ title: "Chapter 1", color: null }]);
   expect(deleteChapter(alone, "one")).toEqual({ ok: false, problem: "last" });
   // Outside it need be none.
   const none = ["old", "new"].reduce((now, id) => done(deleteChapter(now, id)).story, both);
@@ -255,7 +253,7 @@ test("unplaced scenes show whichever chapters are chosen", () => {
 test("a chapter is split at a scene, and every scene keeps its place", () => {
   const story: Story = {
     ...blank,
-    chapters: ["one", "two"].map((id) => ({ id, title: id, color: null, notes: `Notes on ${id}` })),
+    chapters: ["one", "two"].map((id) => ({ id, title: id, color: null })),
     scenes: [
       scene("d", "two"),
       scene("a", "one"),

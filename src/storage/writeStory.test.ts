@@ -12,8 +12,8 @@ const CINDER: Story = {
   kind: "play",
   synopsis: "<p>She loses a <b>shoe</b>.</p>",
   chapters: [
-    { id: "a1", title: "The Ball", color: "#c9dcf5", notes: "" },
-    { id: "a2", title: "", color: null, notes: "<p>Later.</p>" },
+    { id: "a1", title: "The Ball", color: "#c9dcf5" },
+    { id: "a2", title: "", color: null },
   ],
   unplacedChapters: [],
   tags: [
@@ -46,7 +46,6 @@ const CINDER: Story = {
       prompt: "",
       precis: "",
       text: "",
-      notes: "",
       tags: [],
       color: null,
       stamps: [],
@@ -62,7 +61,6 @@ const CINDER: Story = {
       color: "#f6c9c9",
       precis: "<p>The slippers are made.</p>",
       text: "<p>Once.</p>",
-      notes: "<p>Short.</p>",
       tags: [
         { tag: "k1", intensity: 1, role: "made" },
         { tag: "k2", intensity: 0, role: "" },
@@ -83,7 +81,6 @@ const CINDER: Story = {
       color: null,
       precis: '<p>Then <mark data-n="p3">the "last" stroke</mark>. &lt;mark data-n="p3"&gt;</p>',
       text: "",
-      notes: "",
       tags: [{ tag: "k1", intensity: -2.5, role: "lost" }],
       stamps: [{ kind: "star", words: "" }],
       importance: 2,
@@ -148,7 +145,6 @@ const CINDER: Story = {
     { between: ["p1", "p2"], label: "hides" },
     { between: ["p2", "p3"], label: "" },
   ],
-  notes: "",
   hub: FIRST_HUB,
   guide: null,
 };
@@ -163,7 +159,6 @@ const chapter_a1: Chapter = {
 
 const chapter_a2: Chapter = {
   title: "",
-  notes: "<p>Later.</p>",
 };
 
 const tag_k1: Tag = {
@@ -192,7 +187,6 @@ const scene_m1: Scene = {
   color: "#f6c9c9",
   precis: "<p>The slippers are made.</p>",
   text: "<p>Once.</p>",
-  notes: "<p>Short.</p>",
   tags: [
     { tag: tag_k1, role: "made" },
     { tag: tag_k2, intensity: 0 },
@@ -289,13 +283,8 @@ test("a blank story has only what it can't do without", () => {
   expect(file).toContain('  title: "",\n  chapters: [chapter_a1],\n};\n');
 });
 
-test("notes on the whole book are written after the lists", () => {
-  const file = writeStory({ ...CINDER, notes: "<p>Slower.</p>" });
-  expect(file).toContain('  notes: "<p>Slower.</p>",\n};');
-});
-
 test("unplaced chapters are written after those of the book, in a list of their own", () => {
-  const cut = { id: "u1", title: "Cut", color: null, notes: "" } as const;
+  const cut = { id: "u1", title: "Cut", color: null } as const;
   const file = writeStory({ ...CINDER, unplacedChapters: [cut] });
   expect(file.indexOf("const chapter_u1: Chapter")).toBeGreaterThan(
     file.indexOf("const chapter_a2: Chapter"),

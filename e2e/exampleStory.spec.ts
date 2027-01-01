@@ -187,7 +187,8 @@ for (const [name, character, title] of [
       const inList = page.locator("button[data-tag]", { hasText: character }).first();
       await expect(inList.locator("span").first()).toHaveCSS("background-color", background);
       await view(page, "Wheel").click();
-      const scene = page.getByRole("option", { name: title, exact: true });
+      // Its notes are ideas, and how many there are comes after its title.
+      const scene = page.getByRole("option", { name: `${title}, 1 linked idea`, exact: true });
       await scene.hover();
       const inPreview = page.getByRole("tooltip").getByRole("listitem");
       await expect(inPreview.filter({ hasText: character })).toHaveCSS("border-color", background);

@@ -74,7 +74,7 @@ It has the scene's colour, and holds:
 
 - The title, the colour dot, and "↑" and "↓", which swap it with the scene before or after it in the same group.
 - The précis, as formatted text. "Edit", or a click on it, opens it for writing, and one précis is open at a time. "+ Add note" puts a [note](writing-text.md#a-note-on-a-passage-becomes-an-idea) on a passage, which is then written on the card.
-- "Jotter", folded: the scene's notes, which say "Jot ideas, quotes or citations here..." when empty, and the links in them. "●" after the word means that there are notes.
+- "Jotter", folded: the same [notes](finding.md#each-note-is-an-idea) on the scene as in the Jotter, with "Add note". A new one says "Jot ideas, quotes or citations here...". "●" after the word means that there are notes that aren't resolved.
 - "Notes on passages (3)", folded, when there are any. Each is an idea, with its passage, which opens [the Scene Inspector](shared-windows.md#scene-inspector) there, its words, which can be changed, and the links in them.
 - "Tags": its tags, each with its icon, its intensity and its [role](story-model.md#the-role), which can be changed, and "×", and a field "+ tag". `Return` adds the tag with that name, and makes a new one if there is none. The field suggests the tags it doesn't have.
 - A list to choose its chapter from, or "Unplaced". It moves the scene to the end there.

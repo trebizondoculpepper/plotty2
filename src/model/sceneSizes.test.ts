@@ -51,7 +51,7 @@ test("without any words all are equal", () => {
 });
 
 test("only the text of the scene itself counts as written", () => {
-  const [scene] = scenes({ text: "<p>One two</p><p>three</p>", precis: "<p>No</p>", notes: "no" });
+  const [scene] = scenes({ text: "<p>One two</p><p>three</p>", precis: "<p>No</p>" });
   expect(writtenWords(scene)).toBe(3);
   expect(writtenWords(scene)).toBe(3);
   expect(writtenWords({ ...scene, text: "<p>One</p>" })).toBe(1);

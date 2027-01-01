@@ -6,6 +6,7 @@ import { expectAccessible } from "./accessible.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { button } from "./byName.ts";
 import { chooseInMenu, openKept } from "./open.ts";
+import { jotter, notesIn } from "./jotterNotes.ts";
 
 const book = (page: Page) => page.getByRole("article", { name: "The story" });
 const main = (page: Page, name: string) =>
@@ -25,7 +26,7 @@ const scene = (id: string, title: string, text: readonly string[]): Scene => ({
 function example(): Story {
   const story: Story = {
     ...newStory("Cinder"),
-    chapters: [{ id: "ball", title: "Ball", color: null, notes: "" }],
+    chapters: [{ id: "ball", title: "Ball", color: null }],
     scenes: [
       scene("ash", "Ash", ["She sweeps."]),
       scene("flight", "The flight", FLIGHT),
@@ -117,7 +118,7 @@ test("paragraphs take their note to a new unplaced scene, and the Jotter says wh
   await open(page);
   await select(page, [1, 0], [2, 15]);
   await ask(page);
-  await expect(place(page, /^The Jotter notes on this scene/)).toBeDisabled();
+  await expect(place(page, /^A new note on this scene, in the Jotter/)).toBeDisabled();
   await expect(dialog(page)).toContainText(
     "It can’t hold the note on “shoe” on these words. A new unplaced scene can",
   );
@@ -163,15 +164,15 @@ test("without words it says to select some", async ({ page }) => {
   await expect(dialog(page)).toHaveCount(0);
 });
 
-test("cut words go to the Jotter below what is there", async ({ page }) => {
+test("cut words become a note of their own in the Jotter", async ({ page }) => {
   await open(page);
   await select(page, [2, 0], [2, 15]);
   await ask(page);
-  await place(page, "The Jotter notes on this scene").check();
+  await place(page, "A new note on this scene, in the Jotter").check();
   await button(page, "Move").click();
   await expect(lines(page, "The flight")).toHaveText(FLIGHT.slice(0, 2));
   await page.getByRole("button", { name: "Jotter", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "Jotter notes" })).toHaveText("Nobody sees it.");
+  await expect(notesIn(jotter(page))).toHaveText("Nobody sees it.");
 });
 
 test.describe("on a phone", () => {

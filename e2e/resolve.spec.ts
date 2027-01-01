@@ -34,7 +34,7 @@ function example(): Story {
   };
   const story: Story = {
     ...newStory("Cinder"),
-    chapters: [{ id: "ball", title: "Ball", color: null, notes: "" }],
+    chapters: [{ id: "ball", title: "Ball", color: null }],
     scenes: [scene],
   };
   const on = (now: Story, words: string) =>

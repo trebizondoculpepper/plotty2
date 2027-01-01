@@ -18,7 +18,6 @@ const scene = (title: string, inChapter: string | null, words: Partial<Scene> = 
   prompt: "",
   precis: "",
   text: "",
-  notes: "",
   tags: [],
   color: null,
   stamps: [],

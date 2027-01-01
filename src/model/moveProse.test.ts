@@ -12,9 +12,7 @@ const MARK = (id: string) => `<mark data-n="${id}">clock</mark>`;
 function example() {
   const story = newStory();
   const chapter = story.chapters[0].id;
-  const one = done(
-    addScene(story, chapter, { text: "<p>One</p><p>The clock</p>", notes: "<p>Old</p>" }),
-  );
+  const one = done(addScene(story, chapter, { text: "<p>One</p><p>The clock</p>" }));
   const two = done(addScene(one.story, chapter, { text: "<p>Two</p>" }));
   const note = done(
     addNote(two.story, one.thing.id, "text", {
@@ -92,10 +90,15 @@ test("a new scene gets the words, right after this one or unplaced", () => {
   expect(textOf(apart.story, one)).toBe("<p>One</p>");
 });
 
-test("the Jotter keeps what it has, and takes no note", () => {
+test("the Jotter gets a note of its own on the scene, and takes no note on a passage", () => {
   const { story, one, noted, plain } = example();
   const cut = done(moveProse(story, one, plain, "jotter"));
-  expect(cut.thing).toMatchObject({ text: plain.rest, notes: "<p>Old</p><p>One</p>" });
+  expect(cut.thing).toMatchObject({ id: one, text: plain.rest });
+  const [before, ...made] = cut.story.ideas;
+  expect(before).toBe(story.ideas[0]);
+  expect(made).toMatchObject([
+    { text: "<p>One</p>", x: null, y: null, belongsTo: [{ kind: "scene", id: one }] },
+  ]);
   expect(moveProse(story, one, noted, "jotter")).toEqual({ ok: false, problem: "notes" });
 });
 

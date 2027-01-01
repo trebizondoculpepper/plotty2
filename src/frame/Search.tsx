@@ -414,7 +414,6 @@ function kindNames(story: Story): Names {
     tags: "Tags",
     ideas: "Ideas",
     notes: "Notes",
-    jotter: "Jotter",
     story: "Story",
     commands: "Commands",
   };

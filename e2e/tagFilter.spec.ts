@@ -35,7 +35,6 @@ function example(): Story {
     prompt: "",
     precis: "",
     text: `<p>${title} falls.</p>`,
-    notes: "",
     tags: tags.map((id) => ({ tag: id, intensity: 1, role: "", passage: "" })),
     color: null,
     stamps: [],

@@ -83,7 +83,6 @@ function example(): Story {
     scenes: [
       scene("Ash", "carrival", {
         text: "<p>Three words here</p>",
-        notes: "<p>Why?</p>",
         tags: [mara],
       }),
       scene("Snow", "carrival"),
@@ -205,7 +204,6 @@ test("a chapter has an inspector, which changes nothing until it is saved", asyn
   // The menu has the same for a finger, the keys and the voice.
   await chooseForChapter(page, "Storm", "Chapter Inspector");
   await title.fill(" The gale ");
-  await inspector(page).getByRole("textbox", { name: "Notes on this chapter" }).fill("Loud.");
   await inspector(page).getByRole("button", { name: "Red", exact: true }).click();
   await title.press("Enter");
   await expect(inspector(page)).toHaveCount(0);
@@ -216,7 +214,6 @@ test("a chapter has an inspector, which changes nothing until it is saved", asyn
   await chooseForChapter(page, "The gale", "Move later");
   await chooseForChapter(page, "The gale", "Chapter Inspector");
   await expect(inspector(page)).toHaveAccessibleName("Chapter Inspector: Chapter 3 — The gale");
-  await expect(inspector(page)).toContainText("Loud.");
   await expect(inspector(page).getByRole("button", { name: "Red", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -477,7 +474,7 @@ test("one without a title is named by where it is", async ({ page }) => {
   const [arrival, storm] = story.chapters;
   await load(page, {
     ...story,
-    chapters: [arrival, { ...storm, title: "", notes: "<p>Louder</p>" }],
+    chapters: [arrival, { ...storm, title: "" }],
     unplacedChapters: [{ ...storm, id: "cout", title: " " }],
     pictures: [
       {
@@ -491,9 +488,7 @@ test("one without a title is named by where it is", async ({ page }) => {
   await button(page, "Menu of Untitled chapter").first().click();
   await page.getByRole("menuitem", { name: "Delete…" }).click();
   await expect(dialog(page)).toHaveAccessibleName("Delete the untitled chapter 2?");
-  await expect(dialog(page)).toContainText(
-    "This removes its title, its colour, its notes in the Jotter and its pictures.",
-  );
+  await expect(dialog(page)).toContainText("This removes its title, its colour and its pictures.");
   await page.keyboard.press("Escape");
   await button(page, "Menu of Untitled chapter").last().click();
   await page.getByRole("menuitem", { name: "Delete…" }).click();

@@ -9,7 +9,6 @@ const scene = (id: string, chapter: string | null, words: Partial<Scene> = {}): 
   prompt: "",
   precis: "",
   text: "",
-  notes: "",
   tags: [],
   color: null,
   stamps: [],

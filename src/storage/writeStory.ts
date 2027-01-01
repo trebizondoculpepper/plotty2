@@ -13,9 +13,9 @@ export const FORMAT = 1;
 
 /** The kinds of things that have a definition of their own, by the start of its name. */
 interface Kinds {
-  readonly chapter: File.Chapter;
+  readonly chapter: Written<File.Chapter>;
   readonly tag: File.Tag;
-  readonly scene: File.Scene;
+  readonly scene: Written<File.Scene>;
   readonly idea: File.Idea;
   readonly picture: File.Picture;
 }
@@ -32,6 +32,9 @@ export const TYPE_NAMES: Readonly<Record<Kind, string>> = {
 /** Every field of a type in the file, as TypeScript, in the order in which they are written. */
 type Fields<Type> = Readonly<Record<keyof Type, string | null>>;
 
+/** Without the notes that only older files have. */
+type Written<Type> = Omit<Type, "notes">;
+
 /**
  * A story as TypeScript that only defines it. The same story always gives the same text. With
  * `isApart` the images are left out, for a copy that keeps them beside the text.
@@ -47,7 +50,6 @@ export function writeStory(story: Story, isApart = false): string {
     ideas,
     links,
     pictures,
-    notes,
     hub,
     guide,
   } = story;
@@ -60,8 +62,8 @@ export function writeStory(story: Story, isApart = false): string {
   ]);
 
   const definitions = [
-    ...allChapters(story).map(({ id, title: name, color, notes }) =>
-      define("chapter", id, { title: quote(name), color: text(color ?? ""), notes: text(notes) }),
+    ...allChapters(story).map(({ id, title: name, color }) =>
+      define("chapter", id, { title: quote(name), color: text(color ?? "") }),
     ),
     ...tags.map((tag) =>
       define("tag", tag.id, {
@@ -83,7 +85,6 @@ export function writeStory(story: Story, isApart = false): string {
         color: text(scene.color ?? ""),
         precis: text(withNames(scene.precis)),
         text: text(withNames(scene.text)),
-        notes: text(scene.notes),
         tags: list(
           scene.tags.map(({ tag, intensity, role, words = "" }) => {
             const fields: Fields<File.TagLink> = {
@@ -140,7 +141,7 @@ export function writeStory(story: Story, isApart = false): string {
 
   const namesOf = (kind: Kind, things: readonly { readonly id: string }[]) =>
     list(things.map(({ id }) => nameOf(kind, id)));
-  const whole: Fields<File.Story> = {
+  const whole: Fields<Written<File.Story>> = {
     format: String(FORMAT),
     title: quote(title),
     kind: kind === "novel" ? null : quote(kind),
@@ -164,7 +165,6 @@ export function writeStory(story: Story, isApart = false): string {
       "picture",
       pictures.filter(({ standsForScene }) => standsForScene),
     ),
-    notes: text(notes),
     hub: sameHub(hub, FIRST_HUB) ? null : circles(hub),
     guide: guide === null ? null : quote(guide),
   };

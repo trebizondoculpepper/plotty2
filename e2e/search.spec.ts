@@ -11,7 +11,6 @@ import { example, openScenes } from "./scenes.ts";
 import { results, search, searchIn, searching } from "./search.ts";
 
 const editor = (page: Page) => inspectorNamed(page, "Scene Inspector");
-const jotter = (page: Page) => page.getByRole("region", { name: "Jotter", exact: true });
 const view = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const active = (page: Page) => results(page).and(page.locator('[aria-selected="true"]'));
 const selected = (page: Page) => page.evaluate(() => document.getSelection()?.toString());
@@ -32,7 +31,7 @@ function zebras(): Story {
   };
   const lines = Array.from({ length: 60 }, (_, i) => `<p>Line ${i + 1}.</p>`).join("");
   const texts: Readonly<Record<string, object>> = {
-    sash: { title: "Zebra crossing", notes: "<p>A zebra jotted</p>" },
+    sash: { title: "Zebra crossing" },
     srose: {
       precis: "<p>One zebra waits</p>",
       text: `${lines}<p>The last ze<strong>bra</strong> runs</p>`,
@@ -43,10 +42,7 @@ function zebras(): Story {
   return {
     ...story,
     synopsis: "<p>Of zebra and men</p>",
-    notes: "<p>The zebra book</p>",
-    chapters: story.chapters.map((each, i) =>
-      i === 1 ? { ...each, title: "Zebra act", notes: "<p>Chapter zebra</p>" } : each,
-    ),
+    chapters: story.chapters.map((each, i) => (i === 1 ? { ...each, title: "Zebra act" } : each)),
     scenes: story.scenes.map((scene) => ({ ...scene, ...texts[scene.id] })),
     tags: [
       {
@@ -241,19 +237,6 @@ test("each kind of result leads to its own place", async ({ page }) => {
   await expect(editor(page).getByRole("button", { name: /^1 “stripes”/ })).toBeFocused();
   await expect.poll(() => selected(page)).toBe("stripes");
   await editor(page).getByRole("button", { name: "Close Scene Inspector" }).click();
-
-  for (const [found, text] of [
-    [/Zebra crossing.*Jotter/, "A zebra jotted"],
-    [/Zebra act.*Jotter/, "Chapter zebra"],
-    [/The zebra book/, "The zebra book"],
-  ] as const) {
-    await open(found);
-    const notes = jotter(page).getByRole("textbox", { name: "Jotter notes" });
-    await expect(notes).toHaveText(text);
-    await expect(notes).toBeFocused();
-    await expect.poll(() => selected(page)).toBe("zebra");
-  }
-  await jotter(page).getByRole("button", { name: "Close Jotter" }).click();
 
   await open(/Zebra dream/);
   await expect(view(page, "Ideas")).toHaveAttribute("aria-selected", "true");

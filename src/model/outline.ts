@@ -1,9 +1,10 @@
+import { activeIdeas } from "./ideas.ts";
 import { storyOrder } from "./sceneOrder.ts";
 import { placedIn } from "./placement.ts";
 import { lineToMarkdown, linesToMarkdown, toMarkdown } from "./markdown.ts";
 import { notesOn } from "./passages.ts";
 import { linesOf } from "./richText.ts";
-import type { RichText, Scene, Story, Tag } from "./story.ts";
+import { WHOLE_BOOK, type RichText, type Scene, type Story, type Tag } from "./story.ts";
 import { chapterTitle, sceneTitle, storyTitle } from "./titles.ts";
 
 /** What the outline can show, in the order in which the choices are listed. */
@@ -32,7 +33,7 @@ export function outlineOf(story: Story, parts: readonly OutlinePart[]): string {
     const scenes = story.scenes.filter((scene) => scene.chapter === chapter.id);
     return [
       ...(has("chapters") ? [`## ${heading(chapterTitle(chapter, story))}`] : []),
-      ...(has("jotter") ? labelled("Notes", chapter.notes) : []),
+      ...(has("jotter") ? jotterList(story, chapter.id) : []),
       ...scenes.flatMap((scene) => sceneBlocks(story, scene, has)),
     ];
   });
@@ -45,7 +46,7 @@ export function outlineOf(story: Story, parts: readonly OutlinePart[]): string {
   const blocks = [
     ...(has("title") ? [`# ${heading(storyTitle(story))}`] : []),
     ...(synopsis === "" ? [] : [synopsis]),
-    ...(has("jotter") ? labelled("Notes", story.notes) : []),
+    ...(has("jotter") ? jotterList(story, WHOLE_BOOK.id) : []),
     ...placed,
     ...(has("tags") ? glossary(story.tags.filter(({ id }) => shown.has(id))) : []),
     ...(unplaced.length > 0 ? ["## Unplaced scenes"] : []),
@@ -65,7 +66,7 @@ function sceneBlocks(
     ...(precis === "" ? [] : [precis]),
     ...(has("tags") ? tagList(story, scene) : []),
     ...(has("notes") ? noteList(story, scene) : []),
-    ...(has("jotter") ? labelled("Notes", scene.notes) : []),
+    ...(has("jotter") ? jotterList(story, scene.id) : []),
     ...(has("text") ? labelled("Text", scene.text) : []),
   ];
 }
@@ -83,12 +84,24 @@ function tagList(story: Story, scene: Scene): readonly string[] {
 function noteList(story: Story, scene: Scene): readonly string[] {
   const lines = notesOn(story, scene).map(({ idea, passage: { words } }) => {
     const passage = `“${lineToMarkdown(words)}”`;
-    const note = ideaToMarkdown(idea.text).replace(/\n(?=.)/g, "\n  ");
-    // A list only counts as one at the start of a line.
-    const apart = /^<[ou]l\b/.test(idea.text) ? "\n  " : " ";
-    return `- ${passage}${note === "" ? "" : `:${apart}${note}`}`;
+    return `- ${passage}${idea.text === "" ? "" : `:${inList(idea.text)}`}`;
   });
   return lines.length === 0 ? [] : ["**Notes on passages**", lines.join("\n")];
+}
+
+/** What the Jotter has on a scene, a chapter or the book, without what is resolved. */
+function jotterList(story: Story, id: string): readonly string[] {
+  const lines = activeIdeas(story)
+    .filter(({ text, belongsTo }) => text !== "" && belongsTo.some((link) => link.id === id))
+    .map(({ text }) => `-${inList(text)}`);
+  return lines.length === 0 ? [] : ["**Notes**", lines.join("\n")];
+}
+
+/** The words of an idea as what follows the sign of a list, or the words before it there. */
+function inList(text: RichText): string {
+  const note = ideaToMarkdown(text).replace(/\n(?=.)/g, "\n  ");
+  // A list only counts as one at the start of a line.
+  return `${/^<[ou]l\b/.test(text) ? "\n  " : " "}${note}`;
 }
 
 /** Lines without formatting stay close together. */

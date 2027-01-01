@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
+import { jotter, newNote } from "./jotterNotes.ts";
 import { example, openScenes } from "./scenes.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -207,11 +208,12 @@ test("the row above Threads has the scene and its actions, and no other buttons"
   await expect(about(page).getByRole("button")).toHaveCount(2);
   await button(page, "Scene actions").press("Enter");
   await item(page, "Jotter").press("Enter");
-  const note = page.getByRole("region", { name: "Jotter", exact: true }).getByRole("textbox");
-  await note.first().fill("Half a thought");
+  await jotter(page).getByRole("button", { name: "Add note on Rose" }).press("Enter");
+  const note = newNote(jotter(page));
+  await note.fill("Half a thought");
   // The words stay, and so do the buttons of other views.
   await page.getByRole("tab", { name: "Scenes" }).click();
-  await expect(note.first()).toHaveText("Half a thought");
+  await expect(note).toHaveText("Half a thought");
   await expect(about(page).getByRole("button", { name: "Jotter", exact: true })).toBeVisible();
 });
 

@@ -25,7 +25,6 @@ export function example(...more: string[]): Story {
     prompt: "",
     precis: "",
     text: "",
-    notes: "",
     tags: [],
     color: null,
     stamps: [],
@@ -45,7 +44,6 @@ export function example(...more: string[]): Story {
       id: `c${name.toLowerCase()}`,
       color: null,
       title: name,
-      notes: "",
     })),
     scenes: [
       scene("Ash", "carrival"),

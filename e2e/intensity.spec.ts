@@ -26,7 +26,6 @@ function example(): Story {
     prompt: "",
     precis: "",
     text: "",
-    notes: "",
     tags,
     color: null,
     stamps: [],
@@ -37,8 +36,8 @@ function example(): Story {
   return {
     ...blank,
     chapters: [
-      { id: "cone", title: "At home", color: null, notes: "" },
-      { id: "ctwo", title: "The palace", color: null, notes: "" },
+      { id: "cone", title: "At home", color: null },
+      { id: "ctwo", title: "The palace", color: null },
     ],
     scenes: [
       scene("Morning", "cone", link("tkind", -3), link("tgun", 0, "revealed")),

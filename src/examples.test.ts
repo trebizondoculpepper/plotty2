@@ -2,6 +2,7 @@
 import { expect, test } from "vite-plus/test";
 import { EXAMPLES } from "./examples.ts";
 import { GUIDES } from "./guides.ts";
+import type { Belonging } from "./model/story.ts";
 import { firstSymbol } from "./model/tags.ts";
 import { readStory } from "./storage/readStory.ts";
 import { writeStory } from "./storage/writeStory.ts";
@@ -93,13 +94,17 @@ test("each reading is a story of its own", () => {
 const WORKED = EXAMPLES.filter((example) => example !== CINDERELLA);
 
 test.each(WORKED)("$name names every stage of its guide, and is worked out", ({ read }) => {
-  const { scenes, tags, chapters, guide, synopsis, notes: about } = read();
+  const { scenes, tags, chapters, guide, synopsis, ideas } = read();
+  const notesOn = (kind: Belonging["kind"]) =>
+    ideas
+      .filter(({ belongsTo }) => belongsTo.some((link) => link.kind === kind))
+      .map(({ text }) => text)
+      .join(" ");
   if (!guide) throw new Error("There is no guide.");
   expect(synopsis).not.toBe("");
   // It says that it is one way to read the story.
-  expect(about).toContain("one reading");
-  const notes = scenes.map((scene) => scene.notes).join(" ");
-  for (const { name } of GUIDES[guide].stages) expect(notes).toContain(name);
+  expect(notesOn("book")).toContain("one reading");
+  for (const { name } of GUIDES[guide].stages) expect(notesOn("scene")).toContain(name);
   expect(chapters.length).toBeGreaterThan(1);
   for (const { chapter, precis, tags: links } of scenes) {
     expect(chapter).not.toBeNull();

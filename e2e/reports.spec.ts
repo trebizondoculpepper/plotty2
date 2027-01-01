@@ -4,6 +4,7 @@ import type { Idea, Story } from "../src/model/story.ts";
 import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { chooseInMenu } from "./open.ts";
+import { jotter } from "./jotterNotes.ts";
 import { asPublished, type Sent } from "./reports.ts";
 import { example } from "./scenes.ts";
 
@@ -34,12 +35,10 @@ function secretStory(): Story {
   return {
     ...story,
     title: words("title"),
-    notes: `<p>${words("book notes")}</p>`,
     synopsis: `<p>${words("synopsis")}</p>`,
     chapters: story.chapters.map((chapter) => ({
       ...chapter,
       title: words(chapter.title),
-      notes: words("chapter notes"),
     })),
     scenes: story.scenes.map((scene) => ({
       ...scene,
@@ -47,7 +46,6 @@ function secretStory(): Story {
       prompt: words("prompt"),
       precis: `<p>${words("precis")} <strong>${SECRET}</strong></p>`,
       text: `<p>${words("text")}</p>`,
-      notes: words("notes"),
       tags: [{ tag: "tm", intensity: 3, role: words("role") }],
     })),
     tags: [
@@ -546,6 +544,34 @@ test("linking an idea to a passage is one use, and so is ending that", async ({
   await expect.poll(notes, { timeout: 30_000 }).toEqual(once);
   await waitForAll(page);
   expect(notes()).toEqual(once);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("a note that is added in the Jotter is a use, and one that is cancelled or blank isn’t", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("button", { name: "Jotter", exact: true }).click();
+  const add = jotter(page).getByRole("button", { name: /^Add note on / });
+  for (const [words, last] of [
+    ["", "Save"],
+    [SECRET, "Cancel"],
+    [SECRET, "Save"],
+  ]) {
+    await add.press("Enter");
+    await page.keyboard.type(words);
+    await jotter(page).getByRole("button", { name: last, exact: true }).press("Enter");
+    await expect(add).toBeVisible();
+  }
+  const noted = () => uses(sent).filter((use) => use.startsWith("jotter."));
+  await expect.poll(noted, { timeout: 30_000 }).toEqual(["jotter.add"]);
+  await waitForAll(page);
+  expect(noted()).toEqual(["jotter.add"]);
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 

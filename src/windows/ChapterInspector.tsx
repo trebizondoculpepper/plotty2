@@ -1,7 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { TextColoringContext } from "../editor/coloring.ts";
-import { RichTextEditor } from "../editor/RichTextEditor.tsx";
 import { chapterHeading } from "../model/chapters.ts";
 import type { Chapter, Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
@@ -36,10 +34,10 @@ interface ChapterInspectorProps {
 }
 
 const LIMITS = { min: { width: 320, height: 240 }, max: { width: 1000, height: 1000 } };
-const FIELDS = ["title", "notes", "color"] as const;
-const WORDS = { title: "title", notes: "notes", color: "colour" };
+const FIELDS = ["title", "color"] as const;
+const WORDS = { title: "title", color: "colour" };
 
-/** The title, the notes and the colour of a chapter. Nothing changes until they are saved. */
+/** The title, the colour and the linked ideas of a chapter. The first two change once they are saved. */
 export function ChapterInspector(props: ChapterInspectorProps) {
   const { story, change, chapter, place, focusCount, draft, onDraft } = props;
   const { awaited, onDone, onClose } = props;
@@ -145,7 +143,7 @@ export function ChapterInspector(props: ChapterInspectorProps) {
           {overtaken.map((field) => (
             <p key={field}>
               The {WORDS[field]} of this {one} changed somewhere else meanwhile. Saving puts yours
-              in {field === "notes" ? "their" : "its"} place.{" "}
+              in its place.{" "}
               <button
                 type="button"
                 onClick={() => {
@@ -164,19 +162,6 @@ export function ChapterInspector(props: ChapterInspectorProps) {
             </p>
           )}
         </div>
-        <Part name="Notes">
-          {/* Words get their colours in the Jotter. */}
-          <TextColoringContext value={null}>
-            <RichTextEditor
-              key={chapter.id}
-              label={`Notes on this ${one}`}
-              size="note"
-              placeholder="Jot something down..."
-              value={draft.notes?.to ?? chapter.notes}
-              onChange={(notes) => edit("notes", notes)}
-            />
-          </TextColoringContext>
-        </Part>
         <LinkedIdeas
           key={chapter.id}
           story={story}

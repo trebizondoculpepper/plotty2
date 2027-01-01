@@ -23,7 +23,6 @@ interface Drafted<Value> {
 /** The changes to a chapter that its Inspector holds until they are saved. */
 export interface ChapterDraft {
   readonly title?: Drafted<string>;
-  readonly notes?: Drafted<string>;
   readonly color?: Drafted<Color | null>;
 }
 
@@ -470,7 +469,7 @@ export function isUnsaved({ id, draft, origin }: Inspector, story: Story): boole
   // Another version of a story can have a chapter with the same id.
   const isOwn = origin === originOf(story);
   const chapter = isOwn ? allChapters(story).find((each) => each.id === id) : undefined;
-  const fields = ["title", "notes", "color"] as const;
+  const fields = ["title", "color"] as const;
   return fields.some((field) => {
     const own = draft[field];
     return own !== undefined && own.to !== chapter?.[field];

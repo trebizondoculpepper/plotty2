@@ -1,11 +1,9 @@
 .jotter {
   display: grid;
-  /* The notes take the room that is left. */
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  box-sizing: border-box;
+  align-content: start;
   min-width: 0;
-  min-height: 100%;
 }
 
 .tabs {
@@ -37,13 +35,4 @@
 .jotter [role="textbox"] {
   background: transparent;
   color: inherit;
-}
-
-/* The field fills the window. */
-.jotter > :last-child {
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-.jotter > :last-child > :last-child {
-  display: grid;
 }

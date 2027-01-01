@@ -34,7 +34,7 @@ function withCut(): Story {
   const plain = example();
   return {
     ...plain,
-    unplacedChapters: [{ id: "ccut", title: "Cut", color: null, notes: "" }],
+    unplacedChapters: [{ id: "ccut", title: "Cut", color: null }],
     scenes: [
       ...plain.scenes,
       { ...plain.scenes[0], id: "spumpkin", title: "Pumpkin", chapter: "ccut" },

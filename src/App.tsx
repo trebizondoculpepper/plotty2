@@ -86,6 +86,7 @@ import { TEMPLATES } from "./templates.ts";
 import { openingView, type FoundView, type ViewProps } from "./view.ts";
 import { isOvertaken, isUnsaved, type Inspector } from "./state/inspectors.ts";
 import { inspectorNames } from "./windows/inspectorNames.ts";
+import { useJotterDraftsKept } from "./state/jotterDrafts.ts";
 import { saveDrafts } from "./windows/saveDrafts.ts";
 import { UnsavedFirst } from "./windows/UnsavedFirst.tsx";
 import { Docks } from "./windows/Docks.tsx";
@@ -188,6 +189,7 @@ export function App({ views, opened }: AppProps) {
     onSettled: notices.settle,
   });
   const [current, setCurrent] = useState<string | null>(null);
+  useJotterDraftsKept();
   const [isJotting, turnJotting] = useSwitch("jotter-open", false);
   const [isCollapsed, turnCollapsed] = useSwitch("jotter-collapsed", false);
   const [jotterFocus, setJotterFocus] = useState(0);
@@ -463,10 +465,6 @@ export function App({ views, opened }: AppProps) {
         }
         showIdea(source.id);
         return;
-      case "jotter":
-        if (source.tab === "scene") setScene(source.id);
-        openJotter({ tab: source.tab, ...(source.tab === "chapter" && { chapter: source.id }) });
-        break;
       case "story":
         goToView(storyTab?.id ?? openId);
         break;
@@ -690,7 +688,7 @@ export function App({ views, opened }: AppProps) {
     const chapter = allChapters(story).find((one) => one.id === id);
     return (
       chapter !== undefined &&
-      (["title", "notes", "color"] as const).some((field) => isOvertaken(draft, chapter, field))
+      (["title", "color"] as const).some((field) => isOvertaken(draft, chapter, field))
     );
   }
 

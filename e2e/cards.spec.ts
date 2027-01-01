@@ -1,4 +1,5 @@
 import { chooseChapters } from "./chapterBar.ts";
+import { addNote, notesIn } from "./jotterNotes.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Scene, Story } from "../src/model/story.ts";
@@ -77,14 +78,13 @@ test.describe("on a wide screen", () => {
 
     const ember = card(page, "Ember");
     await ember.getByRole("button", { name: "Jotter", exact: true }).click();
-    await page.getByRole("textbox", { name: "Jotter of Ember", exact: true }).click();
-    await page.keyboard.type("Look at https://example.org/ash. ");
+    await addNote(ember, "Look at https://example.org/ash. ");
     await expect(ember.getByRole("link", { name: "example.org/ash" })).toHaveAttribute(
       "href",
       "https://example.org/ash",
     );
     await ember.getByRole("button", { name: "Jotter, has notes", exact: true }).click();
-    await expect(page.getByRole("textbox", { name: "Jotter of Ember" })).toHaveCount(0);
+    await expect(notesIn(ember)).toHaveCount(0);
 
     await ember.getByRole("combobox", { name: "+ tag" }).fill("Fire");
     await page.keyboard.press("Enter");

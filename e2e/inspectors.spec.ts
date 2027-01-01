@@ -251,26 +251,21 @@ test("the page asks before it closes with changes to a chapter", async ({ page }
   await expect(titleIn(storm(page))).toHaveValue("The gale");
 });
 
-test("notes that change in the Jotter meanwhile aren't replaced without a word", async ({
-  page,
-}) => {
+test("a title that changes meanwhile isn't replaced without a word", async ({ page }) => {
   await chooseForChapter(page, "Storm", "Chapter Inspector");
-  await storm(page).getByRole("textbox", { name: "Notes on this chapter" }).fill("Mine.");
-  await clickScene(page, "Rose");
-  await button(page, "Jotter").click();
-  const jotter = page.getByRole("region", { name: "Jotter", exact: true });
-  await jotter.getByRole("button", { name: "Chapter", exact: true }).press("Enter");
-  await expect(jotter.getByRole("heading", { level: 3 })).toHaveText("Storm");
-  await jotter.getByRole("textbox", { name: "Jotter notes" }).fill("Theirs.");
-  await expect(storm(page).getByRole("alert")).toContainText(
-    "The notes of this chapter changed somewhere else meanwhile.",
+  await titleIn(storm(page)).fill("Theirs");
+  await button(page, "Save").click();
+  await chooseForChapter(page, "Theirs", "Chapter Inspector");
+  const inspector = all(page);
+  await titleIn(inspector).fill("Mine");
+  await chooseInMenu(page, "Undo");
+  await expect(inspector.getByRole("alert")).toContainText(
+    "The title of this chapter changed somewhere else meanwhile.",
   );
   await expectAccessible(page);
-  await storm(page).getByRole("button", { name: "Use the newer notes" }).click();
+  await storm(page).getByRole("button", { name: "Use the newer title" }).click();
   await expect(titleIn(storm(page))).toBeFocused();
-  await expect(storm(page).getByRole("textbox", { name: "Notes on this chapter" })).toHaveText(
-    "Theirs.",
-  );
+  await expect(titleIn(storm(page))).toHaveValue("Storm");
   await expect(storm(page).getByRole("alert")).toHaveCount(0);
 });
 

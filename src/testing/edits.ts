@@ -54,7 +54,6 @@ import {
   deleteScenes,
   editChapter,
   editScene,
-  editStoryNotes,
   editSynopsis,
   renameStory,
   type Story,
@@ -273,7 +272,6 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("choose a guide", null, [fc.constantFrom(null, ...GUIDE_IDS)], chooseGuide),
   edit("choose the kind", null, [fc.constantFrom(...STORY_KINDS)], chooseKind),
   edit("write the synopsis", null, [rich], editSynopsis),
-  edit("note on the book", null, [rich], editStoryNotes),
   edit(
     "open one with its own words in the hub",
     null,
@@ -333,7 +331,7 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
   edit("move a text to a new scene", "scenes", [pick, newScene], (story, scene, place) =>
     moveAll(story, scene(story.scenes), { newScene: place }),
   ),
-  edit("move a text to the Jotter", null, [pick], (story, scene) =>
+  edit("move a text to the Jotter", "ideas", [pick], (story, scene) =>
     moveAll(story, scene(story.scenes), "jotter"),
   ),
   edit(

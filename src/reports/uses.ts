@@ -19,6 +19,7 @@ export const USES = [
   "idea.belong.chapter",
   "idea.belong.book",
   "idea.unlink",
+  "jotter.add",
   "note.link",
   "note.unlink",
   "inspector.keep",

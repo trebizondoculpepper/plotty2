@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { isSaveKey } from "./keys.ts";
 
 interface ChapterFieldProps {
   readonly label: string;
@@ -27,6 +28,8 @@ export function ChapterField({ label, placeholder, onDone }: ChapterFieldProps) 
       autoComplete="off"
       onBlur={({ target }) => finish(target.value, "left")}
       onKeyDown={(event) => {
+        // What is typed here belongs to the story that is saved.
+        if (isSaveKey(event)) return finish(event.currentTarget.value, "key");
         // Return also ends a word that is being composed, such as one in Japanese.
         if (event.nativeEvent.isComposing) return;
         if (event.key === "Enter") finish(event.currentTarget.value, "key");

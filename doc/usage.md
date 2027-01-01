@@ -1,10 +1,10 @@
 # What would tell which features are used
 
-This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Fourteen of them are counted, the first ones since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). [The report](#the-report) says how often each was used.
+This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Fifteen of them are counted, the first ones since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). [The report](#the-report) says how often each was used.
 
 ## In short
 
-- Of 97 things that an author can do, 14 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 64 are gaps.
+- Of 97 things that an author can do, 15 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 63 are gaps.
 - The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With what is counted it is known which views are opened, but not whether anyone does anything there.
 - Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
 
@@ -197,13 +197,13 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 ### Notes and other windows
 
-| What an author can do                                                          | What is one use                                                                  | Counter                        | State       |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------ | ----------- |
-| Jotter                                                                         | It was opened, or went to other notes. Not when it opens by itself with the page | `jotter.open`                  | gap         |
-| Writing in the Jotter                                                          | The first change since other notes were opened, as for a scene. Never what       | `jotter.write`                 | gap         |
-| Reading all notes                                                              | The list was opened from the search                                              | `notes.list`                   | gap         |
-| Windows of Stamps and Colours                                                  | What was done in them counts                                                     | `stamp.use` and `color.use`    | joined      |
-| Moving, docking and resizing windows, and folding those that aren’t Inspectors | –                                                                                | None. It is arranging the page | not counted |
+| What an author can do                                                          | What is one use                                                                                                                                                         | Counter                        | State       |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ----------- |
+| Jotter                                                                         | It was opened, or went to other notes. Not when it opens by itself with the page                                                                                        | `jotter.open`                  | gap         |
+| Adding a note in the Jotter                                                    | A new note was saved, in the Jotter or on the card of a scene. Not when it was cancelled or had no words. Never what. Counted since the first version of 1 January 2027 | `jotter.add`                   | counted     |
+| Reading all notes                                                              | The list was opened from the search                                                                                                                                     | `notes.list`                   | gap         |
+| Windows of Stamps and Colours                                                  | What was done in them counts                                                                                                                                            | `stamp.use` and `color.use`    | joined      |
+| Moving, docking and resizing windows, and folding those that aren’t Inspectors | –                                                                                                                                                                       | None. It is arranging the page | not counted |
 
 ### Settings and help
 
@@ -233,7 +233,7 @@ These would be counted twice if each place had a counter of its own:
 
 Each can be built by itself, as [uses.ts](../src/reports/uses.ts) only needs their names. The first one tells the most.
 
-1. **Count what authors make:** `scene.add`, `scene.move`, `scene.write`, `scene.picture`, `scene.delete`, the five of chapters, `idea.add`, `tag.add`, `tag.link`, `note.add`, `note.source`, `jotter.write`, `story.write`, `edit.undo` and `edit.redo`.
+1. **Count what authors make:** `scene.add`, `scene.move`, `scene.write`, `scene.picture`, `scene.delete`, the five of chapters, `idea.add`, `tag.add`, `tag.link`, `note.add`, `note.source`, `story.write`, `edit.undo` and `edit.redo`.
 2. **Count how stories begin and are kept:** all under [Stories and files](#stories-and-files) that is a gap.
 3. **Count the choices of each view:** the layouts and options of the Wheel, Scenes, Ideas, Threads and Intensity, `wheel.turn`, `wheel.details`, reading a stage, the contents of Text, `text.follow`, filters, chosen chapters and guidance.
 4. **Count tools and settings:** search, Stamps, Colours, the Jotter, all notes, the rest of Ideas and Tags, skins, pointers and tours.

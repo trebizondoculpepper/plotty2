@@ -187,6 +187,16 @@ export function linkToStory(story: Story, id: string, link: Belonging): StoryEdi
   );
 }
 
+/** Writes down a note on a scene, a chapter or the book: an idea that is linked to it and has no place. */
+export function addNoteOn(
+  story: Story,
+  words: RichText,
+  link: Belonging,
+): StoryEdit<Idea, "blank" | "missing"> {
+  const edit = addFormattedIdea(story, words, "event", null);
+  return edit.ok ? linkToStory(edit.story, edit.thing.id, link) : edit;
+}
+
 /** Writes down an idea that belongs to a scene or chapter. Its title is the first line of its text. */
 export function addIdeaFor(
   story: Story,

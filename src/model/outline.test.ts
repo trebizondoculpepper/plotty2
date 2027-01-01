@@ -1,6 +1,14 @@
 import { expect, test } from "vite-plus/test";
 import { FIRST_PARTS, OUTLINE_PARTS, outlineOf } from "./outline.ts";
-import { newStory, type Idea, type Scene, type Story, type Tag } from "./story.ts";
+import {
+  newStory,
+  WHOLE_BOOK,
+  type Belonging,
+  type Idea,
+  type Scene,
+  type Story,
+  type Tag,
+} from "./story.ts";
 
 const scene = (id: string, chapter: string | null, title: string, more: Partial<Scene>): Scene => ({
   ...{ id, chapter, title, prompt: "", precis: "", text: "", notes: "", tags: [], stamps: [] },
@@ -21,14 +29,22 @@ const note = (id: string, text: string, passage: string): Idea => ({
     passages: [{ id, scene: "s1", words: passage }],
   },
 });
+const jotted = (
+  id: string,
+  text: string,
+  link: Belonging,
+  where: Idea["where"] = "board",
+): Idea => ({
+  ...note(id, text, ""),
+  ...{ passages: [], belongsTo: [link], where },
+});
 const link = (id: string, intensity: number, role: string) => ({ tag: id, intensity, role });
 
 const story: Story = {
   ...newStory("Cinderella"),
-  notes: "<p>For Ann</p>",
   chapters: [
-    { id: "c1", title: "The Ball", color: null, notes: "<p>Slow</p>" },
-    { id: "c2", title: "", color: null, notes: "" },
+    { id: "c1", title: "The Ball", color: null },
+    { id: "c2", title: "", color: null },
   ],
   // The order in the list isn't that of the story.
   scenes: [
@@ -37,7 +53,6 @@ const story: Story = {
     scene("s1", "c1", "Midnight", {
       precis:
         '<p><mark data-n="i1">Cinderella</mark> flees.</p><p>A <b>slipper</b> stays <mark data-n="i2">behind</mark>.</p>',
-      notes: "<p>Rain?</p>",
       tags: [link("t1", 2.5, "runs"), link("t2", 0, "")],
     }),
   ],
@@ -46,7 +61,17 @@ const story: Story = {
     tag("t2", "Clock", ""),
     tag("t3", "Cat", "<p>Grey.</p>"),
   ],
-  ideas: [note("i1", "<p>Alone?</p><p>Or not</p>", "Cinderella"), note("i2", "", "behind")],
+  ideas: [
+    note("i1", "<p>Alone?</p><p>Or not</p>", "Cinderella"),
+    note("i2", "", "behind"),
+    jotted("j1", "<p>For Ann</p>", WHOLE_BOOK),
+    jotted("j2", "<p>Slow</p>", { kind: "chapter", id: "c1" }),
+    jotted("j3", "<p>Rain?</p>", { kind: "scene", id: "s1" }),
+    jotted("j4", "<ul><li><p>Wind</p></li></ul>", { kind: "scene", id: "s1" }),
+    jotted("j5", "<p>Done</p>", { kind: "scene", id: "s1" }, "retired"),
+    jotted("j6", "", { kind: "scene", id: "s1" }),
+    jotted("j7", "<p>Never</p>", { kind: "chapter", id: "cut" }),
+  ],
 };
 
 test("at first it has the headings and the précis", () => {
@@ -71,13 +96,13 @@ test("everything that is chosen has its place, and unplaced scenes are last", ()
 
 **Notes**
 
-For Ann
+- For Ann
 
 ## The Ball
 
 **Notes**
 
-Slow
+- Slow
 
 ### Untitled
 
@@ -104,7 +129,9 @@ A **slipper** stays behind.
 
 **Notes**
 
-Rain?
+- Rain?
+-
+  - Wind
 
 ## Untitled chapter
 
@@ -131,7 +158,7 @@ It sleeps.
 });
 
 test("an unplaced chapter isn’t part of the book, and its scenes are among the unplaced ones", () => {
-  const cut = { id: "cut", title: "Cut", color: null, notes: "<p>Never</p>" };
+  const cut = { id: "cut", title: "Cut", color: null };
   const [first] = story.scenes;
   const out = { ...story, unplacedChapters: [cut] };
   // Whatever is chosen, an empty one changes nothing.

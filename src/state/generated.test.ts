@@ -96,7 +96,6 @@ test("the contracts notice what is wrong", () => {
     color: "#FFF",
     precis: '<p><mark data-n="s">Fog</mark></p>',
     text: "",
-    notes: "",
     chapter: "gone",
     tags: [
       { tag: "gone", intensity: 0.3, role: " " },
