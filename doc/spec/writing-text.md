@@ -6,7 +6,7 @@ There are three sizes of the same editor:
 
 - The **page** is for the main text of a scene. It has every tool, and its passages can have notes.
 - **Paper** is for the précis and the main text of a scene on the page of [Text](text.md#writing). It has the tools of the note field or of the page, but only while it has the focus, and no lines or frame of its own.
-- A **note field** is for the précis, Jotter notes and comments. It has B, I, U, the two lists, the text colour and Clear in a small bar of its own. Formatting and pasting work the same. It has no smart quotes. Only in the précis can passages have notes.
+- A **note field** is for the précis, Jotter notes, the words of ideas and comments. It has B, I, U, the two lists, the text colour and Clear in a small bar of its own. Formatting and pasting work the same. It has no smart quotes. Only in the précis can passages have notes.
 
 ## Tools
 
@@ -126,7 +126,7 @@ The author can highlight some words in the précis or the main text and add a no
 
 "Notes (3)" in the Scene Inspector shows or hides a column with the notes of the scene. Whether it is open is remembered on this device. It starts closed, and opens when a note is added. It stands beside the texts, or below them in a narrow window.
 
-A note shows its number, its passage in quotation marks, and a field with its words, which is the same text as on the board. It has "Open in Ideas", which selects the idea there, "Unlink", which [leaves the idea](#one-idea-on-several-passages), "Resolve", which takes the note away until it is [reopened](ideas.md#resolved), and "×", which deletes the idea with its highlights. The words of the scene stay. It needs no second click, and Undo brings it back. Web addresses in a note are listed below it, as in the [Jotter](finding.md#links).
+A note shows its number, its passage in quotation marks, and a note field with its words, which is the [same text](ideas.md#formatted-words) as in its Inspector. Each key is kept at once, so `Escape` takes nothing back. The tools stand below the words once the field has had the focus, so that several notes don’t each show a bar, and nothing moves away under a press. It has "Open in Ideas", which selects the idea there, "Unlink", which [leaves the idea](#one-idea-on-several-passages), "Resolve", which takes the note away until it is [reopened](ideas.md#resolved), and "×", which deletes the idea with its highlights. The words of the scene stay. It needs no second click, and Undo brings it back. Web addresses in a note are listed below it, as in the [Jotter](finding.md#links).
 
 `Option`+`Return` (`Alt`+`Return` on Windows) with the caret in a highlight opens the column at its note. Where the caret is on a [name](#names-in-the-text) too, it opens that instead.
 

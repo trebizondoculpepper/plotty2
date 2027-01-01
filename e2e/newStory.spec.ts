@@ -68,7 +68,7 @@ test("a new story takes the place of the open one, which can be saved first and 
 }) => {
   await openBlank(page);
   await chooseInMenu(page, "New story");
-  const warning = screen(page).getByText("has changes that aren’t saved to a file");
+  const warning = screen(page).getByText("has changes that you haven’t downloaded");
   // The story that is open is blank.
   await expect(warning).toHaveCount(0);
   await page.keyboard.press("Escape");
@@ -79,7 +79,7 @@ test("a new story takes the place of the open one, which can be saved first and 
   await expect(warning).toBeVisible();
   await expectAccessible(page);
   const download = page.waitForEvent("download");
-  await screen(page).getByRole("button", { name: "Save story" }).click();
+  await screen(page).getByRole("button", { name: "Download story" }).click();
   expect((await download).suggestedFilename()).toBe("Mine.story.ts");
   await expect(warning).toHaveCount(0);
   await name(page).fill("Other");
@@ -114,7 +114,7 @@ test("a file can be loaded from the screen, and a bad one leaves it open", async
   await openBlank(page);
   await rename(page, "Mine");
   const download = page.waitForEvent("download");
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   const path = await (await download).path();
   await chooseInMenu(page, "New story");
   const load = async (file: string | { name: string; mimeType: string; buffer: Buffer }) => {

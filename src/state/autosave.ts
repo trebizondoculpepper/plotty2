@@ -489,7 +489,7 @@ export class Autosave {
 
   /** The author has saved a story as a file. */
   readonly inFile = (story: Story, name: string) => {
-    this.note("file", "saved");
+    this.note("download", "saved");
     this.own.filed = { story, name };
     this.own.downloads = { at: Date.now(), failedAt: null };
     this.lookAtFile();
@@ -499,7 +499,7 @@ export class Autosave {
 
   /** The browser couldn't make a file of the story. */
   readonly notInFile = (details: Details) => {
-    this.note("file", "refused", details);
+    this.note("download", "refused", details);
     this.own.downloads = { ...this.own.downloads, failedAt: Date.now() };
     this.lookAtFile();
   };

@@ -8,7 +8,7 @@ The page begins with the kind of story and its title, such as "Novel — Cindere
 
 ## Title
 
-The field "Title" says "Untitled plot" while it is empty. What is typed is there at once at the top of every view, on the browser's tab and in the name of a [saved file](page-frame.md#save).
+The field "Title" says "Untitled plot" while it is empty. What is typed is there at once at the top of every view, on the browser's tab and in the name of a [saved file](page-frame.md#download).
 
 ## Synopsis
 
@@ -32,7 +32,7 @@ When a download of the story was last requested, and whether the story has chang
 - After a request, "Plotty can’t see whether a download arrived. Look for it where your browser puts them." A download that was cancelled looks the same to a page as one that arrived, so Plotty never says "downloaded" or "backed up".
 - When the browser couldn't make the file, "The last try, at 14:10, failed. The browser couldn’t make the file." comes below, until a request succeeds or the page is left. What stands above stays.
 
-"Download story" does what "Save story" in the menu does, with the same [question](page-frame.md#save) when nothing has changed. The time belongs to the story, so it is there again after another story was open and after a refresh. With autosave off it is forgotten when the page closes.
+The button does what "Download story" in the menu does, with the same [question](page-frame.md#download) when nothing has changed. The time belongs to the story, so it is there again after another story was open and after a refresh. With autosave off it is forgotten when the page closes.
 
 If the story has [pictures](story-model.md#pictures), a line says how many a file of it holds and what they take up, such as "A file of it holds 2 pictures, which take up 312 kB."
 

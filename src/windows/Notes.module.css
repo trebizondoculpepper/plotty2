@@ -5,8 +5,8 @@
   min-width: 0;
 }
 
-.notes ol,
-.notes ul {
+.notes ol:not([role="textbox"] *),
+.notes ul:not([role="textbox"] *) {
   display: grid;
   gap: 8px;
   margin: 0;
@@ -19,7 +19,8 @@
   overflow-wrap: anywhere;
 }
 
-.notes p {
+/* What is written in a field has the colour of a field. */
+.notes p:not([role="textbox"] *) {
   overflow-wrap: anywhere;
   color: var(--text-quiet);
 }
@@ -43,7 +44,7 @@
   background: var(--card);
 }
 
-.notes li[data-chosen="true"] p {
+.notes li[data-chosen="true"] p:not([role="textbox"] *) {
   color: var(--card-text);
 }
 

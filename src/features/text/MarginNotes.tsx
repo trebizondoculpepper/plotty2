@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { passageAnchor } from "../../editor/passages.ts";
+import { plainWords } from "../../model/richText.ts";
 import type { PassageNote } from "../../model/passages.ts";
 import { NoteFields, type NoteActions } from "../../ui/NoteFields.tsx";
 import { ideaPaint } from "../../ui/paint.ts";
@@ -90,7 +91,7 @@ export function MarginNotes(props: MarginNotesProps) {
       {notes.map((note, i) => {
         const { idea, place, changed } = note;
         const { id, words: quoted } = note.passage;
-        const { text } = idea;
+        const text = plainWords(idea.text);
         const passage = `“${quoted}”`;
         const before = i === 0 ? after : notes[i - 1].passage.id;
         const at: CSSProperties & Record<"--passage" | "--own-place" | "--before", string> = {
@@ -206,7 +207,7 @@ function OpenNote(props: OpenNoteProps) {
           Close
         </button>
       </div>
-      <NoteFields {...rest} note={note} />
+      <NoteFields {...rest} note={note} isAlone />
       <output className={styles.hint}>{hint}</output>
     </div>
   );

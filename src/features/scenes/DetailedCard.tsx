@@ -14,7 +14,6 @@ import { attempt } from "../../state/attempt.ts";
 import { ChapterSelect } from "../../ui/ChapterSelect.tsx";
 import { ColorDot } from "../../ui/ColorDot.tsx";
 import { ConfirmButton } from "../../ui/ConfirmButton.tsx";
-import { DraftField } from "../../ui/DraftField.tsx";
 import { useSceneNames } from "../../ui/useSceneNames.ts";
 import { FormattedText } from "../../ui/FormattedText.tsx";
 import { scenePaint } from "../../ui/paint.ts";
@@ -293,7 +292,7 @@ function PassageNotes({ story, change, scene, onOpen, newNote, ...fold }: Passag
   useEffect(() => {
     if (newNote === null) return;
     const note = list.current?.querySelector(`[data-note-of-card="${CSS.escape(newNote)}"]`);
-    note?.querySelector("textarea")?.focus();
+    note?.querySelector<HTMLElement>('[role="textbox"]')?.focus();
   }, [newNote]);
 
   const notes = notesOn(story, scene);
@@ -313,17 +312,16 @@ function PassageNotes({ story, change, scene, onOpen, newNote, ...fold }: Passag
                 {passage}
                 {!place && " · passage gone"}
               </button>
-              <DraftField
+              <RichTextEditor
                 label={`Note on ${passage}`}
-                hideLabel
-                lines={2}
+                size="note"
+                tools="late"
                 value={text}
-                onSave={(words) => {
-                  attempt(story, change, (now) => editIdea(now, id, { text: words }));
-                  return null;
-                }}
+                onChange={(words) =>
+                  attempt(story, change, (now) => editIdea(now, id, { text: words }))
+                }
               />
-              <WebLinks text={text} />
+              <WebLinks text={toPlainText(text)} />
             </li>
           );
         })}

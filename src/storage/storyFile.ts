@@ -120,7 +120,10 @@ export interface TagLink {
 
 export interface Idea {
   type: "place" | "person" | "event" | "object" | "theme";
+  /** The words, without their formatting. */
   text: string;
+  /** The same words with their formatting, if they have any. These are the ones that count. */
+  formatted?: RichText;
   /** Where its card lies on the board, in whole pixels. The next free place when left out. */
   x?: number;
   y?: number;

@@ -1,5 +1,6 @@
 import { tagsOfIdea } from "./ideas.ts";
 import { notesOn, type PassageNote } from "./passages.ts";
+import { toPlainText } from "./richText.ts";
 import { storyOrder } from "./sceneOrder.ts";
 import type { Color, Idea, Scene, Story, Tag } from "./story.ts";
 import { sceneTitle } from "./titles.ts";
@@ -61,7 +62,12 @@ export function searchNotes(
 }
 
 function wordsOf({ idea, passage, scene, tags }: FoundNote): readonly string[] {
-  return [idea.text, passage.words, sceneTitle(scene), ...tags.map(({ name }) => name)];
+  return [
+    toPlainText(idea.text),
+    passage.words,
+    sceneTitle(scene),
+    ...tags.map(({ name }) => name),
+  ];
 }
 
 function byName(a: Tag, b: Tag): number {

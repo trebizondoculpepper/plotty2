@@ -10,7 +10,8 @@ import {
   tagIdea,
   unlinkFromStory,
 } from "../model/ideas.ts";
-import type { Idea, IdeaType } from "../model/story.ts";
+import { RichTextEditor } from "../editor/RichTextEditor.tsx";
+import type { Idea, IdeaType, RichText } from "../model/story.ts";
 import { attempt } from "../state/attempt.ts";
 import { AddToScene } from "../ui/AddToScene.tsx";
 import { ConfirmButton } from "../ui/ConfirmButton.tsx";
@@ -157,7 +158,7 @@ function IdeaParts(props: IdeaPartsProps) {
           if (unlinkFromPassage(story, change, passage))
             setNews(`${words} is unlinked. The idea stays.`);
         }}
-        focusElsewhere={() => parts.current?.querySelector("textarea")?.focus()}
+        focusElsewhere={() => parts.current?.querySelector<HTMLElement>("[data-first]")?.focus()}
       />
       <div className={styles.row}>
         <button type="button" onClick={() => tell(toScenes(story, change, [id]))}>
@@ -285,7 +286,7 @@ function IdeaParts(props: IdeaPartsProps) {
 
 interface WordsProps {
   readonly idea: Idea;
-  readonly onEdit: (text: string) => void;
+  readonly onEdit: (text: RichText) => void;
 }
 
 /**
@@ -293,33 +294,36 @@ interface WordsProps {
  * to another card. Only an idea without any waits for the first one.
  */
 function Words({ idea, onEdit }: WordsProps) {
-  const field = useId();
-  const [empty, setEmpty] = useState<string | null>(null);
+  const problem = useId();
+  const [isEmpty, setIsEmpty] = useState(false);
   const [isRefused, setIsRefused] = useState(false);
   return (
-    <div className={styles.words}>
-      <label htmlFor={field}>Words</label>
-      <textarea
-        data-first
-        id={field}
-        rows={5}
-        value={empty ?? idea.text}
-        aria-invalid={isRefused}
-        aria-describedby={isRefused ? `${field}-problem` : undefined}
-        onChange={({ target: { value } }) => {
+    <div
+      className={styles.words}
+      onBlur={({ currentTarget, relatedTarget }) => {
+        // To the tools of the text, and back.
+        if (currentTarget.contains(relatedTarget)) return;
+        setIsRefused(isEmpty);
+        setIsEmpty(false);
+      }}
+    >
+      <span aria-hidden="true">Words</span>
+      <RichTextEditor
+        label="Words"
+        size="note"
+        isFirst
+        problem={isRefused ? problem : undefined}
+        value={isEmpty ? "" : idea.text}
+        onChange={(text) => {
           setIsRefused(false);
           // A note on a passage shows the passage instead.
-          const isKept = value.trim() !== "" || idea.passages.length > 0;
-          setEmpty(isKept ? null : value);
-          if (isKept) onEdit(value);
-        }}
-        onBlur={() => {
-          setIsRefused(empty !== null);
-          setEmpty(null);
+          const isKept = text !== "" || idea.passages.length > 0;
+          setIsEmpty(!isKept);
+          if (isKept) onEdit(text);
         }}
       />
       {isRefused && (
-        <p role="alert" id={`${field}-problem`}>
+        <p role="alert" id={problem}>
           An idea needs words.
         </p>
       )}

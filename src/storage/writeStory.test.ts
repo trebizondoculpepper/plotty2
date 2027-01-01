@@ -94,7 +94,7 @@ const CINDER: Story = {
   ideas: [
     {
       id: "p1",
-      text: "Fog",
+      text: "<p>Fog</p>",
       type: "event",
       x: 14,
       y: 0,
@@ -109,7 +109,7 @@ const CINDER: Story = {
     },
     {
       id: "p2",
-      text: "Shoes made of glass",
+      text: "<p>Shoes made of glass</p>",
       type: "object",
       x: -20,
       y: 112,
@@ -390,4 +390,19 @@ test("a picture is a definition of its own, and a copy can keep the image elsewh
   expect(words).not.toContain("base64");
   expect(words).not.toContain("scenePictures");
   expect(writeStory(CINDER)).not.toContain("icture");
+});
+
+test("the format of the words of an idea is in the file beside the plain ones", () => {
+  const written = (text: string) => {
+    const file = writeStory({ ...CINDER, ideas: [{ ...CINDER.ideas[0], text }] });
+    const idea = file.slice(file.indexOf("const idea_p1"));
+    return idea.split("\n").filter((line) => /^ {2}(?:text|formatted):/.test(line));
+  };
+  expect(written("<p>Fog</p><p></p><p>&lt;b&gt;</p>")).toEqual(['  text: "Fog\\n\\n<b>",']);
+  expect(written("<p><b>Fog</b></p><p>Rain</p>")).toEqual([
+    '  text: "Fog\\nRain",',
+    '  formatted: "<p><b>Fog</b></p><p>Rain</p>",',
+  ]);
+  // The plain words would come back with one space, and the file would change on its own.
+  expect(written("<p>a  b </p>")).toEqual(['  text: "a  b ",', '  formatted: "<p>a  b </p>",']);
 });

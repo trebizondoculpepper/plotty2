@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { RIM, SIZE } from "../src/features/wheel/geometry.ts";
+import { middleOf, SIZE, STORY_RIM } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
 import { example, openScenes } from "./scenes.ts";
@@ -10,12 +10,12 @@ const box = (page: Page) => page.locator("[data-idle]");
 const isIdle = (page: Page, is: boolean) =>
   expect(box(page)).toHaveAttribute("data-idle", String(is));
 
-/** A point on the rim, by its angle from the top. */
+/** A point on the ring that turns the story, by its angle from the top. */
 async function onRim(page: Page, angle: number) {
   const wheel = await page.getByRole("group", { name: "Wheel", exact: true }).boundingBox();
   if (!wheel) throw new Error("There is no wheel");
   const [unit, radians] = [wheel.width / SIZE, (angle * Math.PI) / 180];
-  const radius = ((RIM.inner + RIM.outer) / 2) * unit;
+  const radius = middleOf(STORY_RIM) * unit;
   return [
     wheel.x + wheel.width / 2 + radius * Math.sin(radians),
     wheel.y + wheel.height / 2 - radius * Math.cos(radians),

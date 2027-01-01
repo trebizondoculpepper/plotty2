@@ -100,7 +100,7 @@ test("saving to a file is in it, whether the browser could make one or not", asy
   autosave.notInFile(detailsOf({ operation: "save to a file" }));
   vi.advanceTimersByTime(1000);
   autosave.inFile(story, "a.story.ts");
-  expect(await words(autosave)).toEqual(["file saved", "file refused"]);
+  expect(await words(autosave)).toEqual(["download saved", "download refused"]);
   // With autosave off, only this page knows.
   expect(await words((await openStory()).autosave)).toEqual([]);
 });

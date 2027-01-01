@@ -1,3 +1,4 @@
+import { middleOf, SIZE, STORY_RIM } from "../src/features/wheel/geometry.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible } from "./accessible.ts";
 import { bands, carry, expectOrder } from "./chaptersOnWheel.ts";
@@ -60,7 +61,9 @@ test("Escape and a drop where nothing lands leave the chapters as they are", asy
   await expectOrder(page, ...FIRST);
 });
 
-test("a scene still moves alone, and the rim only turns the wheel", async ({ page }) => {
+test("a scene still moves alone, and the ring to grab beside the bands only turns the story", async ({
+  page,
+}) => {
   await carry(page, scene(page, "Rose"), scene(page, "Ash"));
   await expect(marker(page)).toHaveCount(0);
   await page.mouse.up();
@@ -69,7 +72,7 @@ test("a scene still moves alone, and the rim only turns the wheel", async ({ pag
   const wheel = await page.getByRole("group", { name: "Wheel", exact: true }).boundingBox();
   if (!wheel) throw new Error("Not on the page");
   const [x, y] = [wheel.x + wheel.width / 2, wheel.y + wheel.height / 2];
-  const radius = (551 / 1140) * wheel.width;
+  const radius = (middleOf(STORY_RIM) / SIZE) * wheel.width;
   await page.mouse.move(x + radius, y);
   await page.mouse.down();
   await page.mouse.move(x + radius * Math.SQRT1_2, y + radius * Math.SQRT1_2, { steps: 4 });

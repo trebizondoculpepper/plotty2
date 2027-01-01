@@ -504,6 +504,10 @@ test("commands are found after the story, and do what their buttons do", async (
   const chooser = page.waitForEvent("filechooser", { timeout: 20_000 });
   await run("load", /^Load story Menu$/);
   await chooser;
+
+  // Its older name leads to it too.
+  await run("save story", /^Download story Menu/);
+  await expect(page.getByRole("dialog", { name: "No changes since your last file" })).toBeVisible();
 });
 
 test("Undo is a command while there is something to undo, and says what it did", async ({

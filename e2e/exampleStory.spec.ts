@@ -82,7 +82,7 @@ test("changes stay in one copy, which comes back, and the next one is fresh", as
   await rename(page, "Mine");
   await closeAutosaveNews(page);
   await chooseInMenu(page, "New story");
-  await expect(screen(page)).toContainText("has changes that aren’t saved to a file");
+  await expect(screen(page)).toContainText("has changes that you haven’t downloaded");
   await example(page).check();
   await button(page, "Cancel").click();
   await expectTitle(page, "Mine");

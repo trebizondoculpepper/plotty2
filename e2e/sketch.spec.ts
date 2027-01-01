@@ -92,9 +92,12 @@ async function colorAt(page: Page, x: number, y: number): Promise<readonly numbe
 }
 
 async function savedDrawing(page: Page): Promise<string> {
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   const download = page.waitForEvent("download");
-  await page.getByRole("dialog").getByRole("button", { name: /^Save/ }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Download/ })
+    .click();
   return readFile(await (await download).path(), "utf8");
 }
 
@@ -146,7 +149,7 @@ test.describe("on a wide screen", () => {
     await button(page, "Clear the sketch").click();
     await button(page, "Sure?").click();
     await expect(strokes(page)).toHaveCount(0);
-    await expect(page.getByRole("textbox", { name: "Words" })).toHaveValue("Fog");
+    await expect(page.getByRole("textbox", { name: "Words" })).toHaveText("Fog");
     await expect(page.getByText("0.0 KB of 100 KB.")).toBeVisible();
     await expect(button(page, "Undo the last stroke")).toHaveAttribute("aria-disabled", "true");
   });

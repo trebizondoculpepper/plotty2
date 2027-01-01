@@ -23,7 +23,7 @@ interface NewStoryProps {
   readonly onOpenCopy: (copy: Copy) => void;
   readonly onLoad: (file: File) => void;
   /** Says what came of it, or gives null when it failed. */
-  readonly onSave: () => string | null;
+  readonly onDownload: () => string | null;
   readonly onClose: () => void;
 }
 
@@ -38,7 +38,7 @@ export function NewStory({
   onCreate,
   onOpenCopy,
   onLoad,
-  onSave,
+  onDownload,
   onClose,
 }: NewStoryProps) {
   const form = useId();
@@ -97,10 +97,10 @@ export function NewStory({
       {/* The button stays, since it has the focus. */}
       {(isUnsaved || saved !== null) && (
         <div className={styles.unsaved}>
-          {isUnsaved && <p>The story that is open has changes that aren’t saved to a file.</p>}
+          {isUnsaved && <p>The story that is open has changes that you haven’t downloaded.</p>}
           <output>{!isUnsaved && saved !== null && <p>{saved}</p>}</output>
-          <button type="button" onClick={() => setSaved(onSave())}>
-            Save story
+          <button type="button" onClick={() => setSaved(onDownload())}>
+            Download story
           </button>
         </div>
       )}

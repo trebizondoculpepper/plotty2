@@ -3,16 +3,18 @@
  * clockwise from the top.
  */
 /** The size of the letters goes from the largest down to the smallest that can be read. */
-export const RING: Ring = { inner: 190, outer: 440, largest: 12, smallest: 8 };
+export const RING: Ring = { inner: 190, outer: 427, largest: 12, smallest: 8 };
 /** Shows which scenes belong to which chapter. */
-export const CHAPTERS = { inner: 445, outer: 469 } as const;
-export const TRACK = { inner: 474, outer: 528 } as const;
+export const CHAPTERS = { inner: 432, outer: 456 } as const;
+/** Turns the story when it is dragged. */
+export const STORY_RIM = { inner: 464, outer: 479 } as const;
+export const TRACK = { inner: 488, outer: 542 } as const;
 /** What the scenes on the track have of it while their chapters show, */
-export const TRACK_SCENES = { inner: 474, outer: 508 } as const;
+export const TRACK_SCENES = { inner: 488, outer: 522 } as const;
 /** and what the bands of these chapters have. */
-export const TRACK_CHAPTERS = { inner: 510, outer: 528 } as const;
-/** Turns the wheel when it is dragged. */
-export const RIM = { inner: 536, outer: 566 } as const;
+export const TRACK_CHAPTERS = { inner: 524, outer: 542 } as const;
+/** Turns what is unplaced when it is dragged. */
+export const UNPLACED_RIM = { inner: 551, outer: 566 } as const;
 export const SIZE = 1140;
 /** The ring of a wheel for a single chapter, which has no track and nothing in its middle. */
 export const CHAPTER_RING: Ring = { inner: 95, outer: 230, largest: 16, smallest: 11 };

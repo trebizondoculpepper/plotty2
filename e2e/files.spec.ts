@@ -11,7 +11,7 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 /** Saves, and gives the file. */
 async function save(page: Page, name?: string) {
   const download = page.waitForEvent("download");
-  if (name === undefined) await chooseInMenu(page, "Save story");
+  if (name === undefined) await chooseInMenu(page, "Download story");
   else await button(page, name).click();
   const file = await download;
   return { name: file.suggestedFilename(), text: await readFile(await file.path(), "utf8") };
@@ -45,15 +45,15 @@ test("a saved story opens again, and saving it once more gives the same file", a
   await expect(page.locator("button[data-tag]", { hasText: "Mara" })).toBeVisible();
   await expectInFile(page, true);
 
-  await chooseInMenu(page, "Save story");
-  const question = page.getByRole("dialog", { name: "No changes since you last saved" });
+  await chooseInMenu(page, "Download story");
+  const question = page.getByRole("dialog", { name: "No changes since your last file" });
   await expect(question).toContainText(`would be identical to ${first.name}.`);
   await expectAccessible(page);
   await question.getByRole("button", { name: "Cancel" }).click();
   await expect(question).toBeHidden();
   await expect(button(page, "Menu")).toBeFocused();
-  await chooseInMenu(page, "Save story");
-  expect(await save(page, "Save anyway")).toEqual(first);
+  await chooseInMenu(page, "Download story");
+  expect(await save(page, "Download anyway")).toEqual(first);
   await expect(question).toBeHidden();
 });
 

@@ -9,7 +9,7 @@
 .wheel svg {
   /* For a skin that draws behind the wheel: the edge of the hub and of the outermost circle. */
   --wheel-hub: 33.3%;
-  --wheel-rim: 92.6%;
+  --wheel-rim: 95.1%;
 
   display: block;
   width: 100%;

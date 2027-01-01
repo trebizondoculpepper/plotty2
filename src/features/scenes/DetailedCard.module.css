@@ -100,7 +100,7 @@
   color: var(--jotter-text);
 }
 
-.fold ul {
+.fold ul:not([role="textbox"] *) {
   display: grid;
   gap: 8px;
   margin: 8px 0 0;
@@ -116,13 +116,13 @@
   overflow-wrap: anywhere;
 }
 
-.notes li {
+.notes > li {
   display: grid;
   gap: 4px;
   justify-items: start;
 }
 
-.notes li > div {
+.notes > li > div {
   width: 100%;
 }
 

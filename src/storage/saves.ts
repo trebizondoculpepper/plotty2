@@ -5,7 +5,13 @@
  */
 import { answer, inStore, type StoreName } from "./database.ts";
 
-const DESTINATIONS = ["browser", "tab", "file"] as const;
+const DESTINATIONS = [
+  "browser",
+  "tab",
+  /** A file, while the menu still said "Save story". */
+  "file",
+  "download",
+] as const;
 const OUTCOMES = [
   "saved",
   /** Without pictures that there was no room for. */
@@ -42,6 +48,9 @@ export interface Save {
   readonly outcome: (typeof OUTCOMES)[number];
   readonly details?: Details;
 }
+
+/** Whether it went to a file of the author, and not where Plotty keeps copies. */
+export const isOfFile = ({ to }: Pick<Save, "to">) => to === "file" || to === "download";
 
 /** Something else that was done to a story, or that failed. */
 interface Deed {

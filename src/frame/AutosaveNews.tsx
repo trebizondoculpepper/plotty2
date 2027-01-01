@@ -99,7 +99,7 @@ export function AutosaveTrouble({
               <p>
                 <strong>Autosave is unavailable.</strong>
                 {isOpen &&
-                  " This browser refuses to keep a copy, for example because it is full. Save the story to a file to keep your work."}
+                  " This browser refuses to keep a copy, for example because it is full. Download the story to keep your work."}
               </p>
             )}
             {!state.failed && leftOut.length > 0 && (
@@ -113,7 +113,7 @@ export function AutosaveTrouble({
                       ? "a picture"
                       : `${leftOut.length.toLocaleString("en")} pictures`}{" "}
                     of {pictures}. {unkept > 0 ? "The rest of the story" : "Everything else"} is
-                    kept. Save the story to a file to keep all of it.
+                    kept. Download the story to keep all of it.
                   </>
                 )}
               </p>
@@ -137,7 +137,7 @@ export function AutosaveTrouble({
               Try again
             </button>
             <button type="button" onClick={onSaveFile}>
-              Save story
+              Download story
             </button>
             <button
               type="button"

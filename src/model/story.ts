@@ -2,7 +2,7 @@ import type { GuideId } from "./guide.ts";
 import { FIRST_HUB, type HubWords } from "./hub.ts";
 import { newId } from "./id.ts";
 import { allChapters, partOf } from "./placement.ts";
-import { ideaWords } from "./titles.ts";
+import { ideaText } from "./titles.ts";
 import { firstTitle, type StoryKind } from "./storyKind.ts";
 import type { Stamp, StampKind } from "./stamps.ts";
 import { FIRST_IMPORTANCE, isTarget, type Importance } from "./sceneWeight.ts";
@@ -124,8 +124,8 @@ export interface NotedPassage {
 export interface Idea {
   /** Stays the same whatever the author changes. */
   readonly id: string;
-  /** Plain text, of one or more lines. */
-  readonly text: string;
+  /** What its cards and names show of it is plain, see `ideaWords`. */
+  readonly text: RichText;
   readonly type: IdeaType;
   /** Where its card lies on the board, in whole pixels. Both are null while it has no place there. */
   readonly x: number | null;
@@ -349,7 +349,7 @@ export function deleteScenes(story: Story, ids: readonly string[]): StoryEdit<re
 export function withoutPassages(idea: Idea, isGone: (passage: NotedPassage) => boolean): Idea {
   const passages = idea.passages.filter((passage) => !isGone(passage));
   if (passages.length === idea.passages.length) return idea;
-  return { ...idea, text: passages.length === 0 ? ideaWords(idea) : idea.text, passages };
+  return { ...idea, text: passages.length === 0 ? ideaText(idea) : idea.text, passages };
 }
 
 /** The pictures that are left when what they show goes. */

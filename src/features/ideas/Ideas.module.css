@@ -306,13 +306,14 @@
   font-size: 16px;
 }
 
-.aside p {
+/* The words of an idea can have paragraphs and lists of their own. */
+.aside > p {
   display: inline;
   margin: 0 0 0 8px;
   color: var(--text-quiet);
 }
 
-.aside ul {
+.aside > ul {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -323,12 +324,12 @@
   list-style: none;
 }
 
-.aside li {
+.aside > ul > li {
   max-width: 100%;
   margin-top: 8px;
 }
 
-.resolved li {
+.resolved > li {
   display: grid;
   gap: 6px;
   align-content: start;
@@ -342,8 +343,9 @@
   color: var(--card-text);
 }
 
-.resolved li p {
-  margin-left: 0;
+.resolved > li > p {
+  display: inline;
+  margin: 0;
   color: inherit;
 }
 

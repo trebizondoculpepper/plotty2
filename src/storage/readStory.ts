@@ -1,5 +1,6 @@
 import { readDrawing, writeDrawing } from "../model/drawing.ts";
 import { cleanRichText } from "../model/cleanRichText.ts";
+import { fromLines } from "../model/richText.ts";
 import { freeSpot, isPlaced, type Spot } from "../model/ideaBoard.ts";
 import { GUIDE_IDS } from "../model/guide.ts";
 import { CIRCLES, cleanHub, FIRST_HUB, type Circle, type HubWords } from "../model/hub.ts";
@@ -455,6 +456,7 @@ class Reader {
     const fields = this.fieldsOf(definition.value, definition.name, [
       "type",
       "text",
+      "formatted",
       "x",
       "y",
       "unplaced",
@@ -513,7 +515,9 @@ class Reader {
     if (unplaced && !isUnplaced) this.wrong(unplaced.line, unplaced.name);
     const idea: Idea = {
       id,
-      text: this.text(fields, "text", line),
+      text:
+        this.richText(fields, "formatted") ||
+        cleanRichText(fromLines(this.text(fields, "text", line))),
       type:
         this.oneOf(fields.get("type"), ["place", "person", "event", "object", "theme"]) ?? "event",
       x: this.pixels(fields.get("x")),

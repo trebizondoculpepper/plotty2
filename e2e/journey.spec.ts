@@ -201,7 +201,7 @@ test("a whole story, from opening to saving, by names and keys alone", async ({ 
   await test.step("ask if the story is saved, and save it", async () => {
     await expectAutosaved(page);
     const download = page.waitForEvent("download");
-    await chooseInMenu(page, "Save story");
+    await chooseInMenu(page, "Download story");
     await expectSaid(page, "Cinder.story.ts was handed to the browser to download.");
     const text = await readFile(await (await download).path(), "utf8");
     expect(text).toContain("She loses a shoe.");

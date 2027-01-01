@@ -31,9 +31,9 @@ test("the top stays free, and equal parts stay equal", () => {
 
 test("a single scene goes the long way round", () => {
   expect(wedgePath(RING, { start: 90, width: 90 })).toBe(
-    "M 190 0 L 440 0 A 440 440 0 0 1 0 440 L 0 190 A 190 190 0 0 0 190 0 Z",
+    "M 190 0 L 427 0 A 427 427 0 0 1 0 427 L 0 190 A 190 190 0 0 0 190 0 Z",
   );
-  expect(wedgePath(RING, drawn({ start: 0, width: 360 }))).toContain("A 440 440 0 1 1");
+  expect(wedgePath(RING, drawn({ start: 0, width: 360 }))).toContain("A 427 427 0 1 1");
 });
 
 test("no words stand on their heads, whatever the angle", () => {

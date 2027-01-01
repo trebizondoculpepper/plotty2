@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fromLines } from "../src/model/richText.ts";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { expectAutosaved } from "./autosaved.ts";
@@ -19,7 +20,16 @@ const cards = (page: Page) =>
 
 function withIdeas(): Story {
   const card = (id: string, text: string, more: Partial<Idea> = {}): Idea => ({
-    ...{ id, text, type: "event", x: 0, y: 0, where: "board", reason: "", color: null },
+    ...{
+      id,
+      text: fromLines(text),
+      type: "event",
+      x: 0,
+      y: 0,
+      where: "board",
+      reason: "",
+      color: null,
+    },
     ...{ drawing: "", tags: [], became: [], belongsTo: [], passages: [] },
     ...more,
   });
@@ -119,7 +129,7 @@ test("ideas that begin alike can be told apart", async ({ page }) => {
   const [first] = withIdeas().ideas;
   const ideas = ["Fog\nAt the harbour", "Fog\nIn the forest"].map((text, i) => ({
     ...first,
-    ...{ id: `f${i}`, text },
+    ...{ id: `f${i}`, text: fromLines(text) },
   }));
   await openScenes(page, { ...example(), ideas });
   await chooseForChapter(page, "Storm", ITEM);

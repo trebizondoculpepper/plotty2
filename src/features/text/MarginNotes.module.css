@@ -10,7 +10,7 @@
   line-height: 1.35;
 }
 
-.notes ul {
+.notes ul:not([role="textbox"] *) {
   display: grid;
   gap: 4px;
   margin: 0;

@@ -7,7 +7,7 @@ import { choose, SKIN_NAMES } from "./skins.ts";
 import { rename } from "./storyTitle.ts";
 
 const all = (page: Page) => page.getByRole("region", { name: "Messages" }).locator("[data-kind]");
-const error = (page: Page) => message(page, "The story wasn’t saved to a file");
+const error = (page: Page) => message(page, "The download couldn’t start");
 
 /** From now on, or no longer, the browser refuses to make a file. */
 const refuse = (page: Page, isRefusing: boolean) =>
@@ -45,7 +45,7 @@ async function loadWrong(page: Page, begin: () => Promise<void>) {
 
 test("a notice is said, takes no focus and goes by itself", async ({ page }) => {
   await open(page);
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   const saved = message(page, "Ball.story.ts was handed to the browser to download.");
   await expect(saved).toBeVisible();
   await expectSaid(page, "Ball.story.ts was handed");
@@ -68,8 +68,8 @@ test("a notice is said, takes no focus and goes by itself", async ({ page }) => 
 test("an error waits, comes once, and goes when the same thing works", async ({ page }) => {
   await open(page);
   await refuse(page, true);
-  await chooseInMenu(page, "Save story");
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
+  await chooseInMenu(page, "Download story");
   await expect(error(page)).toHaveCount(1);
   await page.clock.runFor(60_000);
   await expect(error(page)).toBeVisible();
@@ -103,12 +103,12 @@ test("errors come before notices, and their buttons say which is which", async (
   await loadWrong(page, () => chooseInMenu(page, "Load story"));
   await expect(all(page)).toHaveText([/^The file wasn’t opened\./, /^Exported/]);
   await refuse(page, true);
-  await chooseInMenu(page, "Save story");
-  await expect(all(page)).toHaveText([/^The file wasn’t opened/, /^The story wasn’t saved/]);
+  await chooseInMenu(page, "Download story");
+  await expect(all(page)).toHaveText([/^The file wasn’t opened/, /^The download couldn’t start/]);
   await expectAccessible(page);
   await button(page, "OK: The file wasn’t opened.").press("Enter");
-  await expect(all(page)).toHaveText([/^The story wasn’t saved/, /^Exported/]);
-  await expect(button(page, "Try again: The story wasn’t saved to a file.")).toBeFocused();
+  await expect(all(page)).toHaveText([/^The download couldn’t start/, /^Exported/]);
+  await expect(button(page, "Try again: The download couldn’t start.")).toBeFocused();
 });
 
 test("what Undo makes untrue goes with it", async ({ page }) => {
@@ -143,7 +143,9 @@ test("an error inside a dialog can be used there, and is said once", async ({ pa
   await open(page);
   await chooseInMenu(page, "New story");
   const dialog = page.getByRole("dialog", { name: "New story" });
-  await loadWrong(page, () => dialog.getByRole("button", { name: "Load story" }).click());
+  await loadWrong(page, () =>
+    dialog.getByRole("button", { name: "Load story", exact: true }).click(),
+  );
   const wrong = dialog.locator("[data-kind]").filter({ hasText: "The file wasn’t opened" });
   await expect(wrong.getByRole("alert")).toHaveCount(1);
   await expect(wrong).toBeInViewport({ ratio: 1 });
@@ -164,7 +166,7 @@ test("messages fit in a narrow window and can be read in every skin", async ({ p
   await open(page);
   await loadWrong(page, () => chooseInMenu(page, "Load story"));
   await refuse(page, true);
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   for (const skin of SKIN_NAMES) {
     // oxlint-disable-next-line no-await-in-loop -- one skin after another
     await test.step(skin, async () => {

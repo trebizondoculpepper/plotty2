@@ -69,7 +69,7 @@ export function ExportMarkdown({ story, initial, onExport, onClose }: ExportMark
       </fieldset>
       <p id={about} className={styles.about}>
         A file to read or go on writing in elsewhere. What is empty is left out. It doesn’t replace
-        “Save story”, since Plotty can’t open it again.
+        “Download story”, since Plotty can’t open it again.
       </p>
       <p role="alert">{problem}</p>
     </Dialog>

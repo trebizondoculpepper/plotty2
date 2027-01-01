@@ -16,15 +16,17 @@ The wheel stands for the arc of the story, and one circle represents the entire 
 
 ## Parts of the wheel
 
-The drawing scales with its box. It is described here on a square of 1100 by 1100 units, with its centre in the middle.
+The drawing scales with its box. It is described here on a square of 1140 by 1140 units, with its centre in the middle.
 
-| Part           | Distance from the centre | What it shows                                                                                                                   |
-| -------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Journey stages | 105                      | Eight labels in lozenges, one in the middle of each [section](#where-scenes-go)                                                 |
-| Contrasts      | 168                      | Four words on the axes, four on the diagonals                                                                                   |
-| Ring           | 190 to 440               | Placed scenes                                                                                                                   |
-| Chapters       | 445 to 469               | A band for each chapter, as wide as its scenes together                                                                         |
-| Outer track    | 474 to 528               | Unplaced scenes. While [bands](#unplaced-chapters-on-the-wheel) show there, the scenes have 474 to 508 and the bands 510 to 528 |
+| Part                     | Distance from the centre | What it shows                                                                                                                   |
+| ------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Journey stages           | 105                      | Eight labels in lozenges, one in the middle of each [section](#where-scenes-go)                                                 |
+| Contrasts                | 168                      | Four words on the axes, four on the diagonals                                                                                   |
+| Ring                     | 190 to 427               | Placed scenes                                                                                                                   |
+| Chapters                 | 432 to 456               | A band for each chapter, as wide as its scenes together                                                                         |
+| Ring of the story        | 464 to 479               | [Turns](#turning) the story. It takes the pointer from 456 to 488, or from 427 while no band of a chapter shows                 |
+| Outer track              | 488 to 542               | Unplaced scenes. While [bands](#unplaced-chapters-on-the-wheel) show there, the scenes have 488 to 522 and the bands 524 to 542 |
+| Ring of what is unplaced | 551 to 566               | [Turns](#turning) what is unplaced. It takes the pointer from 542 to 570, or further out where that is less than 24 pixels      |
 
 Angles are measured clockwise. 0° is at the right and -90° is at the top.
 
@@ -70,7 +72,7 @@ Round the ring, a band for each chapter shows which scenes belong to it, with it
 - Nothing warns about a chapter without scenes, because nothing is wrong with it.
 - **Dragging a band moves the chapter** with its scenes, which keep their order, as [a heading in Overview](scenes.md) does. Over the first half of another chapter it goes before that one, and over the second half after it, from the hub's edge to the outer track. On that track [it leaves the book](#unplaced-chapters-on-the-wheel). A line across the ring and the bands shows the place, and beside the pointer it says so: "Before Storm", "After Storm" or "Nowhere". Dropped on itself, in the hub, outside the wheel or on a chapter that doesn't show, nothing changes. `Escape` cancels it. One drop is one step for "Undo".
 - **With the keys,** `Cmd`+`Left` or `Right` on a band moves its chapter by one place among all chapters, and the band keeps the focus. A finger uses "Move earlier" and "Move later" in the menu, since on a band it scrolls the page or opens that menu.
-- Dragging a scene moves only scenes, and dragging the [rim](#turning) only turns the wheel.
+- Dragging a scene moves only scenes, and dragging a [ring with marks](#turning) only turns its part of the wheel.
 - With only some chapters showing, the others keep their places as faint outlines without a title.
 - **The only chapter of a book has no band,** since there is nothing to tell it from. Without scenes its ring has a dashed outline and a "+". The menu of the chapter is in Scenes then.
 
@@ -132,11 +134,13 @@ A slider and "Reset" for each part of the wheel, and "Scene to the top", stand [
 - **Left alone for five seconds the box gets translucent,** so that the wheel behind it shows. It is opaque again at once when the pointer enters it, when a finger or a key uses it, and whenever the wheel is turned in any of the ways below. It stays so while the pointer is over it, while something is held or dragged, and while the focus of the keys is in it. Five seconds after the last of these it fades, and each new use begins them again. Its words can still be read then, with a contrast of 4.5 to 1, and all of it can be used. With "reduce motion" on the device it changes at once. Nothing else on the page changes with it.
 - **"Story" and "Unplaced" each turn their own part of the wheel** and leave the other where it is. The sliders go from 0° to 359°, clockwise. They are called "Rotate Story" and "Rotate Unplaced", and for a screen reader each also says which scene of its own part is at the top. Each Reset puts its part back to 0°, and is off while that isn't turned.
 - "Scene to the top" turns the part that holds the scene which was last clicked, in the ring or on the track, until the middle of the scene is at the top. The other part stays. It is off without such a scene, or while its chapter isn't shown.
-- **The rim can be held and dragged,** with a mouse, a pen or a finger. It is a band with marks round the outer track, apart from all scenes, and the wheel follows the pointer round its centre, as far as the author likes in either direction. It stays where it is let go, and what is selected stays selected. The corners beside the rim turn the wheel too, so that a finger finds it on a small page. A finger on the scenes still scrolls the page, and two fingers zoom it.
+- **Each part has a ring with marks that can be held and dragged,** with a mouse, a pen or a finger. The one between the chapters and the outer track turns the story, and the outermost one turns what is unplaced. The other part stays. The part follows the pointer round the centre, as far as the author likes in either direction. It stays where it is let go, and what is selected stays selected. The marks go by the angle of their part. A drag turns what it began on, wherever the pointer goes then.
+- **What takes the pointer is wider than what is drawn, and lies over nothing else.** The ring of the story has all the room between the chapters and the track. That is 32 pixels in a wide window and 8 on the narrowest page, where 24 would take a quarter of the scenes away. There the slider does the same, and two fingers zoom. The ring of what is unplaced grows outwards on a small page, so that it is 24 pixels wide except where it touches the edge of the drawing. It is always there, also without unplaced scenes.
+- **The corners beside the wheel turn both parts,** so that a finger finds something to hold on a small page. A finger on the scenes still scrolls the page, and two fingers zoom it.
 - Swiping sideways with two fingers, or a sideways scroll wheel, turns the wheel by a quarter of a degree for each pixel, so that its top goes where the fingers go. Scrolling up and down scrolls the page as usual.
 - Twisting on a trackpad turns the wheel by the same angle, in a browser that reports it, which is Safari. The first 10° don't count, because fingers that pinch turn a little too. A pinch zooms the page as usual.
 - **The wheel has two angles,** each clockwise from 0° up to 360°. One is of the story: the hub with its guidance, the ring, and the chapters in it. The other is of what waits on the outer track: its scenes and their chapters. The words of both stay readable at any angle.
-- The rim, a swipe and a twist turn both by as much, so that the scenes on the outer track stay beside the part of the story that they are at. The marks on the rim go by the angle of the story.
+- The corners, a swipe and a twist belong to neither ring. They turn both by as much, so that the scenes on the outer track stay beside the part of the story that they are at.
 - The order doesn't change, and a scene or a chapter that is dropped lands at what is under the pointer. Whatever the two angles are, each ring goes by its own: for dragging and the line that shows the place, for a double-click, the menus and "+". "Unplace" on the Wheel puts a scene on the track where it was seen in the ring.
 - **Each story keeps its own two angles on this device,** as it does its [view](page-frame.md#coming-back), for as long as it has a copy there. They are there again after looking at another view, after a refresh, and when the story is opened from its copy. The title doesn't matter for that. A new story, and one that is loaded from a file, begins unturned. One that is missing or makes no sense counts as 0°, and the other one stays.
 - An angle is never in the story, its file or an export. Turning makes no story unsaved, and can't be undone with "Undo". When Undo leads back to the story that was open before, its angles are there again.
@@ -173,7 +177,7 @@ The pointer can move onto the details, and they stay while it is there. They go 
 
 - The grip shows while the pointer is on the scene, and on every selected scene. With a finger, a tap selects the scene and shows it. It is at the outer end of a wedge, and at the first end of a scene on the track.
 - It is at least 24 pixels wide on a wheel of any size, and takes a finger within 44. A click on it is a click on the scene, and pressing it long opens the menu.
-- Elsewhere on a scene a finger scrolls the page, or opens the menu when it stays. The rim turns the wheel.
+- Elsewhere on a scene a finger scrolls the page, or opens the menu when it stays. A [ring with marks](#turning) turns its part of the wheel.
 - On the wheels by chapter, the unplaced scenes have the same grip as in Scenes, always in sight.
 
 Otherwise it is as in [Rules for every view](common-rules.md#dragging), also for several selected scenes at once. After a drop a scene keeps its [size](#scene-size), so the others shift.
@@ -266,7 +270,7 @@ A guide has only those parts that its author gave it, or that a source describes
 
 A way of looking at one chapter's scenes at a time. The circle of the book stays the one that counts. "Layout" in the [Wheel settings](#tools) switches between the two. There is a smaller wheel for each chapter that shows, with that chapter's scenes only. Its ring goes from 95 to 230 units. There is no hub and no outer track. An empty chapter has an empty ring and says "No scenes yet".
 
-- Above each wheel: the chapter's title, "⋯" for its [menu](page-frame.md#chapter-menu), a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Each has a [rim](#turning) too. Turning one doesn't turn the others.
+- Above each wheel: the chapter's title, "⋯" for its [menu](page-frame.md#chapter-menu), a "Jotter" button for the [Jotter](finding.md#jotter), the number of scenes, and its own Rotate and Reset. Each has one [ring with marks](#turning) too, which turns all of it. Turning one doesn't turn the others.
 - Double-clicking the title opens the [Chapter Inspector](page-frame.md#chapter-inspector).
 - "Jotter" opens the Jotter on that chapter. "●" before the word means that the chapter has notes.
 - "Arrangement" in the [Wheel settings](#tools) has two choices. "Wrap" puts the wheels in rows. "Continuum" puts them in one line that scrolls sideways.
@@ -296,7 +300,7 @@ The width of the wheel is at most 1100 pixels and at least 300 at 100%, and neve
 - Dropping a track scene on the second half of the last scene of chapter 1 puts it at the end of chapter 1.
 - With the wheel turned, scenes made at four and at nine o'clock stand there, turn with the story, and are at the same part of it after saving and opening again. Taking one away leaves its gap, and Undo brings back the arrangement.
 - Dragging a scene from the ring onto the track takes it out of its chapter, and it is under "Unplaced" in Scenes.
-- Dragging the rim once round and further turns the wheel all the way and on, without a jump. The story stays the same, and Reset puts the wheel back.
+- Dragging the ring of the story once round and further turns the story all the way and on, without a jump. What is unplaced stays where it is, nothing in the story changes, and Reset puts it back.
 - Turning the wheel by any angle leaves no label upside down.
 - Pressing `Delete` while typing anywhere removes no scene.
 - Deleting one of eight scenes leaves seven wedges that are equally wide. Undo brings it back to the same place.

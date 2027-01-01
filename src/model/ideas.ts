@@ -2,7 +2,7 @@ import { FULL, stacked, withoutLast, writeStroke, type Stroke } from "./drawing.
 import { freeSpot, isPlaced, spotAgain, type Spot } from "./ideaBoard.ts";
 import { allChapters } from "./placement.ts";
 import { withoutHighlight } from "./passages.ts";
-import { toRichText } from "./richText.ts";
+import { fromLines } from "./richText.ts";
 import {
   picturesWithout,
   addScene,
@@ -16,6 +16,7 @@ import {
   type Idea,
   type IdeaLink,
   type IdeaType,
+  type RichText,
   type Scene,
   type Story,
   type StoryEdit,
@@ -24,7 +25,7 @@ import {
 } from "./story.ts";
 import { addTag, editTag } from "./tags.ts";
 import type { TagTypeId } from "./tagTypes.ts";
-import { ideaWords } from "./titles.ts";
+import { ideaText, ideaWords } from "./titles.ts";
 
 /** The most characters that a title or name takes from an idea. */
 const LONGEST_NAME = 80;
@@ -46,18 +47,26 @@ type MergeProblem =
 
 type IdeaWords = Pick<Idea, "text" | "type">;
 
-/** Writes down an idea. When no spot is given it gets the first free one, and with null it has none. */
+/** Writes down an idea, from plain text. When no spot is given it gets the first free one, and with null it has none. */
 export function addIdea(
   story: Story,
   text: string,
   type: IdeaType = "event",
   spot: Spot | null = freeSpot(story.ideas.filter(isPlaced)),
 ): StoryEdit<Idea, "blank"> {
-  const clean = text.trim();
-  if (clean === "") return { ok: false, problem: "blank" };
+  return addFormattedIdea(story, fromLines(text.trim()), type, spot);
+}
+
+function addFormattedIdea(
+  story: Story,
+  text: RichText,
+  type: IdeaType,
+  spot: Spot | null,
+): StoryEdit<Idea, "blank"> {
+  if (text === "") return { ok: false, problem: "blank" };
   const thing: Idea = {
     id: freshId(story),
-    text: clean,
+    text,
     type,
     ...(spot ? rounded(spot) : { x: null, y: null }),
     where: "board",
@@ -257,8 +266,8 @@ export function mergeIdeas(story: Story, ids: readonly string[]): StoryEdit<Idea
   if (ideas.length < merged.length) return { ok: false, problem: "missing" };
   if (ideas.length < 2) return { ok: false, problem: "too few" };
   const [first] = ideas;
-  const text = ideas.map(ideaWords).join("\n");
-  const made = addIdea(story, text, first.type, ideas.find(isPlaced) ?? null);
+  const text = ideas.map(ideaText).join("");
+  const made = addFormattedIdea(story, text, first.type, ideas.find(isPlaced) ?? null);
   if (!made.ok) return { ok: false, problem: "blank" };
   const { color } = first;
   const drawing = stacked(ideas.map((idea) => idea.drawing));
@@ -308,7 +317,7 @@ export function deleteIdea(story: Story, id: string): StoryEdit<Idea> {
 export function promoteToScene(story: Story, id: string): StoryEdit<Scene> {
   const idea = activeIdea(story, id);
   if (!idea) return { ok: false, problem: "missing" };
-  const { name: title, rest: precis } = split(ideaWords(idea));
+  const { name: title, rest: precis } = split(idea);
   const made = addScene(story, null, { title, precis });
   if (!made.ok) return made;
   return linked(made, idea, { kind: "scene", id: made.thing.id });
@@ -321,7 +330,7 @@ export function promoteToScene(story: Story, id: string): StoryEdit<Scene> {
 export function promoteToTag(story: Story, id: string): StoryEdit<Tag> {
   const idea = activeIdea(story, id);
   if (!idea) return { ok: false, problem: "missing" };
-  const { name, rest: description } = split(ideaWords(idea));
+  const { name, rest: description } = split(idea);
   const made = addTag(story, name, TAG_TYPES[idea.type]);
   if (!made.ok) return { ok: false, problem: "missing" };
   const link: Became = { kind: "tag", id: made.thing.id };
@@ -336,7 +345,7 @@ export function addIdeaToScene(story: Story, id: string, sceneId: string): Story
   const idea = activeIdea(story, id);
   const scene = story.scenes.find((each) => each.id === sceneId);
   if (!idea || !scene) return { ok: false, problem: "missing" };
-  const edit = editScene(story, sceneId, { precis: scene.precis + toRichText(ideaWords(idea)) });
+  const edit = editScene(story, sceneId, { precis: scene.precis + ideaText(idea) });
   if (!edit.ok) return edit;
   return linked(edit, idea, { kind: "scene", id: sceneId });
 }
@@ -385,11 +394,11 @@ function withoutNote(scenes: readonly Scene[], { passages }: Idea): readonly Sce
 }
 
 /** The words of an idea, and those of the passages that it is a note on. */
-export function wordsWithPassages(idea: Idea): string {
+export function wordsWithPassages(idea: Idea): RichText {
   const [first, ...others] = idea.passages.map(({ words }) => `“${words}”`);
   // Without words of its own it is called by the first.
-  const own = ideaWords(idea);
-  return [own, ...(own === idea.text && first ? [first] : []), ...others].join("\n");
+  const rest = idea.text === "" || !first ? others : [first, ...others];
+  return ideaText(idea) + fromLines(rest.join("\n"));
 }
 
 function rounded({ x, y }: Spot): Spot {
@@ -416,11 +425,11 @@ function linked<Thing>(
 }
 
 /** The name that an idea gives, and all of its words when the name doesn't hold them. */
-function split(text: string): { readonly name: string; readonly rest: string } {
-  const clean = text.trim();
-  const [line] = clean.split(/[\r\n]/, 1);
+function split(idea: Idea): { readonly name: string; readonly rest: RichText } {
+  const words = ideaWords(idea).trim();
+  const [line] = words.split(/[\r\n]/, 1);
   // Characters as a reader counts them.
   const characters = [...new Intl.Segmenter("en").segment(line)].map(({ segment }) => segment);
   const name = characters.slice(0, LONGEST_NAME).join("").trim();
-  return { name: name === "" ? "New idea" : name, rest: name === clean ? "" : toRichText(clean) };
+  return { name: name === "" ? "New idea" : name, rest: name === words ? "" : ideaText(idea) };
 }

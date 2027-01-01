@@ -411,7 +411,7 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
       { scene: other(story.scenes), tag: more(story.tags) },
     ]),
   ),
-  edit("edit an idea", null, [pick, words], (story, idea, text) =>
+  edit("edit an idea", null, [pick, rich], (story, idea, text) =>
     editIdea(story, idea(story.ideas), { text }),
   ),
   edit("add a linked idea", "ideas", [pick, words, words], (story, idea, text, label) =>

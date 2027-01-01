@@ -92,6 +92,15 @@ interface RichTextEditorProps {
   readonly hasSmartQuotes?: boolean;
   /** The id of what else a screen reader says about it. */
   readonly describedBy?: string;
+  /** What is wrong with it, by the id of the words that say so. */
+  readonly problem?: string;
+  /** Gets the focus when its window does, see `FloatingWindow`. */
+  readonly isFirst?: boolean;
+  /**
+   * Where the tools are. "late" is for one of many below each other: they come below the text once
+   * it has had the focus. They stay then, so that nothing moves away under a press.
+   */
+  readonly tools?: "above" | "below" | "late";
   /** How much of the window is covered above the text, in pixels. The caret stays clear of it. */
   readonly covered?: number;
   /** Takes the focus as soon as it is there. */
@@ -110,6 +119,9 @@ export function RichTextEditor({
   size,
   hasSmartQuotes = size !== "note",
   describedBy,
+  problem,
+  isFirst = false,
+  tools = "above",
   covered,
   startsWriting = false,
   placeholder = "",
@@ -136,6 +148,7 @@ export function RichTextEditor({
 
   const listId = useId();
   const [showsAll, setShowsAll] = useState(false);
+  const [showsTools, setShowsTools] = useState(tools !== "late");
   const [said, say] = useState("");
   const { finder, tags, linked, onTurn } = names ?? { ...NO_NAMES, finder: null };
   /** Whether the caret stands behind a name that could go on. */
@@ -173,7 +186,10 @@ export function RichTextEditor({
     extensions: made,
     content: clean(value),
     parseOptions: PARSING,
-    onFocus,
+    onFocus() {
+      setShowsTools(true);
+      onFocus?.();
+    },
     // Only the tools and their keys change the format.
     enableInputRules: false,
     enablePasteRules: false,
@@ -210,7 +226,11 @@ export function RichTextEditor({
         role: "textbox",
         "aria-multiline": "true",
         "aria-label": label,
-        ...(describedBy !== undefined && { "aria-describedby": describedBy }),
+        ...((problem ?? describedBy) !== undefined && {
+          "aria-describedby": problem ?? describedBy,
+        }),
+        ...(problem !== undefined && { "aria-invalid": "true" }),
+        ...(isFirst && { "data-first": "" }),
         spellcheck: "true",
         class: styles.text,
       },
@@ -318,6 +338,49 @@ export function RichTextEditor({
   };
   useImperativeHandle(passages?.finder, () => ({ find, goTo }));
 
+  const head = (
+    <div className={styles.head} ref={covered === undefined ? undefined : header}>
+      <Tools
+        editor={editor}
+        label={label}
+        onAddNote={passages && (() => withPassage(passages.onAdd))}
+        onLinkIdea={passages && (() => withPassage(passages.onLinkIdea))}
+        onMove={
+          passages?.onMove &&
+          (() => {
+            const chosen = selectedProse(editor, isNote);
+            if (!chosen) return "Highlight some text first";
+            passages.onMove?.(chosen);
+            return "";
+          })
+        }
+        onColor={coloring && ((withKeys) => coloring.onOpen(field(editor), withKeys))}
+        names={
+          phrases.length > 0 && (
+            <button type="button" aria-expanded={showsAll} onClick={() => setShowsAll(!showsAll)}>
+              Names ({phrases.length}
+              {toChoose.length > 0 && `, ${toChoose.length} to choose`})
+            </button>
+          )
+        }
+        smartQuotes={hasSmartQuotes ? { on: smart, turn: turnSmart } : null}
+      />
+      {showsAll && phrases.length > 0 && (
+        <fieldset aria-label={`Names in ${label}`} className={styles.all}>
+          {phrases.map(({ from, words, tags: ids }) => (
+            <NameSwitches
+              key={from}
+              words={words}
+              tags={meant(ids)}
+              linked={linked}
+              onTurn={onTurn}
+            />
+          ))}
+        </fieldset>
+      )}
+    </div>
+  );
+
   return (
     <div
       data-part={size === "page" ? "writing" : undefined}
@@ -327,46 +390,7 @@ export function RichTextEditor({
         if (!currentTarget.contains(relatedTarget)) closeNames(editor.view);
       }}
     >
-      <div className={styles.head} ref={covered === undefined ? undefined : header}>
-        <Tools
-          editor={editor}
-          label={label}
-          onAddNote={passages && (() => withPassage(passages.onAdd))}
-          onLinkIdea={passages && (() => withPassage(passages.onLinkIdea))}
-          onMove={
-            passages?.onMove &&
-            (() => {
-              const chosen = selectedProse(editor, isNote);
-              if (!chosen) return "Highlight some text first";
-              passages.onMove?.(chosen);
-              return "";
-            })
-          }
-          onColor={coloring && ((withKeys) => coloring.onOpen(field(editor), withKeys))}
-          names={
-            phrases.length > 0 && (
-              <button type="button" aria-expanded={showsAll} onClick={() => setShowsAll(!showsAll)}>
-                Names ({phrases.length}
-                {toChoose.length > 0 && `, ${toChoose.length} to choose`})
-              </button>
-            )
-          }
-          smartQuotes={hasSmartQuotes ? { on: smart, turn: turnSmart } : null}
-        />
-        {showsAll && phrases.length > 0 && (
-          <fieldset aria-label={`Names in ${label}`} className={styles.all}>
-            {phrases.map(({ from, words, tags: ids }) => (
-              <NameSwitches
-                key={from}
-                words={words}
-                tags={meant(ids)}
-                linked={linked}
-                onTurn={onTurn}
-              />
-            ))}
-          </fieldset>
-        )}
-      </div>
+      {tools === "above" && head}
       <div className={styles.field}>
         <EditorContent editor={editor} />
         {box?.kind === "suggestions" && (
@@ -392,6 +416,7 @@ export function RichTextEditor({
           />
         )}
       </div>
+      {tools !== "above" && showsTools && head}
       {names && <output className={styles.said}>{said}</output>}
     </div>
   );

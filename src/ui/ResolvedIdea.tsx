@@ -2,6 +2,7 @@ import { SHEET } from "../model/drawing.ts";
 import { wordsWithPassages } from "../model/ideas.ts";
 import type { Idea } from "../model/story.ts";
 import { Drawing } from "./Drawing.tsx";
+import { FormattedText } from "./FormattedText.tsx";
 import { TYPE_WORDS } from "./ideaTypes.ts";
 import styles from "./ResolvedIdea.module.css";
 
@@ -14,7 +15,7 @@ interface ResolvedIdeaProps {
 export function ResolvedIdea({ idea, name }: ResolvedIdeaProps) {
   return (
     <>
-      <p className={styles.words}>{wordsWithPassages(idea)}</p>
+      <FormattedText className={styles.words} text={wordsWithPassages(idea)} />
       {idea.drawing !== "" && (
         <svg
           className={styles.sketch}

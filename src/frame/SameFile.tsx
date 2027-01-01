@@ -6,11 +6,11 @@ interface SameFileProps {
   readonly onSave: () => void;
 }
 
-/** Asks whether to save a file that would be the same as the last one. */
+/** Asks whether to download a file that would be the same as the last one. */
 export function SameFile({ name, onClose, onSave }: SameFileProps) {
   return (
     <Dialog
-      title="No changes since you last saved"
+      title="No changes since your last file"
       onClose={onClose}
       buttons={
         <>
@@ -18,14 +18,14 @@ export function SameFile({ name, onClose, onSave }: SameFileProps) {
             Cancel
           </button>
           <button type="button" onClick={onSave}>
-            Save anyway
+            Download anyway
           </button>
         </>
       }
     >
       <p>
-        Nothing has changed since you last saved or loaded, so a new file would be identical to{" "}
-        {name}.
+        Nothing has changed since you last downloaded or loaded the story, so a new file would be
+        identical to {name}.
       </p>
     </Dialog>
   );

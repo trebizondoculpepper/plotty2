@@ -42,7 +42,7 @@ test("the keys reach the page of the story, and write its title and synopsis", a
 
   // Both are in the file, and the page opens again where it was.
   const download = page.waitForEvent("download");
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   const file = readFileSync(await (await download).path(), "utf8");
   expect(file).toContain('  title: "The Ball",\n');
   expect(file).toMatch(/ {2}synopsis: "<p>She loses a <(b|strong)>shoe<\/\1><\/p>",\n/);
@@ -289,7 +289,7 @@ test("Setup says when a download was requested, and when the story was autosaved
   await page.keyboard.press("Enter");
   await expect(file).toContainText("● No download requested yet.");
   await expect(file).toContainText("The last try, at 14:05, failed.");
-  await message(page, "The story wasn’t saved to a file.")
+  await message(page, "The download couldn’t start.")
     .getByRole("button", { name: "OK" })
     .press("Enter");
   await page.clock.runFor(120_000);

@@ -11,6 +11,7 @@ import {
   unlinkIdeas,
 } from "./ideaLinks.ts";
 import { newStory, type Story } from "./story.ts";
+import { ideaWords } from "./titles.ts";
 
 const MISSING = { ok: false, problem: "missing" };
 
@@ -26,7 +27,7 @@ test("two ideas are linked once, with a label or without", () => {
   const one = done(linkIdeas(story, [a, b], " creates "));
   expect(one.thing).toEqual({ between: [a, b], label: "creates" });
   const two = done(linkIdeas(one.story, [c, a])).story;
-  expect(linksOf(two, a).map(({ idea, label }) => [idea.text, label])).toEqual([
+  expect(linksOf(two, a).map(({ idea, label }) => [ideaWords(idea), label])).toEqual([
     ["Slippers", "creates"],
     ["Fog", ""],
   ]);
@@ -56,7 +57,7 @@ test("a new linked idea lies near the first, clear of other cards", () => {
   const { story, ids } = withIdeas("Godmother");
   const words = { text: "Slippers", type: "object", label: "creates" } as const;
   const one = done(addLinkedIdea(story, ids[0], words));
-  expect(one.thing).toMatchObject({ text: "Slippers", type: "object", where: "board" });
+  expect(one.thing).toMatchObject({ text: "<p>Slippers</p>", type: "object", where: "board" });
   expect(one.story.links).toEqual([{ between: [ids[0], one.thing.id], label: "creates" }]);
   const two = done(addLinkedIdea(one.story, ids[0], words));
   const spots = two.story.ideas.map(({ x, y }) => `${x} ${y}`);

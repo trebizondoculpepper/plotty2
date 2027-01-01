@@ -1,5 +1,6 @@
+import * as fc from "fast-check";
 import { expect, test } from "vite-plus/test";
-import { toPlainText, countWords, toRichText } from "./richText.ts";
+import { countWords, fromLines, linesOf, toPlainText, toRichText } from "./richText.ts";
 
 test("each line that says something becomes a paragraph, and signs stay signs", () => {
   expect(toRichText("Fog & <b>rain</b>\r\n\n At sea ")).toBe(
@@ -26,4 +27,22 @@ test("a word is anything without a space in it, whatever its format", () => {
   expect(count("")).toBe(0);
   expect(count("<p>Fog — and <b>ra</b>in, twice</p><p>Then<br>sun</p>")).toBe(7);
   expect(count("<ul><li>one</li><li>two</li></ul>")).toBe(2);
+});
+
+test("lines become paragraphs and come back, also empty ones", async () => {
+  expect(fromLines("Fog & <b>\r\n\n  Rain  \u00a0 now ")).toBe(
+    "<p>Fog &amp; &lt;b&gt;</p><p></p><p>Rain now</p>",
+  );
+  expect(linesOf("<p>Fog &amp; &lt;b&gt;</p><p></p><p>Rain</p>")).toBe("Fog & <b>\n\nRain");
+  expect(linesOf("")).toBe("");
+  expect(fromLines(" \n ")).toBe("");
+  for (const formatted of ["<p><b>Fog</b></p>", "<p>a<br>b</p>", "<ul><li>Fog</li></ul>"]) {
+    expect(linesOf(formatted)).toBeNull();
+  }
+  await fc.assert(
+    fc.property(fc.array(fc.string({ unit: "grapheme" })), (lines) => {
+      const text = fromLines(lines.join("\n"));
+      expect(fromLines(linesOf(text) ?? "")).toBe(text);
+    }),
+  );
 });

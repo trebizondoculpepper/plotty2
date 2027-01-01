@@ -226,7 +226,7 @@ An [Inspector](common-rules.md#inspectors) with everything about one idea on the
 It has, from top to bottom:
 
 - The dots for its type.
-- "Words". They are kept with each key, and show on the card at once. An idea can't be left without words: then "An idea needs words." shows, and the last ones come back. A note on a passage can, because it has the passage.
+- "Words", a [note field](writing-text.md) with the same tools, keys and colours as the Jotter. They are kept with each key, and show on the card at once, [without their formatting](#formatted-words). An idea can't be left without words: then "An idea needs words." shows, and the last ones come back. A note on a passage can, because it has the passage.
 - For a note on a passage, "Passages": each one in quotation marks, in the order of the story and then of the texts, with a [button to its place](#from-a-passage) that has the title of the scene and the number of the note there, and "Unlink". One that is gone says "Passage unavailable", and its button opens the scene at the note, where it can be attached again. After "Unlink" the focus goes to the passage beside it, or to "Words" when none is left. An idea without words of its own keeps those of the last passage that goes, so that its card is never empty.
 - "Promote to scene", "Promote to tag" and "Add to scene…", as in the [menu](#promoting-an-idea).
 - Its [links](#linking-ideas), the [scenes and chapters](#belonging-to-a-scene-or-chapter) that it is linked to directly, and its [scenes and tags](#tags-on-ideas).
@@ -238,6 +238,15 @@ It has, from top to bottom:
 It closes when the idea is resolved, merged or deleted, here or on the board. The focus then goes to the box for the next idea, or in another view to its tab.
 
 **An idea that is [resolved](#resolved)** opens in the same Inspector from the [linked ideas](#linked-ideas) of a scene or chapter. It says "This idea is resolved. Reopen it to change it." There its words, its sketch and its type can be read, as under "Resolved" on the board, and nothing can be changed. "Reopen" brings it back, and the Inspector then has everything, with the focus on the words.
+
+### Formatted words
+
+The words of an idea can be bold, italic, underlined and coloured, and can have lists. They are one text, whether they are written in the Inspector, beside a passage or on the card of a scene in Detail.
+
+- **Where an idea has little room it is plain:** on its card on the board, in lists, menus and names, and in what a screen reader says of them. Each paragraph and item is a line there. [Search](finding.md#search) looks in the same plain words.
+- **Under [Resolved](#resolved)** the formatting shows.
+- **It goes along** when ideas are merged, when all the words become the précis of a scene or the description of a tag, and when they are added to a scene. A title or a name that is made from the first line is plain.
+- **A story from before this** has the same words as it had, with each line as a paragraph, also the empty ones. Several spaces in a row become one, as in every formatted text. The steps that can be undone are taken over in the same way.
 
 ### Drawing
 

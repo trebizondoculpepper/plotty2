@@ -11,7 +11,7 @@
 
 .fields h3,
 .fields p,
-.fields ul {
+.fields ul:not([role="textbox"] *) {
   margin: 0;
 }
 
@@ -20,7 +20,7 @@
   font-size: 15px;
 }
 
-.fields ul {
+.fields ul:not([role="textbox"] *) {
   padding: 0;
   list-style: none;
 }

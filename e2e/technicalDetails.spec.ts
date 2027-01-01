@@ -78,8 +78,8 @@ test("where the browser refuses to copy, the text is selected to be copied by ha
     };
   });
   await rename(page, "Mara");
-  await chooseInMenu(page, "Save story");
-  const error = message(page, "The story wasn’t saved to a file");
+  await chooseInMenu(page, "Download story");
+  const error = message(page, "The download couldn’t start");
   await button(page, "Technical details").click();
   await expect(text(error)).toHaveValue(/^Code: other\nOperation: save to a file\n/);
   await expect(text(error)).toHaveValue(/\nPlaces in the code:\n.*\/assets\/\S+:\d+:\d+/);

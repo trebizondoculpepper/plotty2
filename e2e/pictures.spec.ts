@@ -51,7 +51,7 @@ async function withPictures(page: Page): Promise<Story> {
 
 async function saved(page: Page): Promise<string> {
   const download = page.waitForEvent("download");
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   return readFile(await (await download).path(), "utf8");
 }
 
@@ -95,7 +95,7 @@ test("without room for a picture, the words are kept and the picture is named", 
   await rename(page, "Mara twice");
   const trouble = page.getByRole("region", { name: "Autosave problem" });
   await expect(trouble.getByRole("alert")).toHaveText(
-    "Not every picture is autosaved. This browser has no room for a picture of “Mara”. Everything else is kept. Save the story to a file to keep all of it.",
+    "Not every picture is autosaved. This browser has no room for a picture of “Mara”. Everything else is kept. Download the story to keep all of it.",
   );
   await expect(storyTab(page)).toHaveAccessibleDescription("Not every picture is autosaved.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -108,7 +108,7 @@ test("without room for a picture, the words are kept and the picture is named", 
 
   // The file has them all.
   const download = page.waitForEvent("download");
-  await trouble.getByRole("button", { name: "Save story" }).click();
+  await trouble.getByRole("button", { name: "Download story" }).click();
   const file = await readFile(await (await download).path(), "utf8");
   expect(file).toBe(writeStory({ ...story, title: "Mara twice" }));
 

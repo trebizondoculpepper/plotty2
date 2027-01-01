@@ -1,4 +1,5 @@
 import { typeOf } from "./tagType.ts";
+import { fromLines } from "../src/model/richText.ts";
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Idea, Story } from "../src/model/story.ts";
@@ -62,7 +63,7 @@ test.describe("on a wide screen", () => {
   });
 
   test("the menu makes a scene, and the two lead to each other", async ({ page }) => {
-    await open(page, withIdeas({ text: "Glass slippers\nThey fit only her." }));
+    await open(page, withIdeas({ text: fromLines("Glass slippers\nThey fit only her.") }));
     await card(page, "Glass slippers").click({ button: "right" });
     await expect(page.getByRole("menuitem")).toHaveText([
       "Idea Inspector",
@@ -314,7 +315,7 @@ test("a place becomes a Location with the keys, tags a scene, filters, and is sa
   await expect(page.getByText(/^Filtering: /)).toContainText("scenes tagged The pier — 1 of");
 
   const download = page.waitForEvent("download");
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   const buffer = readFileSync(await (await download).path());
   const chooser = page.waitForEvent("filechooser");
   await chooseInMenu(page, "Load story");

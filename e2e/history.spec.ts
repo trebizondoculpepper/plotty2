@@ -23,23 +23,26 @@ const fill = (page: Page) =>
   });
 
 /** Saves as they were on the first of May, one each minute. */
-const addSaves = (page: Page, many: number) =>
-  page.evaluate(async (length) => {
-    const story = sessionStorage.getItem("plotty.tab");
-    const database = await new Promise<IDBDatabase>((resolve) => {
-      const request = indexedDB.open("plotty-saves", 1);
-      request.addEventListener("success", () => resolve(request.result));
-    });
-    const transaction = database.transaction("saves", "readwrite");
-    for (let i = 0; i < length; i++) {
-      const at = Date.UTC(2026, 4, 1, 9, i);
-      transaction
-        .objectStore("saves")
-        .put({ id: `old-${i}`, story, at, to: "browser", outcome: "saved" });
-    }
-    await new Promise((resolve) => transaction.addEventListener("complete", resolve));
-    database.close();
-  }, many);
+const addSaves = (page: Page, many: number, to: "browser" | "file" = "browser") =>
+  page.evaluate(
+    async ({ many: length, to: destination }) => {
+      const story = sessionStorage.getItem("plotty.tab");
+      const database = await new Promise<IDBDatabase>((resolve) => {
+        const request = indexedDB.open("plotty-saves", 1);
+        request.addEventListener("success", () => resolve(request.result));
+      });
+      const transaction = database.transaction("saves", "readwrite");
+      for (let i = 0; i < length; i++) {
+        const at = Date.UTC(2026, 4, 1, 9, i);
+        transaction
+          .objectStore("saves")
+          .put({ id: `old-${i}`, story, at, to: destination, outcome: "saved" });
+      }
+      await new Promise((resolve) => transaction.addEventListener("complete", resolve));
+      database.close();
+    },
+    { many, to },
+  );
 
 test("the last autosave that worked is told apart from a later one that failed", async ({
   page,
@@ -50,7 +53,7 @@ test("the last autosave that worked is told apart from a later one that failed",
   await closeAutosaveNews(page);
   await expectAutosaved(page);
   const download = page.waitForEvent("download");
-  await chooseInMenu(page, "Save story");
+  await chooseInMenu(page, "Download story");
   await download;
   await expectAutosaved(page);
   await fill(page);
@@ -75,8 +78,8 @@ test("the last autosave that worked is told apart from a later one that failed",
       `^${TIME}Autosave, in this browser: Not saved. The browser had no room left.( \\d+ times since ${TIME}.)?Technical details$`,
     ),
   );
-  await expect(rows(page).filter({ hasText: "Save story, to a file" })).toHaveText(
-    new RegExp(`^${TIME}Save story, to a file: Handed to the browser to download.$`),
+  await expect(rows(page).filter({ hasText: "Download story" })).toHaveText(
+    new RegExp(`^${TIME}Download story: Handed to the browser to download.$`),
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await expectAccessible(page);
@@ -191,6 +194,23 @@ test("a long list comes in parts, and is there after a refresh", async ({ page }
   await expect(rows(page).nth(100)).toBeFocused();
   await expect(older).toHaveCount(0);
   await expect(log(page).getByRole("heading", { level: 3 })).toHaveText("122 entries");
+});
+
+test("a file from before “Download story” had its name keeps the one that it had", async ({
+  page,
+}) => {
+  await openBlank(page);
+  await rename(page, "Cinder");
+  await expectAutosaved(page);
+  await addSaves(page, 1, "file");
+  await page.reload();
+  await expectTitle(page, "Cinder");
+  await chooseInMenu(page, "History");
+  await expect(rows(page).last()).toContainText(
+    "Save story, to a file: Handed to the browser to download.",
+  );
+  // It is no autosave.
+  await expect(log(page).getByRole("paragraph").first()).not.toContainText("1 May 2026");
 });
 
 test("the search leads to it, and deleting the copies empties it", async ({ page }) => {
