@@ -3,6 +3,19 @@
   color: var(--action-text);
 }
 
+/* It looks like a link, as it is no way on. The dialog and the skins style its other buttons. */
+button.show.show {
+  min-height: 24px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  box-shadow: none;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .safety {
   display: block;
   margin: 1em 0;

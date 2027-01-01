@@ -503,7 +503,11 @@ The first thing that an author sees, once in each browser, is the dialog "Welcom
 - **"Open an example"** opens the screen for a new story with the first example chosen. The others stand beside it, and nothing happens before "Create story".
 - **"Skip"**, `Escape` or a click beside it goes on without a tour, and turns the tours off. System settings turns them on.
 
-Above these it says how the work can be lost, and how to have a copy of it elsewhere. It names the item of the menu, "Download story", and needs no answer. It follows what [Autosave](#autosave) does while the dialog is open:
+**"See Plotty in action"** is a small link above them, and no way on. It opens a window over the welcome with four slides of the example Julius Caesar: the whole story on the Wheel, the scene “Two speeches” in Scenes, Mark Antony in Threads, and that scene in Text with a note in the margin that asks what changed the crowd’s mind. Each has a picture, a heading, a caption, and words for who can't see it. "Previous" and "Next" turn them, and nothing moves by itself. "Close", `Escape` and a click beside it lead back to the welcome, with the focus on the link. It chooses nothing, opens no story, and neither starts a tour nor counts one as seen. It is only here. Each picture loads when its slide shows. **Why:** a play that many know shows what each view is for, before anything has to be decided.
+
+The pictures are the same for everybody. `npm run welcome-slides` makes them from the example in a browser of its own, in the skin Typewriter, and writes the note only there. It is to be run again when one of these views looks different.
+
+Above the three it says how the work can be lost, and how to have a copy of it elsewhere. It names the item of the menu, "Download story", and needs no answer. It follows what [Autosave](#autosave) does while the dialog is open:
 
 - **In this browser:** "Plotty keeps autosaved stories in this browser on this device. Clearing browser data can erase them. Use **Download story** regularly to download a backup file."
 - **In this tab only:** "Plotty keeps your story only while this tab is open. Use **Download story** regularly to download a backup file."

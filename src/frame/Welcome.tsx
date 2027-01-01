@@ -9,6 +9,7 @@ import {
 import type { AutosaveState } from "../state/autosave.ts";
 import { chooseSkin, DARK, LIGHT, SYSTEM, useSkinChoice } from "../theme/skins.ts";
 import { Dialog } from "../ui/Dialog.tsx";
+import { Slideshow } from "./Slideshow.tsx";
 import settings from "./SystemSettings.module.css";
 import styles from "./Welcome.module.css";
 
@@ -32,6 +33,7 @@ export function Welcome({ saving, onGoOn }: WelcomeProps) {
   // An answer given here doesn't take the question away.
   const [isAsking] = useState(() => canReport() && !isDiagnosticsDecided());
   const skin = useSkinChoice();
+  const [isShowing, setIsShowing] = useState(false);
 
   function goOn(way: WayOn) {
     // Leaving without an answer is a no. The other two ways are about something else.
@@ -62,6 +64,10 @@ export function Welcome({ saving, onGoOn }: WelcomeProps) {
         you open it. “Skip” leaves them off. You can start them later in System settings, in the
         menu.
       </p>
+      <button type="button" className={styles.show} onClick={() => setIsShowing(true)}>
+        See Plotty in action
+      </button>
+      {isShowing && <Slideshow onClose={() => setIsShowing(false)} />}
       {/* When it changes while this is open, the new words are said. */}
       <output className={styles.safety}>
         <span id={safety}>
@@ -75,6 +81,8 @@ export function Welcome({ saving, onGoOn }: WelcomeProps) {
             <input
               type="radio"
               name="appearance"
+              // The first choice, and not the link above it.
+              data-focus-first={id === skin || undefined}
               checked={id === skin}
               onChange={() => chooseSkin(id)}
             />

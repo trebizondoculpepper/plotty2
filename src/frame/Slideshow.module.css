@@ -1,0 +1,48 @@
+/* The words stand beside the picture, or above it where there is no room. */
+.slide {
+  display: grid;
+  gap: 12px 24px;
+}
+
+.slide img {
+  display: block;
+  width: 100%;
+  /* The same for each, so that the buttons stay where they are. */
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.words {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  /* As high as the longest, for the same reason. */
+  min-height: 11em;
+}
+
+.words strong {
+  font-size: 18px;
+}
+
+.turn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@container page (width < 800px) {
+  .words {
+    order: -1;
+  }
+}
+
+@container page (width >= 800px) {
+  .slide {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .slide img {
+    max-height: calc(100vh - 200px);
+  }
+}

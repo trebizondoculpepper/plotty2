@@ -215,3 +215,97 @@ test.describe("on the published page", () => {
       expect(asked.filter((url) => /sentry/i.test(url))).toEqual([]);
     });
 });
+
+const slides = (page: Page) => page.getByRole("dialog", { name: "Plotty in action" });
+
+test("four slides show Plotty before anything is chosen, and lead back to the welcome", async ({
+  page,
+}) => {
+  const loaded: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "image") loaded.push(request.url().replace(/.*\//, ""));
+  });
+  const pictures = () =>
+    loaded.map((name) => name.split("-")[0]).filter((name) => name !== "favicon");
+  await page.setViewportSize({ width: 1300, height: 800 });
+  await page.goto("./");
+  const kept = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+  await expect(welcome(page)).toBeVisible();
+  const before = await kept();
+  expect(pictures()).toEqual([]);
+
+  const link = button(page, "See Plotty in action");
+  await tabTo(page, link);
+  await expectAccessible(page);
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Next")).toBeFocused();
+  const said = slides(page).getByRole("status");
+  const picture = slides(page).getByRole("img");
+  const seen = [
+    ["wheel", "The whole story on the Wheel", /wheel of eighteen scenes/],
+    ["scenes", "The same scene in Scenes", /third card of Act III/],
+    ["threads", "One character in Threads", /turns the crowd/],
+    ["text", "A question beside the words in Text", /What changed the crowd’s mind/],
+  ] as const;
+  for (const [i, [name, title, shows]] of seen.entries()) {
+    await expect(said).toContainText(`${i + 1} of 4`);
+    await expect(said).toContainText(title);
+    await expect(picture).toHaveAccessibleName(shows);
+    await expect
+      .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(800);
+    // The next one waits until the author asks for it.
+    expect(pictures()).toEqual(seen.slice(0, i + 1).map(([each]) => each));
+    await expect(button(page, "Previous")).toHaveAttribute("aria-disabled", String(i === 0));
+    await expectAccessible(page);
+    await expect(button(page, "Next")).toBeFocused();
+    if (name !== "text") await page.keyboard.press("Enter");
+  }
+  // There is no fifth, and the focus stays.
+  await expect(button(page, "Next")).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Enter");
+  await expect(said).toContainText("4 of 4");
+  await button(page, "Previous").press("Enter");
+  await expect(said).toContainText("3 of 4");
+  await expect(button(page, "Previous")).toBeFocused();
+
+  const ways = [
+    () => page.keyboard.press("Escape"),
+    () => button(page, "Close").click(),
+    () => page.mouse.click(4, 4),
+  ];
+  for (const way of ways) {
+    await way();
+    await expect(slides(page)).toHaveCount(0);
+    await expect(welcome(page)).toBeVisible();
+    await expect(link).toBeFocused();
+    await link.click();
+    await expect(said).toContainText("1 of 4");
+  }
+  await page.keyboard.press("Escape");
+
+  // Nothing was chosen, opened or counted as seen by it.
+  expect(await kept()).toBe(before);
+  await button(page, "Start guided tour").click();
+  await expect(page).toHaveTitle("Plotty: Cinderella");
+  await expect(tour(page)).toContainText("Guided tour · Wheel · 1 of 2");
+});
+
+test.describe("with a finger", () => {
+  test.use({ hasTouch: true });
+
+  test("the slides fit a small window, with the words above the picture", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("./");
+    await button(page, "See Plotty in action").tap();
+    for (let i = 1; i <= 4; i++) {
+      await expect(slides(page).getByRole("status")).toContainText(`${i} of 4`);
+      for (const name of ["Previous", "Next", "Close"])
+        await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+      await expectAccessible(page);
+      if (i < 4) await button(page, "Next").tap();
+    }
+    await button(page, "Close").tap();
+    await expect(welcome(page)).toBeVisible();
+  });
+});

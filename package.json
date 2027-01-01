@@ -14,6 +14,7 @@
     "lint": "vp lint",
     "preview": "vp preview",
     "social-preview": "npm run build && node ci/socialPreview.ts",
+    "welcome-slides": "npm run build && node ci/welcomeSlides.ts",
     "prepare": "vp config"
   },
   "dependencies": {
