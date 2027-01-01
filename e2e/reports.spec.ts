@@ -828,6 +828,22 @@ test("downloading from the reminder to save is a use, and so is each turn of its
   expect(ours()).toEqual(three);
 });
 
+test("showing the tags of a type is one use, until all show again", async ({ page, baseURL }) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  await page.getByRole("tab", { name: "Tags", exact: true }).click();
+  const type = page.getByRole("combobox", { name: "Type", exact: true });
+  for (const value of ["character", "theme", "", "utility"])
+    // oxlint-disable-next-line no-await-in-loop -- one after another
+    await type.selectOption(value);
+  const ours = () => uses(sent).filter((use) => use === "tags.type");
+  await expect.poll(ours, { timeout: 30_000 }).toHaveLength(2);
+  await waitForAll(page);
+  expect(ours()).toHaveLength(2);
+});
+
 test("many uses at once all arrive", async ({ page, baseURL }) => {
   test.setTimeout(60_000);
   const sent = await asPublished(page, baseURL ?? "");

@@ -31,6 +31,7 @@ const COUNTED_FROM: Readonly<Record<Use, string>> = {
   "wheel.controls": "2027-01-01",
   "threads.swimlanes": "2026-12-31",
   "threads.encounters": "2026-12-31",
+  "tags.type": "2027-01-01",
   "idea.belong.scene": "2026-12-31",
   "idea.belong.chapter": "2026-12-31",
   "idea.belong.book": "2026-12-31",

@@ -17,6 +17,7 @@ export const USES = [
   "wheel.controls",
   "threads.swimlanes",
   "threads.encounters",
+  "tags.type",
   "idea.belong.scene",
   "idea.belong.chapter",
   "idea.belong.book",

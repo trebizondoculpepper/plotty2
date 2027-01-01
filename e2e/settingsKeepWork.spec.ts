@@ -253,6 +253,15 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "the type of the tags in the library",
+    async (page) => {
+      await view(page, "Tags").click();
+      const type = page.getByRole("combobox", { name: "Type", exact: true });
+      await type.selectOption({ label: "Character (0)" });
+      await type.selectOption("All types");
+    },
+  ],
+  [
     "the kinds of tags in Threads",
     async (page) => {
       await view(page, "Threads").click();

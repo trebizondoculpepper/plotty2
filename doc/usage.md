@@ -1,10 +1,10 @@
 # What would tell which features are used
 
-This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Twenty-three of them are counted, the first ones since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). [The report](#the-report) says how often each was used.
+This is the audit for [#566](https://github.com/trebizondoculpepper/plotty2/issues/566), of 30 December 2026. It lists what an author can do, and what one use of it is. Twenty-four of them are counted, the first ones since [#564](https://github.com/trebizondoculpepper/plotty2/issues/564), of 31 December 2026, with the names in [uses.ts](../src/reports/uses.ts), and only for an author who has [agreed to diagnostics](spec/common-rules.md#reports). [The report](#the-report) says how often each was used.
 
 ## In short
 
-- Of 105 things that an author can do, 23 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 63 are gaps.
+- Of 106 things that an author can do, 24 are counted, 4 are covered by the counter of something else, and 15 should never be counted. The other 63 are gaps.
 - The largest gaps are in making a story: adding and moving scenes, saving a file, and making tags and ideas. With what is counted it is known which views are opened, but not whether anyone does anything there.
 - Every gap has a signal that is safe, so none needs a new design. They fit in [four small tickets](#tickets-for-the-gaps).
 
@@ -193,14 +193,15 @@ It never holds a title, a text, a tag, a colour that was chosen, a word that was
 
 ### Tags
 
-| What an author can do                      | What is one use                                                | Counter                  | State |
-| ------------------------------------------ | -------------------------------------------------------------- | ------------------------ | ----- |
-| Making a tag                               | It was made, in any view. Which type is one of the fixed types | `tag.add`, with the type | gap   |
-| Opening a tag                              | Its Inspector opened, or came forward                          | `tag.open`               | gap   |
-| Putting a tag on a scene, or taking it off | It was put on or taken off. Several scenes at once count once  | `tag.link`               | gap   |
-| Changing a tag                             | The first change since it was opened. Never what               | `tag.edit`               | gap   |
-| Merging tags                               | They were merged. Never which or how many                      | `tag.merge`              | gap   |
-| Deleting a tag                             | It was deleted                                                 | `tag.delete`             | gap   |
+| What an author can do                       | What is one use                                                                                               | Counter                  | State   |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------ | ------- |
+| Making a tag                                | It was made, in any view. Which type is one of the fixed types                                                | `tag.add`, with the type | gap     |
+| Showing the tags of one type in the library | A type was chosen while those of all types showed. Going on to another type is the same use. Never which type | `tags.type`              | counted |
+| Opening a tag                               | Its Inspector opened, or came forward                                                                         | `tag.open`               | gap     |
+| Putting a tag on a scene, or taking it off  | It was put on or taken off. Several scenes at once count once                                                 | `tag.link`               | gap     |
+| Changing a tag                              | The first change since it was opened. Never what                                                              | `tag.edit`               | gap     |
+| Merging tags                                | They were merged. Never which or how many                                                                     | `tag.merge`              | gap     |
+| Deleting a tag                              | It was deleted                                                                                                | `tag.delete`             | gap     |
 
 ### Notes and other windows
 

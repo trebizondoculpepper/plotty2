@@ -3,7 +3,8 @@ import { TagName } from "../../ui/TagName.tsx";
 import { useId, useState } from "react";
 import type { Color, Story, Tag } from "../../model/story.ts";
 import { addTag, isFoundBy, tagColor } from "../../model/tags.ts";
-import { TAG_TYPES } from "../../model/tagTypes.ts";
+import { TAG_TYPES, type TagTypeId } from "../../model/tagTypes.ts";
+import { count as countUse } from "../../reports/reports.ts";
 import { attempt } from "../../state/attempt.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagLibrary.module.css";
@@ -27,9 +28,13 @@ export function TagList(props: TagListProps) {
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
   const [color, setColor] = useState<Color | null>(null);
-  const found = story.tags.filter(
+  const [type, setType] = useState<TagTypeId | null>(null);
+  const ofAnyType = story.tags.filter(
     (tag) => isFoundBy(tag, search) && (color === null || tagColor(tag) === color),
   );
+  const found = type === null ? ofAnyType : ofAnyType.filter((tag) => tag.type === type);
+  // A tag whose type the author changes would otherwise go from under the focus.
+  const kept = ofAnyType.find((tag) => tag.id === picked && !found.includes(tag));
 
   function add(name: string) {
     const edit = attempt(story, change, (now) => addTag(now, name));
@@ -41,6 +46,7 @@ export function TagList(props: TagListProps) {
     // Otherwise the new tag might not show.
     setSearch("");
     setColor(null);
+    setType(null);
     onAdded(edit.thing, edit.story !== story);
   }
 
@@ -54,7 +60,28 @@ export function TagList(props: TagListProps) {
         value={search}
         onChange={({ target }) => setSearch(target.value)}
       />
-      <Said>{search === "" ? "" : matchWords(found.length, story.tags.length)}</Said>
+      <Said>
+        {search === "" && type === null ? "" : matchWords(found.length, story.tags.length)}
+      </Said>
+      <label className={styles.type}>
+        Type
+        <select
+          value={type ?? ""}
+          onChange={({ target }) => {
+            const chosen = TAG_TYPES.find(({ id }) => id === target.value)?.id ?? null;
+            // The arrow keys go through other types on their way.
+            if (type === null && chosen !== null) countUse("tags.type");
+            setType(chosen);
+          }}
+        >
+          <option value="">All types</option>
+          {TAG_TYPES.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name} ({story.tags.filter((tag) => tag.type === id).length})
+            </option>
+          ))}
+        </select>
+      </label>
       <ColorFilter
         things="tags"
         colors={story.tags.map(tagColor)}
@@ -93,14 +120,17 @@ export function TagList(props: TagListProps) {
       {story.tags.length > 0 && <p>Double-click a tag to open it, or select it and choose ✎.</p>}
       {story.tags.length === 0 && <p>No tags yet. Add one with + New tag.</p>}
       {story.tags.length > 0 && found.length === 0 && <p>No tag matches.</p>}
+      {kept && <p>“{kept.name}” stays here until you select another tag.</p>}
       <div className={styles.groups}>
-        {TAG_TYPES.map((type) => {
-          const tags = found.filter((tag) => tag.type === type.id);
+        {TAG_TYPES.map(({ id, name }) => {
+          const tags = ofAnyType.filter(
+            (tag) => tag.type === id && (tag === kept || found.includes(tag)),
+          );
           return (
             tags.length > 0 && (
               <TagGroup
-                key={type.id}
-                name={type.name}
+                key={id}
+                name={name}
                 tags={tags}
                 {...{ story, picked, onPick, onOpenTag }}
               />

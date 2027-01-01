@@ -99,7 +99,7 @@ import { StampsWindow } from "./windows/StampsWindow.tsx";
 import { IdeaInspector } from "./windows/IdeaInspector.tsx";
 import { TagInspector } from "./windows/TagInspector.tsx";
 import { TagMenu, type TagTask } from "./frame/TagMenu.tsx";
-import { tagAt } from "./ui/tagAt.ts";
+import { tagAt, tagOnPage } from "./ui/tagAt.ts";
 import { ChapterInspector } from "./windows/ChapterInspector.tsx";
 import { isBeside } from "./windows/inspectorPlaces.ts";
 import { useInspectors, type OpenInspector } from "./windows/useInspectors.ts";
@@ -513,6 +513,9 @@ export function App({ views, opened }: AppProps) {
       focusOr((id === null ? null : chapterOnPage(id)) ?? chapterChooser.current);
     } else if (kind === "idea") {
       focusOr(ideaOnPage(id));
+    } else if (kind === "tag" && id !== null) {
+      // Its name is another element once it stands in the group of another type.
+      focusOr(tagOnPage(id));
     } else focusTab();
   }
 
