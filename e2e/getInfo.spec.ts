@@ -6,6 +6,8 @@ import { chooseIn, expectOn, expectOptions, inspectorNamed, optionsOf } from "./
 import { chooseInMenu, expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES, view } from "./skins.ts";
+import { setGoal, type Goal, type GoalOf } from "../src/model/goal.ts";
+import type { Story } from "../src/model/story.ts";
 import { addTag } from "../src/model/tags.ts";
 import { done } from "../src/testing/done.ts";
 
@@ -237,4 +239,86 @@ test.describe("with a finger", () => {
     await button(page, "Close Scene info").tap();
     await expect(info(page, ASH)).toHaveCount(0);
   });
+});
+
+/** What a window says about the target, without the other figures. */
+const progress = async (page: Page, name: string) => {
+  const all = Object.entries(await figures(page, name));
+  const names = ["Words", "Target", "Left to write", "Over the target"];
+  return all.filter(([each]) => names.includes(each)).map((each) => each.join(": "));
+};
+
+const withGoal = (now: Story, of: GoalOf, goal: Goal) => done(setGoal(now, of, goal)).story;
+const words = (number: number): Goal => ({ unit: "words", number });
+
+test("a target in words shows with what is left or too much, and goes with writing and Undo", async ({
+  page,
+}) => {
+  const ash = { kind: "scene", id: "sash" } as const;
+  let now: Story = withGoal(story(), ash, words(5));
+  now = withGoal(now, { kind: "chapter", id: "cstorm" }, words(300));
+  now = withGoal(now, { kind: "story" }, words(1333));
+  await openScenes(page, now);
+  await getInfo(page, "Ash");
+  await chooseIn(optionsOf(info(page, ASH)), "Keep across tabs");
+  const left = ["Words: 3", "Target: 5 words", "Left to write: 2 words"];
+  await expect.poll(() => progress(page, ASH)).toEqual(left);
+  await expectAccessible(page);
+
+  await button(page, "Menu of Storm").press("Enter");
+  await item(page).press("Enter");
+  await expect
+    .poll(() => progress(page, "Chapter info: Chapter 2 — Storm"))
+    .toEqual(["Words: 330", "Target: 300 words", "Over the target: 30 words"]);
+  // What is unplaced doesn't count.
+  await storyInfo(page);
+  await expect
+    .poll(() => progress(page, "Story info: Cinder"))
+    .toEqual(["Words: 333", "Target: 1,333 words", "Left to write: 1,000 words"]);
+
+  await view(page, "Text").click();
+  const text = page.getByRole("textbox", { name: /^Main text of .*Ash/ });
+  await text.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" Four five");
+  await expect
+    .poll(() => progress(page, ASH))
+    .toEqual(["Words: 5", "Target: 5 words", "Left to write: None, the target is reached"]);
+  await page.keyboard.type(" six");
+  await expect
+    .poll(() => progress(page, ASH))
+    .toEqual(["Words: 6", "Target: 5 words", "Over the target: 1 word"]);
+  await info(page, ASH).focus();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(() => progress(page, ASH)).toEqual(left);
+});
+
+test("a target in minutes is only named, and zero words are a target too", async ({ page }) => {
+  let now: Story = { ...story(), kind: "play" };
+  for (const id of ["carrival", "cstorm"])
+    now = withGoal(now, { kind: "chapter", id }, { unit: "minutes", number: 45 });
+  now = withGoal(now, { kind: "scene", id: "ssnow" }, words(0));
+  now = withGoal(now, { kind: "scene", id: "sash" }, words(0));
+  await openScenes(page, now);
+  for (const [title, name, count] of [
+    ["Arrival", "Act info: Act 1 — Arrival", "3"],
+    ["Storm", "Act info: Act 2 — Storm", "330"],
+  ]) {
+    // oxlint-disable-next-line no-await-in-loop -- one after the other
+    await button(page, `Menu of ${title}`).press("Enter");
+    // oxlint-disable-next-line no-await-in-loop
+    await item(page).press("Enter");
+    // oxlint-disable-next-line no-await-in-loop
+    await expect
+      .poll(() => progress(page, name))
+      .toEqual([`Words: ${count}`, "Target: 45 minutes on the stage"]);
+  }
+  await getInfo(page, "Snow");
+  await expect
+    .poll(() => progress(page, "Scene info: Act 1, Scene 2 — Snow"))
+    .toEqual(["Words: 0", "Target: 0 words", "Left to write: None, the target is reached"]);
+  await getInfo(page, "Ash");
+  await expect
+    .poll(() => progress(page, "Scene info: Act 1, Scene 1 — Ash"))
+    .toEqual(["Words: 3", "Target: 0 words", "Over the target: 3 words"]);
 });

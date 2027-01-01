@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { chapterHeading, chapterWhere } from "../model/chapters.ts";
 import { figuresOf, figuresOfStory, WORDS_A_MINUTE, type Figures } from "../model/figures.ts";
+import { goalOf, goalOfScene, type Goal } from "../model/goal.ts";
 import { allChapters } from "../model/placement.ts";
 import { sceneHeading, sceneWhere } from "../model/scenePlace.ts";
 import type { Story } from "../model/story.ts";
@@ -73,7 +74,7 @@ function infoOf(story: Story, kind: InfoKind, id: string | null): Info | null {
     const rows = [
       [`${divisionOf(story).One}s`, number(story.chapters.length)],
       ["Scenes", number(figures.scenes)],
-      ...lengthRows(figures),
+      ...lengthRows(figures, goalOf(story)),
       ...(unplaced > 0 ? [["Unplaced scenes", `${number(unplaced)}, not counted`] as const] : []),
     ] as const;
     return { what: "Story", title, about: title, rows };
@@ -90,7 +91,7 @@ function infoOf(story: Story, kind: InfoKind, id: string | null): Info | null {
       rows: [
         ["Position", isPlaced ? chapterWhere(story, chapter.id) : "Unplaced"],
         ["Scenes", number(figures.scenes)],
-        ...lengthRows(figures),
+        ...lengthRows(figures, goalOf(chapter)),
       ],
     };
   }
@@ -100,18 +101,37 @@ function infoOf(story: Story, kind: InfoKind, id: string | null): Info | null {
     what: "Scene",
     title: sceneTitle(scene),
     about: sceneHeading(story, scene),
-    rows: [["Position", sceneWhere(story, scene)], ...lengthRows(figuresOf([scene]))],
+    rows: [
+      ["Position", sceneWhere(story, scene)],
+      ...lengthRows(figuresOf([scene]), goalOfScene(scene)),
+    ],
   };
 }
 
 const number = (value: number) => value.toLocaleString("en");
 
-const lengthRows = ({ words, characters }: Figures) =>
-  [
-    ["Words", number(words)],
-    ["Characters, with spaces", number(characters)],
-    ["Reading time", readingTime(words)],
-  ] as const;
+const lengthRows = ({ words, characters }: Figures, goal: Goal | null): Info["rows"] => [
+  ["Words", number(words)],
+  ...(goal?.unit === "words" ? progressRows(words, goal.number) : []),
+  ["Characters, with spaces", number(characters)],
+  ["Reading time", readingTime(words)],
+  // How long it takes on the stage isn't known, so nothing is said of what is left.
+  ...(goal?.unit === "minutes"
+    ? [["Target", `${amount(goal.number, "minute")} on the stage`] as const]
+    : []),
+];
+
+function progressRows(words: number, target: number): Info["rows"] {
+  const left = target - words;
+  return [
+    ["Target", amount(target, "word")],
+    left < 0
+      ? ["Over the target", amount(-left, "word")]
+      : ["Left to write", left === 0 ? "None, the target is reached" : amount(left, "word")],
+  ];
+}
+
+const amount = (value: number, one: string) => `${number(value)} ${one}${value === 1 ? "" : "s"}`;
 
 function readingTime(words: number): string {
   if (words === 0) return "0 minutes";

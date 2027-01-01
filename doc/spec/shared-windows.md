@@ -34,22 +34,26 @@ It stands in the [dock](common-rules.md#inspectors) at the right. Where it float
 
 Says how long a scene, a chapter or the whole story is, while it is being written. "Get Info" is in the [menu of a scene](#scene-menu), also in [Intensity](intensity.md), in the [menu of a chapter](page-frame.md#chapter-menu) and in the menu of the title at the top. The [search](finding.md#commands) has it for the story.
 
-| Shown                     | Scene | Chapter or act | Story                           |
-| ------------------------- | ----- | -------------- | ------------------------------- |
-| What it is, and its title | Yes   | Yes            | Yes                             |
-| "Position"                | Yes   | Yes            | No                              |
-| "Chapters" or "Acts"      | No    | No             | Those in the book               |
-| "Scenes"                  | No    | All of its own | Those in the book               |
-| "Words"                   | Yes   | Yes            | Yes                             |
-| "Characters, with spaces" | Yes   | Yes            | Yes                             |
-| "Reading time"            | Yes   | Yes            | Yes                             |
-| "Unplaced scenes"         | No    | No             | "2, not counted", if it has any |
+| Shown                                | Scene                 | Chapter or act        | Story                           |
+| ------------------------------------ | --------------------- | --------------------- | ------------------------------- |
+| What it is, and its title            | Yes                   | Yes                   | Yes                             |
+| "Position"                           | Yes                   | Yes                   | No                              |
+| "Chapters" or "Acts"                 | No                    | No                    | Those in the book               |
+| "Scenes"                             | No                    | All of its own        | Those in the book               |
+| "Words"                              | Yes                   | Yes                   | Yes                             |
+| "Target"                             | If set                | If set                | If set                          |
+| "Left to write" or "Over the target" | For a target in words | For a target in words | For a target in words           |
+| "Characters, with spaces"            | Yes                   | Yes                   | Yes                             |
+| "Reading time"                       | Yes                   | Yes                   | Yes                             |
+| "Unplaced scenes"                    | No                    | No                    | "2, not counted", if it has any |
 
 - **It only reads.** Opening, moving and closing it changes nothing in the story and is no step for Undo.
 - **Only the main text counts.** Titles, précis, prompts, notes and formatting don't. Words are counted as in the Scene Inspector. A letter with its accent is one character, and the end of a paragraph is none.
 - **Unplaced things can be asked about too.** They say "Unplaced" as their position, and a chapter outside the book has the figures of all its scenes. Those of the story are of the book alone.
 - **No filter changes the figures,** nor which chapters are chosen.
 - **Reading time** is an estimate at 200 words a minute, and the window says so: "0 minutes" without a word, "less than a minute" below 200 words, and from there "about 3 minutes", to the nearest minute.
+- **A [target](story-model.md#targets) in words** stands below the words, with how many are missing or too many: "Left to write: 300 words", "None, the target is reached", or "Over the target: 20 words". That of the story is compared with the words of the book. Without a target nothing is said.
+- **A target in minutes** is only named, below the reading time: "45 minutes on the stage". How long a text takes there isn't known, and how fast it is read says nothing about it. So nothing is said about what is left.
 - **It keeps up** with writing, moving, renaming and Undo. A screen reader isn't told of each change.
 - **It stands where [Inspectors](common-rules.md#inspectors) stand, and behaves as they do,** with the same options. Several can be open, such as the story beside one of its chapters, unless only one Inspector may be. "Open another Inspector" isn't there, since it would say the same again.
 - **"Follow selection"** is there for a scene and for a chapter, and is off at first. Each goes only to others of its own kind, and the Inspector that follows does so beside it. The story has no such item.
