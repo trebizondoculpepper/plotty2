@@ -105,6 +105,31 @@ test("one type of tag shows at a time, with a point for each intensity that is s
   await expectAccessible(page);
 });
 
+test("it opens on no Utility tag, and shows them when they are chosen", async ({ page }) => {
+  const story = example();
+  const utility = (ids: readonly string[]): Story => ({
+    ...story,
+    tags: story.tags.map((tag) => (ids.includes(tag.id) ? { ...tag, type: "utility" } : tag)),
+  });
+  await open(page, utility(["tlonely"]));
+  await expect(show(page)).toHaveValue("thing");
+  await loadFile(page, utility(["tlonely", "tgun"]));
+  await expect(show(page)).toHaveValue("theme");
+  await expect(line(page, "Her loneliness")).toHaveCount(0);
+  await show(page).selectOption("Utility (2)");
+  await expect(line(page, "Her loneliness").getByRole("button")).toHaveCount(2);
+
+  await loadFile(page, utility(story.tags.map(({ id }) => id)));
+  await page.getByRole("tab", { name: "Text" }).click();
+  await page.getByRole("tab", { name: "Intensity" }).click();
+  await expect(show(page).getByRole("option", { selected: true })).toHaveText("Choose a type");
+  await expect(page.getByText("All tags here are of the type Utility.")).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expectAccessible(page);
+  await show(page).selectOption("Utility (4)");
+  await expect(line(page, "The gun")).toBeVisible();
+});
+
 test("the lines follow the ticks, the chapters and the order of the story", async ({ page }) => {
   await open(page);
   await show(page).selectOption("Theme (3)");

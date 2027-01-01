@@ -16,6 +16,7 @@ import { useSelection, type Selecting } from "../../ui/useSelection.ts";
 import { TagChoiceList } from "../../ui/TagChoiceList.tsx";
 import styles from "./Threads.module.css";
 import { linkWords } from "./linkWords.ts";
+import { showsKind } from "./showsKind.ts";
 import { TagKinds } from "./TagKinds.tsx";
 import { Web } from "./Web.tsx";
 
@@ -41,9 +42,7 @@ export function Threads({
   const { order: tagOrder } = tagChoice;
   const all = useMemo(() => inThreadOrder(threads(story), tagOrder), [story, tagOrder]);
   const [kinds, setKinds] = useState<readonly TagTypeId[]>([]);
-  // Encounters shows all of them.
-  const listed =
-    isWeb || kinds.length === 0 ? all : all.filter(({ tag }) => kinds.includes(tag.type));
+  const listed = all.filter(({ tag }) => showsKind(kinds, tag.type));
   const rows = listed.filter((thread) => isChosen(tagChoice, thread));
   const picked = rows.find(({ tag }) => pickedTags.includes(tag.id))?.tag.id ?? null;
   const places = scenePlaces(story);
@@ -80,7 +79,7 @@ export function Threads({
           onPick={pick}
           onOpenTag={onOpenTag}
           onAdded={() => setKinds([])}
-          filter={!isWeb && <TagKinds tags={story.tags} chosen={kinds} onChoose={setKinds} />}
+          filter={<TagKinds tags={story.tags} chosen={kinds} onChoose={setKinds} />}
         />
         <SceneActions
           story={story}
@@ -101,7 +100,11 @@ export function Threads({
           {rows.length === 0 && (
             <p>
               {all.length === 0 && "No tags yet. Tag a scene to follow it here."}
-              {all.length > 0 && listed.length === 0 && "No tag is of this kind."}
+              {all.length > 0 &&
+                listed.length === 0 &&
+                (kinds.length === 0
+                  ? "All tags are of the kind Utility. Choose it in “Tag kind” to see them."
+                  : "No tag is of this kind.")}
               {listed.length > 0 && "Choose a tag to see its thread."}
             </p>
           )}

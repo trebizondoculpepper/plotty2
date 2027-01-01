@@ -1,16 +1,17 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Popover } from "react-aria-components/Popover";
 import type { Tag } from "../../model/story.ts";
-import { TAG_TYPES, type TagTypeId } from "../../model/tagTypes.ts";
+import { TAG_TYPE_IDS, TAG_TYPES, type TagTypeId } from "../../model/tagTypes.ts";
 import { Said } from "../../ui/Said.tsx";
 import menu from "../../ui/SceneMenu.module.css";
 import { useSaid } from "../../ui/useSaid.ts";
 import { count, matchWords } from "../../ui/words.ts";
+import { showsKind } from "./showsKind.ts";
 import styles from "./TagKinds.module.css";
 
 interface TagKindsProps {
   readonly tags: readonly Tag[];
-  /** The kinds that show. With none, all of them do. */
+  /** The kinds that show. With none, all but Utility do. */
   readonly chosen: readonly TagTypeId[];
   readonly onChoose: (kinds: readonly TagTypeId[]) => void;
 }
@@ -22,11 +23,12 @@ export function TagKinds({ tags, chosen, onChoose }: TagKindsProps) {
   const button = useRef<HTMLButtonElement>(null);
   const namesId = useId();
   const names = TAG_TYPES.filter(({ id }) => chosen.includes(id)).map(({ name }) => name);
-  const summary = names.length > 1 ? `${names.length} of ${TAG_TYPES.length}` : (names[0] ?? "All");
+  const isSome = names.length > 1 && names.length < TAG_TYPES.length;
+  const summary = isSome ? `${names.length} of ${TAG_TYPES.length}` : nameOf(names);
 
   function choose(kinds: readonly TagTypeId[]) {
     onChoose(kinds);
-    const found = tags.filter(({ type }) => kinds.length === 0 || kinds.includes(type));
+    const found = tags.filter(({ type }) => showsKind(kinds, type));
     setSaid(matchWords(found.length, tags.length));
   }
 
@@ -37,13 +39,13 @@ export function TagKinds({ tags, chosen, onChoose }: TagKindsProps) {
         type="button"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        aria-describedby={names.length > 1 ? namesId : undefined}
-        title={names.join(", ") || undefined}
+        aria-describedby={isSome ? namesId : undefined}
+        title={isSome ? names.join(", ") : undefined}
         onClick={() => setIsOpen(true)}
       >
         Tag kind: {summary} <span aria-hidden="true">▾</span>
       </button>
-      {names.length > 1 && (
+      {isSome && (
         <span id={namesId} hidden>
           {names.join(", ")}
         </span>
@@ -63,12 +65,19 @@ export function TagKinds({ tags, chosen, onChoose }: TagKindsProps) {
   );
 }
 
+/** In words, what shows with no kind, one of them or all of them chosen. */
+const nameOf = (names: readonly string[]) =>
+  names.length > 1 ? "All" : (names[0] ?? "All but Utility");
+
 const STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
 
 function KindList({ tags, chosen, onChoose }: TagKindsProps) {
   const list = useRef<HTMLDivElement>(null);
-  /** The checkbox that Tab reaches. Null for the one of all kinds. */
-  const [at, setAt] = useState(TAG_TYPES.find(({ id }) => chosen.includes(id))?.id ?? null);
+  const hasAll = chosen.length === TAG_TYPES.length;
+  /** The checkbox that Tab reaches. Null for the first one. */
+  const [at, setAt] = useState<TagTypeId | "all" | null>(
+    hasAll ? "all" : (TAG_TYPES.find(({ id }) => chosen.includes(id))?.id ?? null),
+  );
   useLayoutEffect(() => {
     list.current?.querySelector<HTMLElement>("[tabindex='0']")?.focus();
   }, []);
@@ -93,6 +102,16 @@ function KindList({ tags, chosen, onChoose }: TagKindsProps) {
           tabIndex={at === null ? 0 : -1}
           onFocus={() => setAt(null)}
           onChange={() => onChoose([])}
+        />
+        All but Utility
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={hasAll}
+          tabIndex={at === "all" ? 0 : -1}
+          onFocus={() => setAt("all")}
+          onChange={() => onChoose(hasAll ? [] : TAG_TYPE_IDS)}
         />
         All kinds
       </label>

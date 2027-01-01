@@ -226,7 +226,7 @@ A stamp is how a tag of the type Utility shows. There is one kind of tag, with o
 - **Six tags stand for the six [stamps](shared-windows.md#stamps):** Question, Fix, Keep, Star, Rewrite and Text. Each keeps a mark of which one it is, whatever the author calls it or makes of it. So nothing in the app goes by a name. No two tags of a story have the same mark.
 - **The one for Text can have words on each link,** such as "too slow" on one scene and "check the date" on another. They aren't the [role](#the-role), and neither changes the other. When it is [merged](#what-merging-tags-gives) into another tag, its words are added to the role there, so that they aren't lost.
 
-Until the stamps have moved to tags, the [Stamps window](shared-windows.md#stamps) and the marks on scenes still have a list of their own. A Utility tag then shows like any other tag, and nothing has words on a link yet but a story file that was written so.
+Until the stamps have moved to tags, the [Stamps window](shared-windows.md#stamps) and the marks on scenes still have a list of their own. A Utility tag then shows like any other tag, except that [Threads](threads.md#the-list-of-tags) and [Intensity](intensity.md#choosing-what-shows) leave it out at first, and nothing has words on a link yet but a story file that was written so.
 
 #### An example
 

@@ -1,4 +1,4 @@
-import { TAG_TYPES } from "../../model/tagTypes.ts";
+import { isOfStory, TAG_TYPES } from "../../model/tagTypes.ts";
 import { useMemo, useState } from "react";
 import { intensityGraph } from "../../model/intensityGraph.ts";
 import { chooseTags, inThreadOrder, isChosen } from "../../model/tagChoice.ts";
@@ -15,9 +15,10 @@ import { divisionOf } from "../../model/storyKind.ts";
 export function Intensity(props: ViewProps) {
   const { story, change, chosenChapters, current, onCurrent, onOpen } = props;
   const { tagChoice, onTagChoice, filter, pickedTags, onPickTags, onOpenTag } = props;
-  // A tag that already stands out must be in sight.
+  // A tag that already stands out must be in sight, unless it isn't about the story.
   const [typeId, setTypeId] = useState(
-    () => story.tags.find(({ id }) => pickedTags.includes(id))?.type ?? null,
+    () =>
+      story.tags.find(({ id, type }) => pickedTags.includes(id) && isOfStory(type))?.type ?? null,
   );
   const [isTable, setIsTable] = useState(false);
   const [hasOverall, setHasOverall] = useState(false);
@@ -34,7 +35,7 @@ export function Intensity(props: ViewProps) {
     ...type,
     count: linked.filter(({ tag }) => tag.type === type.id).length,
   })).filter(({ count }) => count > 0);
-  const type = types.find(({ id }) => id === typeId) ?? types.at(0);
+  const type = types.find(({ id }) => id === typeId) ?? types.find(({ id }) => isOfStory(id));
   const own = linked.filter(({ tag }) => tag.type === type?.id);
   const shown = own.filter((thread) => isChosen(tagChoice, thread));
   const picked = shown.find(({ tag }) => pickedTags.includes(tag.id))?.tag.id ?? null;
@@ -49,7 +50,7 @@ export function Intensity(props: ViewProps) {
   return (
     <>
       <h2>Intensity</h2>
-      {type === undefined ? (
+      {types.length === 0 ? (
         <p>No tags yet. Tag a scene to see it here.</p>
       ) : (
         <div className={styles.columns}>
@@ -57,11 +58,16 @@ export function Intensity(props: ViewProps) {
             <label className={styles.show}>
               Show
               <select
-                value={type.id}
+                value={type?.id ?? ""}
                 onChange={({ target }) =>
                   setTypeId(types.find(({ id }) => id === target.value)?.id ?? null)
                 }
               >
+                {type === undefined && (
+                  <option value="" disabled>
+                    Choose a type
+                  </option>
+                )}
                 {types.map(({ id, name, count }) => (
                   <option key={id} value={id}>
                     {name} ({count})
@@ -97,7 +103,13 @@ export function Intensity(props: ViewProps) {
                 Table
               </button>
             </fieldset>
-            {shown.length === 0 && <p>Choose a tag to see its line.</p>}
+            {shown.length === 0 && (
+              <p>
+                {type === undefined
+                  ? "All tags here are of the type Utility. Choose it in “Show” to see them."
+                  : "Choose a tag to see its line."}
+              </p>
+            )}
             {isTable && shown.length > 0 && (
               <IntensityTable
                 story={story}

@@ -39,11 +39,11 @@ It plays almost no role at all, until one point of foreshadowing and one point w
 
 ## Choosing what shows
 
-- **"Show"** at the top is a menu of the [types](story-model.md#types-of-tags) that are in use, with the number of tags in each. One type shows at a time. It opens on the first type in the list that has a tag linked to a scene.
+- **"Show"** at the top is a menu of the [types](story-model.md#types-of-tags) that are in use, with the number of tags in each. One type shows at a time. It opens on the first type in the list that has a tag linked to a scene, and never on [Utility](threads.md#the-list-of-tags), which the author can choose. When no other type is in use, it says "Choose a type".
 - Every tag of that type that is linked to a scene has a line. Beside the graph is the list of them, each with a tick box, its icon, its colour and its name. Unticking one hides its line. This is the same choice as in [Threads](threads.md#the-list-of-tags).
 - Clicking a line, its name on the graph or its name in the list **picks it out:** the others fade. Clicking it again, or "Clear filters", ends that. "✎" beside the name in the list then opens the [Tag Inspector](tags.md#the-tag-inspector).
 
-With no tags that are linked to scenes it says "No tags yet. Tag a scene to see it here." With every line hidden it says "Choose a tag to see its line."
+With no tags that are linked to scenes it says "No tags yet. Tag a scene to see it here." With every line hidden it says "Choose a tag to see its line." With only Utility tags it says "All tags here are of the type Utility. Choose it in “Show” to see them."
 
 ## The graph
 

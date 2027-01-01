@@ -253,12 +253,13 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
-    "the kinds of tags in Swimlanes",
+    "the kinds of tags in Threads",
     async (page) => {
       await view(page, "Threads").click();
-      await button(page, "Tag kind: All").click();
+      await button(page, "Tag kind: All but Utility").click();
       await page.getByRole("checkbox", { name: /^Character, / }).check();
       await page.getByRole("checkbox", { name: "All kinds" }).check();
+      await page.getByRole("checkbox", { name: "All but Utility" }).check();
       await page.keyboard.press("Escape");
     },
   ],

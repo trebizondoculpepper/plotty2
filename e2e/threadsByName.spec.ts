@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
+import { chooseType } from "./tagType.ts";
 
 // Everything here goes by roles, names and keys, as a screen reader or an app for speech does it.
 
@@ -179,16 +180,18 @@ test("Swimlanes shows tags of some kinds, and all as before after that", async (
   await tag("Cat").check();
   await expect(lanes()).toHaveCount(2);
 
-  await button(page, "Tag kind: All").press("Enter");
-  await expect(box("All kinds")).toBeFocused();
-  await expect(box("All kinds")).toBeChecked();
+  await button(page, "Tag kind: All but Utility").press("Enter");
+  await expect(box("All but Utility")).toBeFocused();
+  await expect(box("All but Utility")).toBeChecked();
   await expectAccessible(page);
+  await page.keyboard.press("ArrowDown");
+  await expect(box("All kinds")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await expect(box("Character, 1 tag")).toBeFocused();
   await page.keyboard.press("Space");
   await said(page, "1 of 3 tags matches.");
-  await expect(box("All kinds")).not.toBeChecked();
+  await expect(box("All but Utility")).not.toBeChecked();
   await box("Emotion, 1 tag").check();
   await page.keyboard.press("Escape");
   const chooser = button(page, "Tag kind: 2 of 12");
@@ -209,27 +212,94 @@ test("Swimlanes shows tags of some kinds, and all as before after that", async (
   await chooser.click();
   await box("Character, 1 tag").uncheck();
   await box("Emotion, 1 tag").uncheck();
-  await expect(box("All kinds")).toBeChecked();
+  await expect(box("All but Utility")).toBeChecked();
   await box("Premise, 0 tags").check();
   await page.keyboard.press("Escape");
   await expect(page.getByText("No tag is of this kind.")).toBeVisible();
-  // Encounters has all of them, and Kindness is as it was.
+  // It goes for Encounters too, and Kindness is as it was.
   await button(page, "Encounters").click();
-  await expect(tag("Cat")).toBeChecked();
-  await expect(button(page, "Tag kind: Premise")).toHaveCount(0);
-  await button(page, "Swimlanes").click();
+  await expect(page.getByText("No tag is of this kind.")).toBeVisible();
   await button(page, "Tag kind: Premise").click();
-  await box("All kinds").check();
+  await box("All but Utility").check();
   await page.keyboard.press("Escape");
+  await button(page, "Swimlanes").click();
   await expect(lanes()).toHaveCount(2);
   await expect(tag("Kindness")).not.toBeChecked();
+});
+
+test("Utility tags show in both layouts only when they are asked for", async ({ page }) => {
+  const story = tagged();
+  const check = { ...story.tags[2], id: "tcheck", name: "Check this", type: "utility" } as const;
+  await openScenes(page, {
+    ...story,
+    tags: [...story.tags, check as Story["tags"][number]],
+    scenes: story.scenes.map((one) =>
+      one.id === "srose" || one.id === "ssnow"
+        ? { ...one, tags: [...one.tags, { tag: "tcheck", intensity: 1, role: "" }] }
+        : one,
+    ),
+  });
+  await page.getByRole("tab", { name: "Threads" }).click();
+  const list = page.getByRole("region", { name: "Tags to show" });
+  const tag = (name: string) => list.getByRole("checkbox", { name: `Show ${name}`, exact: true });
+  const box = (name: string) => page.getByRole("checkbox", { name, exact: true });
+  const lane = page.getByRole("region", { name: "Check this", exact: true });
+  const dots = web(page).getByRole("button", { name: "Rose" });
+  await expect(tag("Kindness")).toBeVisible();
+  await expect(tag("Check this")).toHaveCount(0);
+  await expect(lane).toHaveCount(0);
+  await button(page, "Encounters").click();
+  await expect(web(page)).toBeVisible();
+  await expect(tag("Check this")).toHaveCount(0);
+
+  await button(page, "Tag kind: All but Utility").press("Enter");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Space");
+  await said(page, "4 of 4 tags match.");
+  await expect(box("All kinds")).toBeChecked();
+  await expect(box("All but Utility")).not.toBeChecked();
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Tag kind: All")).toBeFocused();
+  await expect(tag("Check this")).toBeChecked();
+  await expect(dots).toBeVisible();
+  await button(page, "Swimlanes").click();
+  await expect(lane).toBeVisible();
+
+  // Only those, and then none of them again.
+  await button(page, "Tag kind: All").press("Enter");
+  await expect(box("All kinds")).toBeFocused();
+  await box("All kinds").uncheck();
+  await said(page, "3 of 4 tags match.");
+  await box("Utility, 1 tag").check();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Tag kind: Utility")).toBeFocused();
+  await expect(tag("Kindness")).toHaveCount(0);
+  await expect(lane).toBeVisible();
+  await button(page, "Tag kind: Utility").press("Enter");
+  await box("All but Utility").check();
+  await page.keyboard.press("Escape");
+  await expect(lane).toHaveCount(0);
+
+  // A tag goes as its type changes, and comes back with that.
+  const kindness = page.getByRole("region", { name: "Kindness", exact: true });
+  await button(page, "Kindness").last().click();
+  await chooseType(page, "Utility");
+  await expect(kindness).toHaveCount(0);
+  await chooseType(page, "Theme");
+  await expect(kindness).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // The scene that has nothing else is where it was.
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  await expect(page.getByRole("button", { name: /Rose/ }).first()).toBeVisible();
 });
 
 test("every kind of tag can be reached in a narrow, low window", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 480 });
   await openScenes(page, tagged());
   await page.getByRole("tab", { name: "Threads" }).click();
-  await button(page, "Tag kind: All").press("Enter");
+  await button(page, "Tag kind: All but Utility").press("Enter");
   await page.keyboard.press("End");
   const last = page.getByRole("checkbox", { name: "Unknown, 0 tags" });
   await expect(last).toBeFocused();
