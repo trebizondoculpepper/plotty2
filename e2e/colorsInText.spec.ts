@@ -10,6 +10,7 @@ import { pick, picker } from "./picker.ts";
 import { toMargin } from "./inspector.ts";
 import { example, openScenes } from "./scenes.ts";
 import { view } from "./skins.ts";
+import { placeNotes } from "./textOptions.ts";
 
 /** Ash has a note on "first bell" in its main text, and a précis. */
 function withNote(): Story {
@@ -95,7 +96,7 @@ test("a note has the picker in the margin, in the list and in its own window", a
   await choose("Deep blue");
   await toMargin(page.getByRole("region", { name: /^Margin note 1 on/ }));
 
-  await button(page, "Float margin notes").press("Enter");
+  await placeNotes(page, "Floating");
   const panel = page.getByRole("region", { name: "Margin notes", exact: true });
   if ((await color.count()) === 0) await panel.getByRole("button", { name: /^Note 1 on/ }).click();
   await choose("Lime");

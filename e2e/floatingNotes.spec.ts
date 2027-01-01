@@ -5,11 +5,11 @@ import type { Story } from "../src/model/story.ts";
 import { done } from "../src/testing/done.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
-import { toMargin } from "./inspector.ts";
+import { asideOptions, chooseIn, inspectorNamed, toMargin } from "./inspector.ts";
 import { chooseInMenu } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { view } from "./skins.ts";
-import { chooseInText } from "./textOptions.ts";
+import { chooseInText, notesPosition, placeNotes, textGear } from "./textOptions.ts";
 
 const FILLER = Array.from({ length: 14 }, (_, i) => `<p>Nobody hears chime ${i}.</p>`).join("");
 const TEXT = `<p>The first bell rings.</p>${FILLER}<p>The last bell rings.</p>`;
@@ -36,9 +36,12 @@ function withNotes(): Story {
 }
 
 const panel = (page: Page) => page.getByRole("region", { name: "Margin notes", exact: true });
+/** Also when it has the name of its scene. */
+const ownPanel = (page: Page) => inspectorNamed(page, /^Margin notes/);
 const notesOn = (page: Page, scene: string) =>
   page.getByRole("list", { name: `Notes on ${scene}`, exact: true });
-const float = (page: Page) => button(page, "Float margin notes");
+const mainText = (page: Page, scene: string) =>
+  page.getByRole("textbox", { name: `Main text of ${scene}`, exact: true });
 const note = (page: Page, passage: string) =>
   page.getByRole("textbox", { name: `Note on “${passage}”`, exact: true });
 
@@ -52,8 +55,8 @@ test("all notes float as one list in the order of the story, and go back to the 
   page,
 }) => {
   await open(page);
-  await float(page).press("Enter");
-  await expect(panel(page)).toBeFocused();
+  await placeNotes(page, "Floating");
+  await expect(panel(page)).toBeVisible();
   await expect(panel(page).getByRole("heading", { level: 3 })).toHaveText(["Ash", "Rose"]);
   await expect(panel(page).getByRole("listitem")).toContainText([
     "Which bell?",
@@ -68,15 +71,15 @@ test("all notes float as one list in the order of the story, and go back to the 
     () => toMargin(panel(page)),
     () => button(page, "Close Margin notes").click(),
     () => page.keyboard.press("Escape"),
-    () => button(page, "Return notes to margin").press("Enter"),
+    () => placeNotes(page, "In margin"),
   ];
   for (const way of ways) {
     await way();
     await expect(panel(page)).toHaveCount(0);
-    await expect(float(page)).toBeFocused();
+    await expect(textGear(page)).toBeFocused();
     await expect(page.getByRole("article").getByRole("list", { name: /^Notes on/ })).toHaveCount(2);
-    await float(page).click();
-    await expect(panel(page)).toBeFocused();
+    await placeNotes(page, "Floating");
+    await expect(panel(page)).toBeVisible();
   }
 });
 
@@ -87,12 +90,12 @@ test("a note in the floating list is the one of the margin, and the text stays w
   const line = page.getByText("Nobody hears chime 6.").first();
   await line.evaluate((element) => element.scrollIntoView({ block: "center" }));
   await page.evaluate(() => window.scrollBy(0, -60));
-  await expect(float(page)).toBeVisible();
+  await expect(textGear(page)).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
   const top = async () => Math.round((await line.boundingBox())?.y ?? NaN);
   const before = await top();
-  await float(page).click();
-  await expect(panel(page)).toBeFocused();
+  await placeNotes(page, "Floating");
+  await expect(panel(page)).toBeVisible();
   expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
 
   // A note that isn't in sight in the text is opened, written in and closed.
@@ -121,7 +124,7 @@ test("a highlight opens its note in the list, which leads back to the passage", 
   page,
 }) => {
   await open(page);
-  await float(page).click();
+  await placeNotes(page, "Floating");
   const size = page.getByRole("button", { name: "Size of Margin notes" });
   for (let i = 0; i < 12; i++) await size.press("ArrowUp");
   await page.getByRole("heading", { name: "Rose" }).first().scrollIntoViewIfNeeded();
@@ -147,7 +150,7 @@ test("in a page without a margin an open note returns with the focus and the car
   page,
 }) => {
   await open(page);
-  await float(page).click();
+  await placeNotes(page, "Floating");
   await panel(page)
     .getByRole("button", { name: /^Note 1 on/ })
     .first()
@@ -159,33 +162,162 @@ test("in a page without a margin an open note returns with the focus and the car
 
   await page.setViewportSize({ width: 700, height: 720 });
   await expect(panel(page)).toHaveCount(0);
-  await expect(float(page)).toHaveCount(0);
   await expect(note(page, "first bell")).toBeFocused();
   await page.keyboard.type("big ");
   await expect(note(page, "first bell")).toHaveText("Which old big bell?");
   await expectAccessible(page);
 
-  // It doesn't float again by itself.
+  await textGear(page).press("Enter");
+  await expect(notesPosition(page)).toBeDisabled();
+  await expect(notesPosition(page)).toHaveValue("float");
+  await expect(notesPosition(page)).toHaveAccessibleDescription("This window is too small for it.");
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await note(page, "first bell").focus();
+
+  // With room again the list is where the author put it, and the note goes along.
   await page.setViewportSize({ width: 1280, height: 720 });
-  await expect(float(page)).toBeVisible();
-  await expect(panel(page)).toHaveCount(0);
+  await expect(panel(page)).toBeVisible();
+  await expect(panel(page).getByRole("textbox")).toBeFocused();
   await expect(note(page, "first bell")).toHaveText("Which old big bell?");
 });
 
-test("the list goes with the notes that are hidden, and they come back in the margin", async ({
+for (const [what, prepare] of [
+  ["is collapsed", (page: Page) => chooseIn(asideOptions(ownPanel(page)), "Collapse")],
+  [
+    "stays with another scene",
+    async (page: Page) => {
+      await mainText(page, "Rose").click();
+      await chooseIn(asideOptions(ownPanel(page)), "Follow selection");
+      await chooseIn(asideOptions(ownPanel(page)), "Follow selection");
+    },
+  ],
+] as const)
+  test(`a list that ${what} waits until the note in the margin is closed`, async ({ page }) => {
+    await open(page);
+    await placeNotes(page, "Floating");
+    await prepare(page);
+    await page.setViewportSize({ width: 700, height: 720 });
+    await expect(ownPanel(page)).toHaveCount(0);
+    await notesOn(page, "Ash")
+      .getByRole("button", { name: /^Note 1 on/ })
+      .press("Enter");
+    await expect(note(page, "first bell")).toBeFocused();
+    await page.keyboard.type("Now: ");
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await textGear(page).press("Enter");
+    await expect(notesPosition(page)).toBeEnabled();
+    await page.keyboard.press("Escape");
+    await expect(ownPanel(page)).toHaveCount(0);
+    await note(page, "first bell").focus();
+    await page.keyboard.type("so. ");
+    await expect(note(page, "first bell")).toContainText("Now: ");
+    await page.keyboard.press("Escape");
+    await expect(ownPanel(page)).toBeVisible();
+
+    // Chosen by hand it doesn't wait, and one that was put back stays away.
+    await placeNotes(page, "In margin");
+    await expect(ownPanel(page)).toHaveCount(0);
+  });
+
+test("the list goes with the notes that are hidden, and comes back to its place with them", async ({
   page,
 }) => {
   await open(page);
-  await float(page).click();
-  await chooseInText(page, "Show margin notes");
-  await expect(panel(page)).toHaveCount(0);
-  await expect(float(page)).toHaveCount(0);
-  await chooseInText(page, "Show margin notes");
-  await expect(panel(page)).toHaveCount(0);
-  await expect(page.getByRole("article").getByRole("list", { name: /^Notes on/ })).toHaveCount(2);
+  await placeNotes(page, "Floating");
+  for (const [name, why] of [
+    ["Show margin notes", "The notes are hidden."],
+    ["Prose only", "Prose only hides the notes."],
+  ] as const) {
+    await chooseInText(page, name);
+    await expect(panel(page)).toHaveCount(0);
+    await textGear(page).press("Enter");
+    await expect(notesPosition(page)).toBeDisabled();
+    await expect(notesPosition(page)).toHaveValue("float");
+    await expect(notesPosition(page)).toHaveAccessibleDescription(why);
+    await page.keyboard.press("Escape");
+    await chooseInText(page, name);
+    await expect(panel(page).getByRole("listitem")).toHaveCount(3);
+    await expect(textGear(page)).toBeFocused();
+  }
 
-  // Another view has no margin, and the list doesn't stay over it.
-  await float(page).click();
+  // Another view has no margin, and the list doesn't stay over it. Text begins with one.
   await view(page, "Scenes").click();
   await expect(panel(page)).toHaveCount(0);
+  await view(page, "Text").click();
+  await expect(page.getByRole("article").getByRole("list", { name: /^Notes on/ })).toHaveCount(2);
+});
+
+test("the position is chosen behind the gear, and says where the notes are", async ({ page }) => {
+  await open(page);
+  const bar = page.getByRole("button", { name: "Find and Replace" }).locator("..");
+  await expect(bar.getByRole("button")).toHaveText(["Contents", "Find and Replace", ""]);
+
+  const line = page.getByText("Nobody hears chime 6.").first();
+  await line.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const top = async () => Math.round((await line.boundingBox())?.y ?? NaN);
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+  const before = await top();
+  await textGear(page).press("Enter");
+  const position = notesPosition(page);
+  await expect(position).toHaveValue("margin");
+  await position.focus();
+  for (const where of ["Dock left", "Dock right", "Floating"]) {
+    await position.selectOption(where);
+    // Each choice counts at once, and more can be tried.
+    await expect(position).toBeFocused();
+    await expect(page.locator("[data-inspector]")).toContainText("Which bell?");
+    await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThanOrEqual(2);
+  }
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(textGear(page)).toBeFocused();
+  await expect(textGear(page)).toHaveAccessibleDescription(/Margin notes: On, floating\./);
+
+  // The menu of the window does the same.
+  await chooseIn(asideOptions(panel(page)), "Dock left");
+  await expect(textGear(page)).toHaveAccessibleDescription(/Margin notes: On, dock left\./);
+
+  // A note of its own stays where it is.
+  await panel(page)
+    .getByRole("button", { name: /^Note 1 on/ })
+    .first()
+    .press("Enter");
+  await button(page, "Detach note on “first bell”").press("Enter");
+  const own = page.getByRole("region", { name: /^Margin note 1 on/ });
+  await placeNotes(page, "In margin");
+  await expect(panel(page)).toHaveCount(0);
+  await expect(own).toBeVisible();
+});
+
+test("without a note there is nothing to place, and the first one goes where they were", async ({
+  page,
+}) => {
+  await openScenes(page, example());
+  await view(page, "Text").click();
+  await textGear(page).press("Enter");
+  await expect(notesPosition(page)).toBeDisabled();
+  await expect(notesPosition(page)).toHaveAccessibleDescription("The text has no notes yet.");
+  await page.keyboard.press("Escape");
+
+  const text = page.getByRole("textbox", { name: "Main text of Ash", exact: true });
+  const add = async () => {
+    await text.press("ControlOrMeta+a");
+    await button(page, "+ Add note").press("Enter");
+  };
+  await text.click();
+  await page.keyboard.type("The clock");
+  await add();
+  await expect(note(page, "The clock")).toBeFocused();
+  await placeNotes(page, "Floating");
+  await expect(panel(page).getByRole("textbox")).toBeVisible();
+  await panel(page)
+    .getByRole("button", { name: /^Unlink/ })
+    .click();
+  await expect(panel(page)).toHaveCount(0);
+  await add();
+  await expect(panel(page).getByRole("textbox")).toBeFocused();
+  await page.keyboard.type("Which?");
+  await expect(note(page, "The clock")).toHaveText("Which?");
 });

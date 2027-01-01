@@ -16,6 +16,7 @@ import {
 import { expectCan } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { view } from "./skins.ts";
+import { chooseInText, placeNotes, textGear } from "./textOptions.ts";
 
 const FILLER = Array.from({ length: 14 }, (_, i) => `<p>Nobody hears chime ${i}.</p>`).join("");
 const TEXT = `<p>The first bell rings.</p>${FILLER}<p>The last bell rings.</p>`;
@@ -52,7 +53,6 @@ const field = (page: Page, passage: string) =>
   page.getByRole("textbox", { name: `Note on “${passage}”`, exact: true });
 const mainText = (page: Page, scene = "Ash") =>
   page.getByRole("textbox", { name: `Main text of ${scene}`, exact: true });
-const float = (page: Page) => button(page, "Float margin notes");
 const row = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
 
 async function open(page: Page) {
@@ -97,7 +97,7 @@ test("a note and the list dock with the keys, and the text stays where it is", a
   await expectAccessible(page);
 
   // The list beside it, in the other dock.
-  await float(page).press("Enter");
+  await placeNotes(page, "Floating");
   await chooseIn(asideOptions(panel(page)), "Dock left", "click");
   await expect(own(page)).toBeVisible();
   await expect(panel(page).getByRole("listitem")).toHaveCount(4);
@@ -112,7 +112,7 @@ test("a note and the list dock with the keys, and the text stays where it is", a
   await toMargin(own(page));
   await expect(closed(page, 3)).toBeFocused();
   await toMargin(panel(page));
-  await expect(float(page)).toBeFocused();
+  await expect(textGear(page)).toBeFocused();
   await expect(field(page, "first bell")).toBeVisible();
   await expect(closed(page, 3)).toContainText("Louder");
 });
@@ -166,7 +166,7 @@ test("the list that is kept has the notes that Text had, and can be written in",
   page,
 }) => {
   await open(page);
-  await float(page).press("Enter");
+  await placeNotes(page, "Floating");
   await chooseIn(asideOptions(panel(page)), "Keep across tabs");
   await view(page, "Ideas").click();
   await expect(panel(page).getByRole("heading", { level: 3 })).toHaveText(["Ash", "Rose"]);
@@ -183,7 +183,7 @@ test("the list that is kept has the notes that Text had, and can be written in",
   await expect(panel(page)).toContainText("This one");
   await expect(panel(page).getByRole("listitem")).toHaveCount(4);
   await expect(page.getByRole("article").getByRole("list", { name: /^Notes on/ })).toHaveCount(0);
-  await button(page, "Return notes to margin").click();
+  await placeNotes(page, "In margin");
   await expect(panel(page)).toHaveCount(0);
   await expect(closed(page, 2)).toContainText("This one");
 });
@@ -191,7 +191,7 @@ test("the list that is kept has the notes that Text had, and can be written in",
 test("the list follows the selected scene, and stays with it when that ends", async ({ page }) => {
   await open(page);
   await mainText(page).click();
-  await float(page).press("Enter");
+  await placeNotes(page, "Floating");
   const options = asideOptions(panel(page));
   await chooseIn(options, "Keep across tabs");
   await chooseIn(options, "Follow selection");
@@ -204,7 +204,11 @@ test("the list follows the selected scene, and stays with it when that ends", as
   await mainText(page, "Rose").click();
   await expect(panel(page).getByRole("listitem")).toContainText(["The same bell again"]);
   await expect(mainText(page, "Rose")).toBeFocused();
+  // Also when it is selected while the notes are hidden.
+  await chooseInText(page, "Show margin notes");
+  await expect(panel(page)).toHaveCount(0);
   await mainText(page, "Snow").click();
+  await chooseInText(page, "Show margin notes");
   await expect(panel(page)).toContainText("No notes on this scene.");
 
   await view(page, "Scenes").click();
@@ -245,7 +249,7 @@ test.describe("with a finger", () => {
     page,
   }) => {
     await open(page);
-    await float(page).tap();
+    await placeNotes(page, "Floating", "tap");
     await closed(page, 3).tap();
     await button(page, "Detach note on “last bell”").tap();
     await chooseIn(asideOptions(own(page)), "Dock right", "tap");

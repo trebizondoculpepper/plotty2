@@ -15,6 +15,7 @@ import { example } from "./scenes.ts";
 import { openTag } from "./tagType.ts";
 import { addTag } from "../src/model/tags.ts";
 import { done } from "../src/testing/done.ts";
+import { placeNotes } from "./textOptions.ts";
 
 /** Stands in everything that the author of this story wrote. Nothing in Plotty has it. */
 const SECRET = "Zebrine";
@@ -577,12 +578,12 @@ test("letting the margin notes float, or one alone, is one use each time, and pu
     .click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.getByRole("button", { name: "+ Add note" }).press("Enter");
-  const float = page.getByRole("button", { name: "Float margin notes" });
-  await float.press("Enter");
+  // Another place is the same use.
+  await placeNotes(page, "Floating");
+  await placeNotes(page, "Dock left");
   await toMargin(page);
-  await float.click();
-  await page.keyboard.press("Escape");
-  await expect(float).toBeFocused();
+  await placeNotes(page, "Dock right");
+  await placeNotes(page, "In margin");
 
   // One note alone is another use. Going to its window again is none.
   const closed = page.getByRole("button", { name: /^Note 1 on/ });

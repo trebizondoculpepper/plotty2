@@ -244,7 +244,7 @@ test("whoever knows Text already hears of the notes in its margin once", async (
   await expect(message(page)).toContainText("This is a note on the words with the same number.");
   await expectAccessible(page);
   await inTour(page, "Dismiss").click();
-  await expect(message(page)).toContainText("“Float margin notes” takes all of these notes");
+  await expect(message(page)).toContainText("The gear opens where these notes are");
   await expectAccessible(page);
   await inTour(page, "Dismiss").click();
   await expectAutosaved(page);

@@ -6,6 +6,7 @@ import {
   type Inspector,
   type Inspectors,
   type NoteChoice,
+  type Side,
 } from "./inspectors.ts";
 
 /** Opens the window of a note, which floats at first, or gives the focus to the one that it has. */
@@ -22,17 +23,44 @@ export function detachNote(
   return now.map((each) => (isOwn(each) ? focused(each, now, from) : each));
 }
 
-/** Opens the list of all notes, which floats at first. `note` is the one that is open. */
-export function openNotes(
+/** Where the list of notes can be, besides the margin. */
+export type NotesPlace = Side | "float";
+
+/** Where a list of notes is. */
+export const placeOfNotes = ({ floats, side }: Inspector): NotesPlace => (floats ? "float" : side);
+
+/**
+ * Puts the list of notes there, and opens it when they are in the margin. `note` is the one that is
+ * open then. It leaves the focus to where the author chose the place.
+ */
+export function placeNotes(
   all: Inspectors,
   story: Story,
+  place: NotesPlace,
   note: NoteChoice | null,
-  from: Element | null,
 ): Inspectors {
-  const now = all.some(({ kind }) => kind === "notes")
-    ? all
-    : add(all, story, { kind: "notes", id: null, follows: false }, { floats: true });
-  return now.map((each) => (each.kind === "notes" ? { ...focused(each, now, from), note } : each));
+  const isOpen = all.some(({ kind }) => kind === "notes");
+  const now = isOpen ? all : add(all, story, { kind: "notes", id: null, follows: false }, {});
+  return now.map((each) =>
+    each.kind === "notes"
+      ? {
+          ...each,
+          isCollapsed: false,
+          floats: place === "float",
+          side: place === "float" ? each.side : place,
+          used: nextUse(all),
+          ...(!isOpen && { note }),
+        }
+      : each,
+  );
+}
+
+/** Opens a list again that was put aside, as it was, apart from the note that is open now. */
+export function putBack(all: Inspectors, list: Inspector, note: NoteChoice | null): Inspectors {
+  if (all.some(({ kind }) => kind === "notes")) return all;
+  const key = Math.max(0, ...all.map((each) => each.key)) + 1;
+  const used = nextUse(all);
+  return [...all, { ...list, key, used, note, isComing: true, focusCount: 0, from: null }];
 }
 
 const focused = (one: Inspector, all: Inspectors, from: Element | null): Inspector => ({

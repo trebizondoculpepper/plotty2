@@ -1,0 +1,21 @@
+.position {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.position:has(:disabled) {
+  color: var(--text-quiet);
+}
+
+.position select {
+  min-height: 36px;
+}
+
+.about {
+  margin: 8px 0 0;
+  color: var(--text-quiet);
+}

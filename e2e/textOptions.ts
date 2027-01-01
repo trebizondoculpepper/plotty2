@@ -10,8 +10,24 @@ export const textOptions = (page: Page) =>
 
 /** Turns one of the switches behind the gear round. */
 export async function chooseInText(page: Page, name: string): Promise<void> {
-  await textGear(page).click();
+  // With a click it would have to be in sight, and the bar goes after scrolling down.
+  await textGear(page).press("Enter");
   await textOptions(page).getByRole("switch", { name, exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(textOptions(page)).toHaveCount(0);
+}
+
+/** The choice where the notes are, in what the gear opens. */
+export const notesPosition = (page: Page) =>
+  textOptions(page).getByRole("combobox", { name: "Position of margin notes", exact: true });
+
+/** Puts all notes somewhere, such as "Floating" or "In margin", with the keys or a finger. */
+export async function placeNotes(page: Page, where: string, how?: "tap"): Promise<void> {
+  // The bar is out of sight after scrolling down, where only the keys reach it.
+  await (how ? textGear(page).tap() : textGear(page).press("Enter"));
+  await notesPosition(page).selectOption(where);
+  const close = textOptions(page).getByRole("button", { name: /^Close/ });
+  await (how ? close.tap() : page.keyboard.press("Escape"));
+  await expect(textOptions(page)).toHaveCount(0);
+  await expect(textGear(page)).toBeFocused();
 }

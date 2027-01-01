@@ -2,6 +2,7 @@ import { createContext } from "react";
 import type { PassageNote } from "../model/passages.ts";
 import type { Scene } from "../model/story.ts";
 import type { Inspector, NoteChoice } from "../state/inspectors.ts";
+import type { NotesPlace } from "../state/noteWindows.ts";
 
 /** What Text does for the windows of its notes while it is open. */
 export interface OpenText {
@@ -11,7 +12,7 @@ export interface OpenText {
   readonly reattach: (scene: Scene, id: string) => string | null;
   /** Puts a note back with `close`, and gives the focus to its button. */
   readonly takeBack: (scene: Scene, note: PassageNote, close: () => void) => void;
-  /** Puts all of them back with `close`, and gives the focus to what takes them out. */
+  /** Puts all of them back with `close`, and gives the focus to the gear, where they are taken out. */
   readonly takeAllBack: (close: () => void) => void;
   /** A note is gone that was written in. Gets the words for it. */
   readonly onGone: (scene: string, words: string) => void;
@@ -41,14 +42,19 @@ export interface TextNotes {
   /** Takes a note out of the margin. Null without room for a window. */
   readonly onDetach: ((id: string) => void) | null;
   readonly onFocus: (id: string) => void;
-  /** Takes all of them out, with this one open. */
-  readonly onList: (note: NoteChoice | null) => void;
+  /** Puts all of them there as a list, with this one open if they were in the margin. */
+  readonly onPlace: (place: NotesPlace, note: NoteChoice | null) => void;
   /** Opens a note in the list, or closes the one that is open there. */
   readonly onChoose: (note: NoteChoice | null, scene: string | null) => void;
-  /** Puts those back that aren't kept in every view. */
+  /** Puts those back that aren't kept in every view, and the list aside. */
   readonly onReturnAll: () => void;
   /** Lets go of the list, also when it is kept. */
   readonly onEndList: () => void;
+  /** The list that waits until it can show again. The place that the author chose still counts. */
+  readonly aside: Inspector | null;
+  readonly onPutAside: () => void;
+  /** Brings it back, with this note open. */
+  readonly onPutBack: (note: NoteChoice | null) => void;
   readonly onListed: (listed: Listed) => void;
   readonly wanted: WantedPassage | null;
   readonly onWent: () => void;
@@ -64,10 +70,13 @@ export const TextNotesContext = createContext<TextNotes>({
   isDetached: () => false,
   onDetach: null,
   onFocus: nothing,
-  onList: nothing,
+  onPlace: nothing,
   onChoose: nothing,
   onReturnAll: nothing,
   onEndList: nothing,
+  aside: null,
+  onPutAside: nothing,
+  onPutBack: nothing,
   onListed: nothing,
   wanted: null,
   onWent: nothing,

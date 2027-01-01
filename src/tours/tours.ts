@@ -211,9 +211,9 @@ export const TOURS: readonly Tour[] = [
       },
       {
         id: "place-margin-notes",
-        target: "[data-floats]",
+        target: "[data-places-notes='true'] button",
         words:
-          "“Float margin notes” takes all of these notes into one list, and “Detach note” in an open note takes out that one alone. “⋮” in its window docks it beside the page, keeps it across tabs, or puts it back in the margin.",
+          "The gear opens where these notes are: beside their passages, or all in one list that floats or docks. “Detach note” in an open note takes out that one alone, and “⋮” in its window moves it.",
       },
       {
         id: "find-and-replace",

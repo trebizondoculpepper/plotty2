@@ -3,12 +3,16 @@ import type { PassageNote } from "../model/passages.ts";
 import type { Scene } from "../model/story.ts";
 import { count } from "../reports/reports.ts";
 import type { Inspector } from "../state/inspectors.ts";
-import { atRest } from "../state/noteWindows.ts";
+import type { Story } from "../model/story.ts";
+import { originOf } from "../state/history.ts";
 import type { Listed, OpenText, TextNotes, WantedPassage } from "./textNotes.ts";
 import { useDockRoom } from "./useDockRoom.ts";
 import type { useInspectors } from "./useInspectors.ts";
 
 interface TextNotesParts {
+  readonly story: Story;
+  /** Whether Text is open. */
+  readonly isReading: boolean;
   readonly inspectors: ReturnType<typeof useInspectors>;
   /** Opens Text at a scene. */
   readonly onText: (scene: string) => void;
@@ -28,7 +32,8 @@ export interface NoteWindowActions {
 }
 
 /** What connects Text with the windows of its notes, which can outlive it. */
-export function useTextNotes({ inspectors, onText, onClose, onGone }: TextNotesParts) {
+export function useTextNotes(parts: TextNotesParts) {
+  const { story, isReading, inspectors, onText, onClose, onGone } = parts;
   const text = useRef<OpenText | null>(null);
   const [listBody, setListBody] = useState<HTMLElement | null>(null);
   const [listed, setListed] = useState<Listed>({ scenes: [], hasPrecis: true });
@@ -36,6 +41,11 @@ export function useTextNotes({ inspectors, onText, onClose, onGone }: TextNotesP
   const hasRoom = useDockRoom() > 0;
   const { open } = inspectors;
   const list = open.find(({ kind }) => kind === "notes") ?? null;
+
+  /** The list that can't show now. */
+  const [aside, setAside] = useState<Inspector | null>(null);
+  // Like the list itself, it ends with Text, unless the author keeps it, and with the story.
+  if (aside && ((!isReading && !aside.isKept) || aside.origin !== originOf(story))) setAside(null);
 
   const connect = useCallback((opened: OpenText) => {
     text.current = opened;
@@ -55,13 +65,31 @@ export function useTextNotes({ inspectors, onText, onClose, onGone }: TextNotesP
         }
       : null,
     onFocus: (id) => inspectors.detachNote(id),
-    onList(note) {
-      inspectors.openNotes(atRest(note));
-      count("notes.float");
+    onPlace(place, note) {
+      setAside(null);
+      inspectors.placeNotes(place, note);
+      if (!list) count("notes.float");
     },
     onChoose: inspectors.chooseNote,
-    onReturnAll: inspectors.returnNotes,
-    onEndList: () => list && inspectors.close(list),
+    onReturnAll() {
+      if (list && !list.isKept) setAside(list);
+      inspectors.returnNotes();
+    },
+    onEndList() {
+      setAside(null);
+      if (list) inspectors.close(list);
+    },
+    aside,
+    onPutAside() {
+      if (!list) return;
+      setAside(list);
+      inspectors.close(list);
+    },
+    onPutBack(note) {
+      if (!aside) return;
+      setAside(null);
+      inspectors.putNotesBack(aside, note);
+    },
     onListed: (next) =>
       setListed((now) =>
         now.hasPrecis === next.hasPrecis && now.scenes.join() === next.scenes.join() ? now : next,

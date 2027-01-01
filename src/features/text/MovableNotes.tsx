@@ -17,16 +17,17 @@ export function MovableNotes({ scene, isFloating, children }: MovableNotesProps)
   const [host] = useState(() => document.createElement("div"));
   const focused = useRef<EventTarget | null>(null);
 
-  /** The list can be gone from the page by now, and the focus with it. */
-  function onMoved() {
+  /** Moves them. What has the focus loses it by that, or with a list that is gone by now. */
+  function move(run: () => void) {
     const had = focused.current;
+    run();
     if (had instanceof HTMLElement && had.isConnected && document.activeElement === document.body)
       had.focus({ preventScroll: true });
   }
 
   return (
     <>
-      <Place host={host} scene={scene} isFloating={isFloating} onMoved={onMoved} />
+      <Place host={host} scene={scene} isFloating={isFloating} move={move} />
       {createPortal(
         // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it only notices the focus
         <div
@@ -47,19 +48,18 @@ export function MovableNotes({ scene, isFloating, children }: MovableNotesProps)
 
 interface PlaceProps extends Omit<MovableNotesProps, "children"> {
   readonly host: HTMLElement;
-  readonly onMoved: () => void;
+  readonly move: (run: () => void) => void;
 }
 
 /** Comes before the notes, so that they are on the page when they measure themselves. */
-function Place({ host, scene, isFloating, onMoved }: PlaceProps) {
+function Place({ host, scene, isFloating, move }: PlaceProps) {
   const inText = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const place = isFloating
       ? document.querySelector(`[data-notes-of="${CSS.escape(scene)}"]`)
       : inText.current;
     if (!place || host.parentElement === place) return;
-    place.append(host);
-    onMoved();
+    move(() => place.append(host));
   });
   return <div ref={inText} />;
 }

@@ -54,7 +54,7 @@ import { focusNote } from "../../windows/focusNote.ts";
 import { MarginNotes, type MarginNotesProps } from "../../windows/MarginNotes.tsx";
 import { TextNotesContext, type OpenText } from "../../windows/textNotes.ts";
 import { useAtRest } from "../../windows/useAtRest.ts";
-import { atRest } from "../../state/noteWindows.ts";
+import { atRest, placeOfNotes, type NotesPlace } from "../../state/noteWindows.ts";
 import { MovableNotes } from "./MovableNotes.tsx";
 import styles from "./Text.module.css";
 import { TextSettings } from "./TextSettings.tsx";
@@ -222,8 +222,7 @@ export function Text(props: ViewProps) {
         .filter((scene) => shownNotes(notesOn(story, scene), look).length > 0),
     [chapters, noted, story, look],
   );
-  const hasMargin = isBeside && withNotes.length > 0;
-  const floatButton = useRef<HTMLButtonElement>(null);
+  const gear = useRef<HTMLButtonElement>(null);
   const afterFloating = useAfterClosing(isOut);
 
   /** Puts all notes back into the margin. */
@@ -231,18 +230,46 @@ export function Text(props: ViewProps) {
     settle();
     // What gets the focus is in it.
     showBar();
-    afterFloating(() =>
-      (floatButton.current ?? contentsButton.current)?.focus({ preventScroll: true }),
-    );
+    afterFloating(() => gear.current?.focus({ preventScroll: true }));
     close();
   }
 
-  // Without a note to show they are back where they belong, and stay there.
-  const isPointless = isOut && (!look.hasNotes || (isWhole && withNotes.length === 0));
-  const endList = useEffectEvent(outside.onEndList);
+  // Without a note to show the list goes, and comes back to its place with them.
+  const { aside } = outside;
+  const shows = (one: typeof list) =>
+    one !== null && look.hasNotes && (one.id !== null || withNotes.length > 0);
+  const isPointless = isOut && !shows(list);
+  const putAside = useEffectEvent(outside.onPutAside);
   useEffect(() => {
-    if (isPointless) endList();
+    if (isPointless) putAside();
   }, [isPointless]);
+  // A list that is collapsed, or has one scene, can't show each note. It waits for the open one.
+  const wouldHide = note !== null && aside !== null && (aside.isCollapsed || aside.id !== null);
+  const isDue = hasRoom && !isOut && shows(aside) && !wouldHide;
+  const putBack = useEffectEvent(() => {
+    settle();
+    outside.onPutBack(atRest(note));
+  });
+  useEffect(() => {
+    if (isDue) putBack();
+  }, [isDue]);
+
+  const whyNot = look.isProseOnly
+    ? "Prose only hides the notes."
+    : !look.hasNotes
+      ? "The notes are hidden."
+      : !hasRoom
+        ? "This window is too small for it."
+        : !isOut && withNotes.length === 0
+          ? "The text has no notes yet."
+          : null;
+  const position = list ?? aside;
+
+  function placeNotes(place: NotesPlace | "margin") {
+    settle();
+    if (place === "margin") outside.onEndList();
+    else outside.onPlace(place, atRest(note));
+  }
 
   // The list goes on with these in the other views.
   const tellListed = useEffectEvent(() =>
@@ -362,32 +389,19 @@ export function Text(props: ViewProps) {
         >
           Find and Replace
         </button>
-        {((hasMargin && hasRoom) || isOut) && (
-          <button
-            ref={floatButton}
-            type="button"
-            data-floats
-            onClick={() => {
-              if (isOut) {
-                returnNotes(outside.onEndList);
-                return;
-              }
-              settle();
-              outside.onList(note);
-            }}
-          >
-            {isOut ? "Return notes to margin" : "Float margin notes"}
-          </button>
-        )}
         <span>Total {count(words, "word")}</span>
         {unplaced > 0 && (
           <span className={styles.outside}>
             {count(unplaced, "unplaced scene")} {unplaced === 1 ? "isn’t" : "aren’t"} part of it
           </span>
         )}
-        <div className={styles.gear}>
+        <div className={styles.gear} data-places-notes={withNotes.length > 0}>
           <TextSettings
+            gear={gear}
             choices={choices}
+            position={position ? placeOfNotes(position) : "margin"}
+            whyNot={whyNot}
+            onPosition={placeNotes}
             many={divisionOf(story).many}
             onTurn={() => setNote(null)}
           />
@@ -476,7 +490,7 @@ export function Text(props: ViewProps) {
             <article
               aria-label="The story"
               data-part="paper"
-              data-margin={hasMargin && !isOut}
+              data-margin={isBeside && withNotes.length > 0 && !isOut}
               data-prose-only={look.isProseOnly}
               className={styles.book}
             >

@@ -43,7 +43,9 @@ import {
   chooseNote,
   detachNote,
   followScene,
-  openNotes,
+  placeNotes,
+  putBack,
+  type NotesPlace,
   showAllNotes,
 } from "../state/noteWindows.ts";
 import {
@@ -293,11 +295,16 @@ export function useInspectors(
       const from = document.activeElement;
       setKept((now) => detachNote(now, story, id, from));
     },
-    /** Takes all of them out of it, as a list with this one open. */
-    openNotes(note: NoteChoice | null) {
-      const from = document.activeElement;
-      setKept((now) => openNotes(now, story, note, from));
-    },
+    /** Puts all of them there as a list, with this one open if they were in the margin. */
+    placeNotes: (place: NotesPlace, note: NoteChoice | null) =>
+      setKept((now) => placeNotes(now, story, place, note)),
+    /** Opens that list again as it was. */
+    putNotesBack: (list: Inspector, note: NoteChoice | null) =>
+      setKept((now) => {
+        const back = putBack(now, list, note);
+        // Another scene can have been selected meanwhile.
+        return current === null ? back : followScene(back, current);
+      }),
     /** Opens a note in that list, or closes the one that is open. */
     chooseNote: (note: NoteChoice | null, scene: string | null) =>
       setKept((now) => chooseNote(now, note, scene)),

@@ -15,7 +15,7 @@ import { chooseInMenu, expectCan } from "./open.ts";
 import { books, showMyStories, trash } from "./myStories.ts";
 import { openScenes } from "./scenes.ts";
 import { choose, colorful, throughScreens, view } from "./skins.ts";
-import { chooseInText } from "./textOptions.ts";
+import { chooseInText, placeNotes } from "./textOptions.ts";
 import { chooseLayout, chooseOption, chooseSize } from "./wheelBar.ts";
 
 // The rule is in doc/spec/common-rules.md, "Settings and views".
@@ -41,14 +41,14 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     "the margin notes as a floating list and one in its own window, and back",
     async (page) => {
       await view(page, "Text").click();
-      await button(page, "Float margin notes").click();
+      await placeNotes(page, "Floating");
       await toMargin(page);
       await page.getByRole("button", { name: /^Note 1 on/ }).click();
       await button(page, "Detach note on “e”").click();
       await toMargin(page);
       // The list of a scene in a dock, in every view.
       await page.evaluate(() => window.scrollTo(0, 0));
-      await button(page, "Float margin notes").press("Enter");
+      await placeNotes(page, "Floating");
       for (const option of ["Dock left", "Keep across tabs", "Follow selection"])
         await chooseIn(asideOptions(page), option);
       await view(page, "Scenes").click();

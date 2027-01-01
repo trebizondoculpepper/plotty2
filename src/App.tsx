@@ -677,6 +677,8 @@ export function App({ views, opened }: AppProps) {
   const reading = views.find(({ isReading }) => isReading)?.id ?? openId;
 
   const textNotes = useTextNotes({
+    story,
+    isReading: open?.isReading ?? false,
     inspectors,
     onText(id) {
       goToScene(id);

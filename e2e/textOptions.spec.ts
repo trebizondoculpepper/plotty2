@@ -74,7 +74,7 @@ async function open(page: Page, width = 1300) {
 test("the précis and the notes go and come back, each by itself", async ({ page }) => {
   await open(page);
   await expect(textGear(page)).toHaveAccessibleDescription(
-    "Précis: On. Margin notes: On. Prose only: Off",
+    "Précis: On. Margin notes: On, in margin. Prose only: Off",
   );
   await chooseInText(page, "Show précis");
   await expect(precis(page)).toHaveCount(0);

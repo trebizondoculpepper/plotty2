@@ -10,7 +10,7 @@ import { toMargin } from "./inspector.ts";
 import { chooseInMenu } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { view } from "./skins.ts";
-import { chooseInText } from "./textOptions.ts";
+import { chooseInText, placeNotes } from "./textOptions.ts";
 
 const FILLER = Array.from({ length: 14 }, (_, i) => `<p>Nobody hears chime ${i}.</p>`).join("");
 const TEXT = `<p>The first bell rings.</p>${FILLER}<p>The last bell rings.</p>`;
@@ -104,7 +104,7 @@ test("several notes have windows, also from the floating list, where they return
   page,
 }) => {
   await open(page);
-  await button(page, "Float margin notes").click();
+  await placeNotes(page, "Floating");
   await detach(page, 1, "first bell");
   await detach(page, 2, "last bell");
   await expect(windowOf(page, 1, "first bell")).toBeVisible();

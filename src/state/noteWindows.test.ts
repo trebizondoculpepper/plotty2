@@ -9,7 +9,9 @@ import {
   chooseNote,
   detachNote,
   followScene,
-  openNotes,
+  placeNotes,
+  placeOfNotes,
+  putBack,
   showAllNotes,
 } from "./noteWindows.ts";
 import { inspectAlone, onlyOne } from "./singleInspector.ts";
@@ -57,7 +59,7 @@ test("a note has one window, which floats at first and takes the focus each time
 
 test("the list follows the selected scene, and a single note never does", () => {
   const { story, ash, snow, note } = begin();
-  const open = openNotes(detachNote([], story, note, null), story, null, null);
+  const open = placeNotes(detachNote([], story, note, null), story, "float", null);
   expect(followScene(open, snow)).toBe(open);
   const list = open[1].key;
   const following = followScene(change(open, list, { follows: true }), ash);
@@ -73,7 +75,7 @@ test("a note that is asked for shows in the list, whichever scene that has", () 
   const { story, ash, snow, note } = begin();
   const choice = { id: note, why: "highlight" } as const;
   expect(chooseNote([], choice, ash)).toEqual([]);
-  const open = openNotes([], story, null, null);
+  const open = placeNotes([], story, "float", null);
   const at = (follows: boolean) =>
     change(open, open[0].key, { follows, id: snow, isCollapsed: true });
   expect(chooseNote(at(true), choice, ash)).toMatchObject([
@@ -89,7 +91,7 @@ test("a note that is asked for shows in the list, whichever scene that has", () 
 
 test("another view puts back what isn’t kept, and a scene that is gone leaves all notes", () => {
   const { story, ash, note } = begin();
-  const both = openNotes(detachNote([], story, note, null), story, null, null);
+  const both = placeNotes(detachNote([], story, note, null), story, "float", null);
   const shown = both.map((each) => ({ ...each, isComing: false, views: ["text"] }));
   expect(backInMargin(shown, story, "text")).toBe(shown);
   expect(backInMargin(shown, story, "wheel")).toEqual([]);
@@ -102,7 +104,7 @@ test("another view puts back what isn’t kept, and a scene that is gone leaves 
 
 test("they don’t count as the one Inspector", () => {
   const { story, ash, note } = begin();
-  const notes = openNotes(detachNote([], story, note, null), story, null, null);
+  const notes = placeNotes(detachNote([], story, note, null), story, "float", null);
   const all = inspectAlone(
     inspect(notes, story, "scene", ash, { from: null }),
     story,
@@ -116,7 +118,7 @@ test("they don’t count as the one Inspector", () => {
 
 test("a list of one scene, and windows with figures, go with what they are about", () => {
   const { story, ash, snow } = begin();
-  const opened = openNotes([], story, null, null);
+  const opened = placeNotes([], story, "float", null);
   const ofAsh = change(opened, opened[0].key, { id: ash });
   const withFigures = [ash, snow].reduce(
     (all, id) => inspect(all, story, "scene-info", id, { from: null }),
@@ -128,4 +130,28 @@ test("a list of one scene, and windows with figures, go with what they are about
   expect(left).toContainEqual(["notes", null]);
   expect(left).toContainEqual(["scene-info", snow]);
   expect(left).not.toContainEqual(["scene-info", ash]);
+});
+
+test("the list goes to the place that is chosen, and comes back there after it was put aside", () => {
+  const { story, note } = begin();
+  const choice = { id: note, why: "passage" } as const;
+  const [floating] = placeNotes([], story, "float", choice);
+  expect(floating).toMatchObject({ kind: "notes", id: null, note: choice, focusCount: 0 });
+  expect(placeOfNotes(floating)).toBe("float");
+  const collapsed = change([floating], floating.key, { isCollapsed: true });
+  const [docked] = placeNotes(collapsed, story, "left", null);
+  // Another place leaves the note open.
+  expect(docked).toMatchObject({ key: floating.key, note: choice, isCollapsed: false });
+  expect(placeOfNotes(docked)).toBe("left");
+
+  const others = detachNote([], story, note, null);
+  const back = putBack(others, { ...docked, isKept: true }, null);
+  expect(look(back)).toEqual([
+    ["note", note],
+    ["notes", null],
+  ]);
+  expect(back[1]).toMatchObject({ isKept: true, floats: false, side: "left", note: null });
+  expect(new Set(back.map(({ key }) => key)).size).toBe(2);
+  // There is never more than one.
+  expect(putBack(back, docked, null)).toBe(back);
 });
