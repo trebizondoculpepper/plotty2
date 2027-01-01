@@ -138,8 +138,15 @@ test("a file can be loaded from the screen, and a bad one leaves it open", async
   await message(page, "The file wasn’t opened").getByText("OK").click();
   await expect(screen(page)).toBeVisible();
   await load(path);
+  // Cancelling the question leads back to the screen.
+  const asked = page.getByRole("dialog", { name: "“Mine” is already in My Stories" });
+  await asked.getByRole("button", { name: "Cancel" }).click();
+  await expect(asked).toHaveCount(0);
+  await expect(screen(page)).toBeVisible();
+  await load(path);
+  await asked.getByRole("button", { name: "Upload" }).click();
   await expect(screen(page)).toHaveCount(0);
-  await expectTitle(page, "Mine");
+  await expectTitle(page, "Mine (2)");
 });
 
 test("cancelling the screen gives up a file that hasn’t opened yet", async ({ page }) => {

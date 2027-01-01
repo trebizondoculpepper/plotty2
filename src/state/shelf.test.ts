@@ -447,3 +447,44 @@ describe("replacing a story that isn’t open", () => {
     expect(await autosave.replaceStored(damaged, next, words)).toBe("damaged");
   });
 });
+
+describe("a safety copy of the story that is open", () => {
+  const safetyCopies = async () =>
+    (await lastVersions([])).filter(({ version }) => version === undefined);
+
+  test("has what is in the page, also when autosave keeps nothing", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    autosave.choosePlace("off");
+    const later = renameStory(autosave.storyNow(), "Later");
+    autosave.follow(later);
+    expect(await autosave.keepBefore(ash)).toBe("done");
+    expect((await readCopies()).find(({ id }) => id === ash)?.title).toBe("Ash");
+    const kept = await new Promise<readonly unknown[]>((resolve) => {
+      const request = indexedDB.open("plotty-versions");
+      request.addEventListener("success", () => {
+        const rows = request.result.transaction("versions").objectStore("versions").getAll();
+        rows.addEventListener("success", () => resolve(rows.result));
+      });
+    });
+    expect(kept).toMatchObject([{ story: ash, title: "Later", file: writeStory(later) }]);
+  });
+
+  test("isn’t made when another tab has gone on with the story, or the browser refuses", async () => {
+    const { autosave, ash } = await two();
+    await openCopy(autosave, ash);
+    await pass();
+    const spy = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    expect(await autosave.keepBefore(ash)).toBe("no safety copy");
+    spy.mockRestore();
+    const there = (await readCopies()).find(({ id }) => id === ash);
+    if (!there) throw new Error("It is gone");
+    await keepCopy({ ...there, writer: "other", mark: "later" }, there.mark);
+    expect(await autosave.keepBefore(ash)).toBe("changed");
+    expect(await autosave.keepBefore("another")).toBe("changed");
+    expect(await safetyCopies()).toEqual([]);
+  });
+});

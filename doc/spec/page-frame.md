@@ -146,14 +146,27 @@ If nothing changed since the story was last downloaded or loaded, it first asks.
 
 Reads a story file, adds it to [My Stories](#open-story) as another story, and opens it. "Upload story" is in the [menu](#menu), in the [search](finding.md#commands) and on the [New story screen](starting-a-story.md#the-new-story-screen). **Nothing is sent anywhere.** The file stays as it is, and the story is then in this browser. The New story screen says so.
 
-- **It never takes the place of a story,** whatever its title is and wherever the file came from. The same file can be chosen twice, and is two stories then. My Stories [tells them apart](#open-story). Putting a file in the place of a story comes with [#807](https://github.com/trebizondoculpepper/plotty2/issues/807).
+- **It never takes the place of a story,** whatever its title is and wherever the file came from. The same file can be chosen twice, and is two stories then, if the author wants both. My Stories [tells them apart](#open-story). Only the author can [put it in the place of one](#when-the-title-is-there-already).
 - **The file is checked first.** One that isn't a story, such as a Markdown export, or that holds more than definitions, gives a message and changes nothing. One with mistakes opens, and a message has them in its details. Both are in [Story file](story-file.md#loading).
 - **Then the story that is open is made safe,** as before [opening another one](#open-story), with the same questions when that isn't possible.
 - **Undo never leads back** to the story that was open before. That one has its own copy and its own steps.
 - "“Cinder” was added to My Stories and is open." is said once the browser has it. When autosave keeps no copies there, or the browser refuses, it only says "“Cinder” is open."
 - If the file has no title, the title is the file's name without its ending.
 - All chapters are shown.
-- The story counts as saved in a file until it is changed.
+- The story counts as saved in a file until it is changed. One that got another title for its number doesn't.
+
+#### When the title is there already
+
+When a story in My Stories has the title of the file, Plotty asks: "“Cinder” is already in My Stories". Capitals and spaces at the ends make no difference. The same title is no proof that it is the same story, so it asks also when the two are alike. Each story with that title is there with the time of its last change, and "open now" for the one that is open.
+
+- **"Keep both" is chosen at first.** The file is added as another story, with the first number that is free: "Cinder (2)", and then "Cinder (3)". One that ends with a number goes on from it. The title is shown before anything happens, and the file and the other stories stay as they are. Once the browser has it, a notice says "Added as “Cinder (2)”, because “Cinder” is already in My Stories."
+- **"Save as a new version"** puts the file in the place of that story, which stays the same book with its versions, its steps and its colour. With several of that title, the author chooses which. Without that "Upload" only says "Choose first which story it belongs to."
+  - **First a copy of how the story is now is kept and read back.** If the browser refuses that, nothing is replaced.
+  - **It is one step, and Undo brings back what was there before.** The story is then open, and the new state is saved as with ["Save story"](#save-story). "“Cinder” is as in the file now, as a new version. Undo brings back what was there before."
+  - **When something else changed the story in the meantime,** such as another tab, nothing is replaced. Another tab that has it open goes on with [a story of its own](#autosave).
+  - A file of which not everything can be read can't be a new version.
+- **When nothing was replaced, the question stays,** and says why: "Nothing was replaced. It changed in the meantime, for example in another tab." "Upload" tries again, with the story as it is by then.
+- **"Cancel" and `Escape` change nothing.** What was begun and isn't in the story yet is asked about after the choice, and "Cancel" there leads back to it.
 
 ### Export Markdown
 

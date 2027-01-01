@@ -910,3 +910,28 @@ The [plan](https://github.com/trebizondoculpepper/plotty2/issues/808#issuecommen
 | Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                             |
 
 The test is in [e2e/earlierStates.spec.ts](../../e2e/earlierStates.spec.ts).
+
+## A file whose title is there already
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/807#issuecomment-8279559988) is on the ticket.
+
+> Keep both. Save as a new version. Upload. Cancel.
+
+| Spoken intent           | Target                                                 | Path                                 | Spoken result                                                                                    | How it is shown                           |
+| ----------------------- | ------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| "Upload story"          | The dialog, called "“Cinder” is already in My Stories" | By itself, after the file was chosen | The title, and "Keep both", which has the focus, with the title that the story gets              | Test with keys                            |
+| "Save as a new version" | The radio button with this name                        | `↓`, a click or a tap                | The name, and that it is chosen                                                                  | Test with keys                            |
+| "The older one"         | A group of radio buttons, one for each story           | `Tab`, then the arrow keys           | Title, time of the change and state. Without a choice: "Choose first which story it belongs to." | Test                                      |
+| "Upload"                | The button with this name                              | `Tab` and `Return`                   | The notice says what happened. The focus is on "Menu" again                                      | Test with keys                            |
+| It can't be done        | An alert in the dialog                                 | By itself                            | "Nothing was replaced.", and why. The focus stays on "Upload"                                    | Test of a full browser and of another tab |
+| "Cancel"                | The button with this name, or `Escape`                 | `Tab` and `Return`, or `Escape`      | The dialog goes, and the focus is where it was                                                   | Test with `Escape`                        |
+
+| Criterion                                                        | Result     | Evidence                                                                  |
+| ---------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------- |
+| 1.4.10 Reflow                                                    | Pass       | The dialog with both groups was checked at 320 by 1000 pixels, with axe   |
+| 2.1.1 Keyboard                                                   | Pass       | Both choices were made with the keys alone                                |
+| 2.4.3 Focus order                                                | Pass       | It begins on the first choice, and goes back to "Menu"                    |
+| 4.1.3 Status messages                                            | Pass       | The missing choice is a status, the failure an alert, the result a notice |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                    |
+
+The tests are in [e2e/uploadConflict.spec.ts](../../e2e/uploadConflict.spec.ts).

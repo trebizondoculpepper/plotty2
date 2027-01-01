@@ -36,6 +36,7 @@ export const USES = [
   "settings.reminder",
   "version.save",
   "file.load",
+  "file.replace",
   "story.open-copy",
   "stories.rename",
   "export.markdown",

@@ -887,6 +887,23 @@ export class Autosave {
     return this.changeStored(copy, read.story, () => next, words);
   };
 
+  /**
+   * Keeps a safety copy of the story that is open, before another takes its place as a step of Undo.
+   * `id` is what the author decided about. It isn't open any more once another tab has gone on with it.
+   */
+  readonly keepBefore = async (id: string): Promise<"done" | "changed" | "no safety copy"> => {
+    await this.secure();
+    const { story, own, history } = this;
+    try {
+      const isBehind = own.inBrowser !== null && (await isReplaced(own.id, own.inBrowser));
+      if (isBehind || own.id !== id) return "changed";
+      await keepSafetyCopy(this.copy(story, own, history, this.now()));
+    } catch {
+      return "no safety copy";
+    }
+    return story === this.story ? "done" : "changed";
+  };
+
   /** Changes a copy in the browser if it is still the one that was read. */
   private async changeStored(
     copy: Copy,

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { FIRST_PARTS, OUTLINE_PARTS, outlineOf, type OutlinePart } from "../model/outline.ts";
 import { renameStory, type Story } from "../model/story.ts";
-import { storyTitle } from "../model/titles.ts";
+import { freeTitle, storyTitle } from "../model/titles.ts";
 import type { Autosave, OpenedSteps } from "../state/autosave.ts";
 import type { Copy } from "../storage/copies.ts";
 import { detailsOf, type Failure } from "../reports/details.ts";
@@ -36,6 +36,16 @@ interface FilesOptions {
   readonly onTell: (news: News) => void;
   /** Something that failed before works now, so nobody has to be told of it any more. */
   readonly onSettled: (about: string) => void;
+}
+
+/** A file that was read, and is a story. */
+export interface Upload {
+  /** It has a title in any case. */
+  readonly story: Story;
+  /** Everything in the file could be read. */
+  readonly isWhole: boolean;
+  /** How it opens as another story, if need be with a number that makes its title a new one. */
+  readonly add: (numbered: string | null) => Opening;
 }
 
 /** The name of the choices for the outline on this device. */
@@ -178,11 +188,13 @@ export function useFiles(options: FilesOptions) {
       if (inFile === null) save();
       else setSameAs(inFile);
     },
-    /**
-     * Reads a file, and gives how its story opens. It is always added as another story. Gives null
-     * when it isn't a story, which was told then.
-     */
-    upload: async (file: File): Promise<Opening | null> => {
+    /** Gives what tells whether nothing else began to open since. */
+    watchOpening: () => {
+      const own = opening.current;
+      return () => own === opening.current;
+    },
+    /** Reads a file. Gives null when it isn't a story, which was told then. */
+    upload: async (file: File): Promise<Upload | null> => {
       opening.current += 1;
       uploads.current += 1;
       const own = opening.current;
@@ -197,15 +209,23 @@ export function useFiles(options: FilesOptions) {
       if (!read) return null;
       const { story: found } = read;
       const titled = found.title.trim() === "" ? renameStory(found, titleFrom(file.name)) : found;
-      const title = storyTitle(titled);
-      return {
-        title,
+      const isWhole = read.mistakes.length === 0;
+      const add = (numbered: string | null): Opening => ({
+        title: numbered ?? storyTitle(titled),
         use: "file.load",
         open: async (isWanted) => {
+          // Another tab can have taken that number since.
+          const books = numbered === null ? [] : (await autosave.shelf()).books;
           if (!isWanted()) return false;
-          const isOpen = await open(read, "file", null, (_story, _steps, isWhole) => {
-            autosave.begin(titled, isWhole ? { file: file.name } : {});
-            return titled;
+          const title = freeTitle(
+            titled.title,
+            books.map((book) => book.title),
+          );
+          const added = title === titled.title ? titled : renameStory(titled, title);
+          const isOpen = await open(read, "file", null, () => {
+            // With another title it isn't what the file has.
+            autosave.begin(added, isWhole && added === titled ? { file: file.name } : {});
+            return added;
           });
           // With mistakes, what was wrong is told in place of this.
           if (!isOpen || read.mistakes.length > 0) return isOpen;
@@ -214,12 +234,20 @@ export function useFiles(options: FilesOptions) {
             // What came of a later file matters more by now.
             if (upload !== uploads.current) return;
             const words = isAdded ? "was added to My Stories and is open." : "is open.";
-            const at = { story: titled };
-            onTell({ kind: "notice", about: "open", title: `“${title}” ${words}`, at });
+            const isNumbered = isAdded && added !== titled;
+            onTell({
+              kind: "notice",
+              about: "open",
+              title: isNumbered
+                ? `Added as “${title}”, because “${titled.title.trim()}” is already in My Stories.`
+                : `“${title}” ${words}`,
+              at: { story: added },
+            });
           });
           return true;
         },
-      };
+      });
+      return { story: titled, isWhole, add };
     },
     /** For a story in this browser that isn't open. */
     downloadCopy: async (copy: Copy): Promise<string | null> => {
