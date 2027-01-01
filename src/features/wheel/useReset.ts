@@ -1,0 +1,58 @@
+import { useEffect, useRef, useState } from "react";
+import type { Turns } from "../../storage/screens.ts";
+import { onCircle } from "./geometry.ts";
+
+const DURATION = 350;
+
+/** Smooth acceleration and braking on each leg, with a single small overshoot. */
+export function returning(angle: number, progress: number): number {
+  if (progress >= 1 || angle === 0) return 0;
+  const distance = angle >= 180 ? 360 - angle : -angle;
+  const extra = Math.sign(distance) * Math.min(3, Math.abs(distance) * 0.04);
+  const peak = 0.78;
+  const t = progress < peak ? progress / peak : (progress - peak) / (1 - peak);
+  const ease = t * t * (3 - 2 * t);
+  return onCircle(progress < peak ? angle + (distance + extra) * ease : extra * (1 - ease));
+}
+
+/** Store only the destination. The in-between angles belong to this drawing alone. */
+export function useReset(owner: object) {
+  const [frame, setFrame] = useState<{ owner: object; turns: Turns } | null>(null);
+  const request = useRef<number | null>(null);
+  function stop() {
+    if (request.current !== null) cancelAnimationFrame(request.current);
+    request.current = null;
+  }
+  useEffect(() => cancel, [owner]);
+  function cancel() {
+    stop();
+    setFrame(null);
+  }
+  function start(from: Turns) {
+    stop();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setFrame(null);
+      return;
+    }
+    setFrame({ owner, turns: from });
+    const began = performance.now();
+    function draw(time: number) {
+      const progress = Math.max(0, time - began) / DURATION;
+      if (progress >= 1) {
+        request.current = null;
+        setFrame(null);
+        return;
+      }
+      setFrame({
+        owner,
+        turns: {
+          story: returning(from.story, progress),
+          unplaced: returning(from.unplaced, progress),
+        },
+      });
+      request.current = requestAnimationFrame(draw);
+    }
+    request.current = requestAnimationFrame(draw);
+  }
+  return { display: frame?.owner === owner ? frame.turns : null, start, cancel };
+}

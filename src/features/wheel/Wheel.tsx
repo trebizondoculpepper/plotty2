@@ -9,6 +9,8 @@ import { BookWheel } from "./BookWheel.tsx";
 import { ChapterWheels } from "./ChapterWheels.tsx";
 import { GuideChoice } from "./GuideChoice.tsx";
 import { Turning } from "./Turning.tsx";
+import { UNTURNED } from "../../storage/screens.ts";
+import { useReset } from "./useReset.ts";
 import { turnBoth } from "./turns.ts";
 import { ViewOptions } from "../../ui/ViewOptions.tsx";
 import styles from "./Wheel.module.css";
@@ -35,6 +37,12 @@ export function Wheel(props: ViewProps) {
   const [isByChapter, setIsByChapter] = useState(false);
   const [isInLine, setIsInLine] = useState(false);
   const turns = useSyncExternalStore(wheelTurns.subscribe, wheelTurns.get);
+  const reset = useReset(story);
+  const display = reset.display ?? turns;
+  function turn(to: typeof turns) {
+    reset.cancel();
+    wheelTurns.set(to);
+  }
   const tools = useContext(ToolsContext);
   const [size, setSize] = useChoice("scene-size", SCENE_SIZES, "equal");
   const byChapter = `By ${divisionOf(story).one}`;
@@ -59,7 +67,10 @@ export function Wheel(props: ViewProps) {
               <select
                 data-focus-first={settings === "layout" || undefined}
                 value={isByChapter ? "chapters" : "book"}
-                onChange={({ target }) => setIsByChapter(target.value === "chapters")}
+                onChange={({ target }) => {
+                  reset.cancel();
+                  setIsByChapter(target.value === "chapters");
+                }}
               >
                 <option value="book">Book</option>
                 <option value="chapters">{byChapter}</option>
@@ -108,9 +119,10 @@ export function Wheel(props: ViewProps) {
         <BookWheel
           {...props}
           size={size}
-          turns={turns}
-          onTurn={(by) => wheelTurns.set(turnBoth(wheelTurns.get(), by))}
-          onTurnTo={wheelTurns.set}
+          turns={display}
+          onTurn={(by) => turn(turnBoth(reset.display ?? wheelTurns.get(), by))}
+          onTurnTo={turn}
+          onInterrupt={reset.display ? () => turn(display) : undefined}
           onGuidance={() => setSettings("guidance")}
         />
       )}
@@ -118,7 +130,19 @@ export function Wheel(props: ViewProps) {
         <fieldset data-corner aria-label="Scene tools" className={styles.tools}>
           {tools}
         </fieldset>
-        {!isByChapter && <Turning {...props} size={size} turns={turns} onTurn={wheelTurns.set} />}
+        {!isByChapter && (
+          <Turning
+            {...props}
+            size={size}
+            turns={turns}
+            display={display}
+            onTurn={turn}
+            onReset={() => {
+              reset.start(display);
+              wheelTurns.set(UNTURNED);
+            }}
+          />
+        )}
       </div>
     </>
   );

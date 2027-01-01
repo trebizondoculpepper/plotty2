@@ -1,3 +1,4 @@
+import { useReset } from "./useReset.ts";
 // A drawing has no tags of its own for these roles.
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 import { placedIn } from "../../model/placement.ts";
@@ -222,15 +223,21 @@ interface ChapterWheelProps extends Pick<ViewProps, "story" | "current" | "onJot
 
 function ChapterWheel(props: ChapterWheelProps) {
   const { story, current, chapter, size, selecting, colors, faded, measure, onSpots } = props;
-  const { previews, turn, onTurn } = props;
+  const { previews } = props;
+  const reset = useReset(chapter);
+  const turn = reset.display?.story ?? props.turn;
+  function onTurn(to: number) {
+    reset.cancel();
+    props.onTurn(to);
+  }
   const hasNotes = chapter.notes !== "";
   const { selected, sceneProps } = selecting;
   const title = chapterTitle(chapter, story);
   const scenes = new Map(story.scenes.map((scene) => [scene.id, scene]));
   const wedges = chapterWedges(story, chapter.id, size);
-  const topId = wedges.find((arc) => into(arc, -turn) < arc.width)?.scene;
+  const topId = wedges.find((arc) => into(arc, -props.turn) < arc.width)?.scene;
   const top = scenes.get(topId ?? "");
-  const degrees = Math.round(turn) % 360;
+  const degrees = Math.round(props.turn) % 360;
   const { counts } = useContext(IdeaLightsContext);
   const ring = wedges.map(({ scene, ...arc }) => {
     const place = turned(drawn(arc), turn);
@@ -298,9 +305,10 @@ function ChapterWheel(props: ChapterWheelProps) {
         <button
           type="button"
           aria-label={`Reset ${title}`}
-          disabled={turn === 0}
+          disabled={props.turn === 0}
           onClick={() => {
-            onTurn(0);
+            reset.start({ story: turn, unplaced: 0 });
+            props.onTurn(0);
             // This button can't keep the focus.
             slider.current?.focus();
           }}
@@ -311,6 +319,7 @@ function ChapterWheel(props: ChapterWheelProps) {
       <div className={wheel.wheel}>
         <svg
           ref={drawing}
+          onPointerDownCapture={reset.display ? () => onTurn(turn) : undefined}
           viewBox={`${-HALF} ${-HALF} ${2 * HALF} ${2 * HALF}`}
           role="group"
           aria-label={`Wheel of ${title}`}

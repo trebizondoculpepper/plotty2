@@ -50,12 +50,12 @@ test("each story keeps its angle, also through a refresh and Undo", async ({ pag
   await rotate(page).fill("200");
   await chooseInMenu(page, "Undo");
   await expect(rotate(page)).toHaveValue("90");
-  await button(page, "Reset Story").click();
+  await button(page, "Reset").click();
   await chooseInMenu(page, "Redo");
   await expect(rotate(page)).toHaveValue("200");
   await chooseInMenu(page, "Undo");
   await expect(rotate(page)).toHaveValue("0");
-  await expect(button(page, "Reset Story")).toBeDisabled();
+  await expect(button(page, "Reset")).toBeDisabled();
   await chooseInMenu(page, "Redo");
   await expectAutosaved(page);
   await page.reload();
@@ -72,13 +72,31 @@ test.describe("on a wide screen", () => {
     await page.evaluate(() => scrollTo(0, 0));
   });
 
+  test("one Reset moves both rings and yields to a fresh turn", async ({ page }) => {
+    await loadFile(page, example());
+    await expect(page.getByRole("button", { name: /^Reset/ })).toHaveCount(1);
+    await unplacedTo(page).fill("120");
+    await expect(button(page, "Reset")).toBeEnabled();
+    await rotate(page).fill("350");
+    const before = await shape(page, "Fog");
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+    await button(page, "Reset").click();
+    await page.clock.runFor(150);
+    expect(await shape(page, "Fog")).not.toBe(before);
+    await rotate(page).fill("42");
+    const held = await shape(page, "Fog");
+    await page.clock.runFor(500);
+    expect(await shape(page, "Fog")).toBe(held);
+    await expect(rotate(page)).toHaveValue("42");
+  });
+
   test("any scene comes to the top with the keys, and Reset puts the wheel back", async ({
     page,
   }) => {
     await loadFile(page, example());
     const before = await Promise.all(["Ash", "Fog"].map((name) => shape(page, name)));
     await expect(rotate(page)).toHaveAttribute("aria-valuetext", "0°, Ash at the top");
-    await expect(button(page, "Reset Story")).toBeDisabled();
+    await expect(button(page, "Reset")).toBeDisabled();
     await expect(button(page, "Scene to the top")).toBeDisabled();
 
     for (const name of ["Ash", "Snow", "Rose"]) {
@@ -103,13 +121,13 @@ test.describe("on a wide screen", () => {
     // What waits outside stays where it was.
     expect(await shape(page, "Fog")).toBe(before[1]);
     await expect(unplacedTo(page)).toHaveValue("0");
-    await expect(button(page, "Reset Unplaced")).toBeDisabled();
+    await expect(button(page, "Reset")).toBeEnabled();
     await expectAccessible(page);
 
-    await button(page, "Reset Story").focus();
+    await button(page, "Reset").focus();
     await page.keyboard.press("Enter");
     await expect(rotate(page)).toBeFocused();
-    expect(await shape(page, "Ash")).toBe(before[0]);
+    await expect.poll(() => shape(page, "Ash")).toBe(before[0]);
     expect(await shape(page, "Fog")).toBe(before[1]);
     await page.keyboard.press("ArrowRight");
     await expect(rotate(page)).toHaveValue("1");
@@ -128,12 +146,12 @@ test.describe("on a wide screen", () => {
     await page.mouse.click(...(await on(page, 500, 346)));
     await expect(scene(page, "Fog")).toHaveAttribute("aria-selected", "true");
     await expectAccessible(page);
-    await button(page, "Reset Unplaced").focus();
+    await button(page, "Reset").focus();
     await page.keyboard.press("Enter");
-    await expect(unplacedTo(page)).toBeFocused();
-    expect(await shape(page, "Fog")).toBe(before[1]);
-    await expect(rotate(page)).toHaveValue("1");
-    await expect(button(page, "Reset Story")).toBeEnabled();
+    await expect(rotate(page)).toBeFocused();
+    await expect.poll(() => shape(page, "Fog")).toBe(before[1]);
+    await expect(rotate(page)).toHaveValue("0");
+    await expect(button(page, "Reset")).toBeDisabled();
 
     // One that moves on as another goes isn't at the top any more, though nothing turned.
     await scene(page, "Ash").click();
@@ -250,9 +268,9 @@ test.describe("by its rings", () => {
     await expect(scene(page, "Snow")).toHaveAttribute("aria-selected", "true");
     await expect(placed(page)).toHaveText([/Ash/, /Snow/, /Rose/]);
     await expectAccessible(page);
-    await button(page, "Reset Story").click();
+    await button(page, "Reset").click();
     await expect(rotate(page)).toHaveValue("0");
-    expect(await shape(page, "Ash")).toBe(before);
+    await expect.poll(() => shape(page, "Ash")).toBe(before);
     await expectInFile(page, true);
   });
 
@@ -387,7 +405,7 @@ test.describe("on a phone", () => {
     await scene(page, "Rose").tap();
     await button(page, "Scene to the top: Rose").tap();
     await expect(rotate(page)).toHaveAttribute("aria-valuetext", /Rose at the top$/);
-    await button(page, "Reset Story").tap();
+    await button(page, "Reset").tap();
     await expect(rotate(page)).toHaveValue("0");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await expectAccessible(page);

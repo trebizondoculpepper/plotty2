@@ -85,6 +85,7 @@ interface BookWheelProps extends ViewProps {
   readonly size: SceneSize;
   readonly turns: Turns;
   readonly onTurn: (by: number) => void;
+  readonly onInterrupt?: (() => void) | undefined;
   readonly onTurnTo: (turns: Turns) => void;
   /** Opens where a guide to the structure is chosen, and chooses none. */
   readonly onGuidance: () => void;
@@ -374,6 +375,7 @@ export function BookWheel(props: BookWheelProps) {
           >
             <svg
               ref={drawing}
+              onPointerDownCapture={props.onInterrupt}
               viewBox={`${-half} ${-half} ${SIZE} ${SIZE}`}
               role="group"
               data-part="wheel"

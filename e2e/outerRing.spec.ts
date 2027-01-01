@@ -105,9 +105,8 @@ test("a scene is made at any point of the outer ring, and stays there", async ({
   await page.evaluate(() => scrollTo(0, 0));
   await expectAt(page, 236, "Four");
   await expectAt(page, 26, "Nine");
-  await page.getByRole("button", { name: "Reset Story", exact: true }).click();
-  await expectAt(page, 236, "Four");
-  await page.getByRole("button", { name: "Reset Unplaced", exact: true }).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expectAt(page, 294, "Four");
   await expectAt(page, 84, "Nine");
   await expectAt(page, 7, "Fog");

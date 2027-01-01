@@ -12,6 +12,8 @@ import styles from "./Wheel.module.css";
 interface TurningProps extends Pick<ViewProps, "story" | "chosenChapters" | "current"> {
   readonly size: SceneSize;
   readonly turns: Turns;
+  readonly display: Turns;
+  readonly onReset: () => void;
   readonly onTurn: (turns: Turns) => void;
 }
 
@@ -33,6 +35,7 @@ interface Place {
 export function Turning(props: TurningProps) {
   const { story, chosenChapters, current, size, turns, onTurn } = props;
   const box = useRef<HTMLDivElement>(null);
+  const home = !turns.story && !turns.unplaced;
   const isIdle = useIdle(box, turns);
   const [brought, setBrought] = useState<string | null>(null);
   const isShown = shownScenes(story, chosenChapters);
@@ -60,14 +63,25 @@ export function Turning(props: TurningProps) {
           name="Story"
           turn={turns.story}
           top={topOf("story")}
-          onTurn={(to) => onTurn({ ...turns, story: to })}
+          onTurn={(to) => onTurn({ ...props.display, story: to })}
         />
         <Part
           name="Unplaced"
           turn={turns.unplaced}
           top={topOf("unplaced")}
-          onTurn={(to) => onTurn({ ...turns, unplaced: to })}
+          onTurn={(to) => onTurn({ ...props.display, unplaced: to })}
         />
+        <button
+          type="button"
+          disabled={home}
+          onClick={() => {
+            setBrought(null);
+            props.onReset();
+            box.current?.querySelector("input")?.focus();
+          }}
+        >
+          Reset
+        </button>
         <button
           type="button"
           aria-label={chosen && `Scene to the top: ${chosen.title}`}
@@ -75,7 +89,7 @@ export function Turning(props: TurningProps) {
           disabled={!chosen}
           onClick={() => {
             if (!chosen) return;
-            onTurn({ ...turns, [chosen.part]: onCircle(-chosen.at) });
+            onTurn({ ...props.display, [chosen.part]: onCircle(-chosen.at) });
             setBrought(chosen.id);
           }}
         >
@@ -96,35 +110,19 @@ interface PartProps {
 }
 
 function Part({ name, turn, top, onTurn }: PartProps) {
-  const slider = useRef<HTMLInputElement>(null);
   const degrees = Math.round(turn) % 360;
   return (
-    <>
-      <label className={styles.rotate}>
-        {name}
-        <input
-          ref={slider}
-          type="range"
-          aria-label={`Rotate ${name}`}
-          min={0}
-          max={359}
-          value={degrees}
-          aria-valuetext={`${degrees}°${top === undefined ? "" : `, ${top} at the top`}`}
-          onChange={({ target }) => onTurn(target.valueAsNumber)}
-        />
-      </label>
-      <button
-        type="button"
-        aria-label={`Reset ${name}`}
-        disabled={turn === 0}
-        onClick={() => {
-          onTurn(0);
-          // This button can't keep the focus.
-          slider.current?.focus();
-        }}
-      >
-        Reset
-      </button>
-    </>
+    <label className={styles.rotate}>
+      {name}
+      <input
+        type="range"
+        aria-label={`Rotate ${name}`}
+        min={0}
+        max={359}
+        value={degrees}
+        aria-valuetext={`${degrees}°${top === undefined ? "" : `, ${top} at the top`}`}
+        onChange={({ target }) => onTurn(target.valueAsNumber)}
+      />
+    </label>
   );
 }

@@ -436,7 +436,7 @@
 /* A row for each part of the wheel, and one for the button. */
 .corner fieldset {
   display: grid;
-  grid-template-columns: auto minmax(0, 140px) auto;
+  grid-template-columns: auto minmax(0, 160px);
   align-items: center;
   gap: 4px;
   margin: 0;
@@ -453,8 +453,8 @@
   min-width: 0;
 }
 
-.corner fieldset > button:last-of-type {
-  grid-column: 1 / -1;
+.corner fieldset > button {
+  white-space: nowrap;
 }
 
 @container page (min-width: 1180px) {
