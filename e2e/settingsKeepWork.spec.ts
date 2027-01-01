@@ -238,6 +238,18 @@ const SETTINGS: readonly (readonly [string, Try])[] = [
     },
   ],
   [
+    "where the Jotter stands",
+    async (page) => {
+      const options = page.getByRole("button", { name: "Options: Jotter" });
+      await button(page, "Jotter").click();
+      await chooseIn(options, "Dock at the left", "click");
+      await chooseIn(options, "Keep across tabs", "click");
+      await chooseIn(options, "Collapse", "click");
+      await chooseIn(options, "Float over the page", "click");
+      await button(page, "Close Jotter").click();
+    },
+  ],
+  [
     "keeping an Inspector across tabs",
     async (page) => {
       await view(page, "Tags").click();

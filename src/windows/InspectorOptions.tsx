@@ -57,6 +57,7 @@ export function InspectorOptions({ place, own, title, strip }: InspectorOptionsP
   const [said, say] = useSaid();
   const { isCollapsed, onCollapse, isKept, onKeep, canFollow, follows, onFollow } = place;
   const { onAnother } = place;
+  const name = place.isInspector ? "Inspector options" : "Options";
   const options: readonly Option[] = [
     ...movesOf(place, own),
     isCollapsed
@@ -87,12 +88,12 @@ export function InspectorOptions({ place, own, title, strip }: InspectorOptionsP
   return (
     <>
       <MenuTrigger>
-        <Tip words="Inspector options" strip={strip}>
+        <Tip words={name} strip={strip}>
           <Button
             data-options
             // The guided tour explains what is there.
             data-has-another={onAnother !== null || undefined}
-            aria-label={`Inspector options: ${own}`}
+            aria-label={`${name}: ${own}`}
             className={styles.button}
             render={(props) => <button {...props} aria-describedby={undefined} />}
           >

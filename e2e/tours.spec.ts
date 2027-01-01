@@ -154,6 +154,24 @@ test("the message about another Inspector waits until one can be opened", async 
   await expect(tour(page)).toContainText("Guided tour · Inspectors · 2 of 2");
 });
 
+test("the Jotter has a message about where it stands, and none of those about Inspectors", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 950 });
+  await openScenes(page, withTag());
+  await view(page, "Scenes").click();
+  await button(page, "Jotter").click();
+  await expect(tour(page)).toContainText("Guided tour · Jotter · 1 of 2");
+  await inTour(page, "Next").click();
+  await expect(message(page)).toHaveText(/^“⋮” docks the Jotter beside the page/);
+  await expectAccessible(page);
+  await page.setViewportSize({ width: 320, height: 950 });
+  await expect(message(page)).toHaveText(/^“⋮” collapses the Jotter/);
+  await expectAccessible(page);
+  await inTour(page, "Dismiss").click();
+  await expect(tour(page).getByText(/Inspectors/)).toHaveCount(0);
+});
+
 test("the message about the options says what can be done in a window of this width", async ({
   page,
 }) => {

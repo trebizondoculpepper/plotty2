@@ -5,7 +5,7 @@ import { chapterTitle, sceneTitle } from "../model/titles.ts";
 import { JotterNotes } from "../ui/JotterNotes.tsx";
 import { useHint } from "../ui/useHint.ts";
 import type { ViewProps } from "../view.ts";
-import { FloatingWindow } from "./FloatingWindow.tsx";
+import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
 import styles from "./Jotter.module.css";
 import { divisionOf } from "../model/storyKind.ts";
 
@@ -13,7 +13,7 @@ interface JotterProps extends Pick<ViewProps, "story" | "change" | "current" | "
   /** A page that was asked for elsewhere. Each time it is a new object. */
   readonly wantedPage: JotterChoice | null;
   readonly focusCount: number;
-  readonly collapsing: { readonly isCollapsed: boolean; readonly turn: () => void };
+  readonly place: InspectorPlace;
   readonly onClose: () => void;
 }
 
@@ -28,33 +28,30 @@ const tabsOf = ({ One, a }: ReturnType<typeof divisionOf>): readonly PageTab[] =
   { tab: "chapter", name: One, why: `Choose ${a} or click a scene first` },
   { tab: "book", name: "Book", why: "" },
 ];
-const SIZE = { width: 310, height: 330 };
-const EDGE = 16;
 
-/** A notepad over any view, for notes on a scene, a chapter or the whole book. */
-export function Jotter({ focusCount, collapsing, onClose, ...props }: JotterProps) {
+/** A notepad beside or over any view, for notes on a scene, a chapter or the whole book. */
+export function Jotter({ focusCount, place, onClose, ...props }: JotterProps) {
   const limits = {
     min: { width: 240, height: 180 },
-    max: { width: 720, height: window.innerHeight - 2 * EDGE },
+    max: { width: 720, height: window.innerHeight - 32 },
   };
-  const start = { x: EDGE, y: window.innerHeight - SIZE.height - EDGE, ...SIZE };
   return (
     <FloatingWindow
       label="Jotter"
       title="JOTTER"
       name="jotter"
-      start={start}
+      start={place.stand.start}
       limits={limits}
       focusCount={focusCount}
       onClose={onClose}
-      collapsing={collapsing}
+      inspector={place}
     >
       <Pages {...props} />
     </FloatingWindow>
   );
 }
 
-type PagesProps = Omit<JotterProps, "focusCount" | "collapsing" | "onClose">;
+type PagesProps = Omit<JotterProps, "focusCount" | "place" | "onClose">;
 
 function Pages({ story, change, current, chosenChapters, wantedPage }: PagesProps) {
   const [choice, setChoice] = useState(wantedPage);

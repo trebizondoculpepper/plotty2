@@ -43,6 +43,14 @@ export const TOURS: readonly Tour[] = [
         words:
           "Each note in the Jotter is an idea of its own now, and is in Ideas too. “Add note” begins another. “Resolve” marks it as done, and “Unlink” takes it off this list and keeps the idea.",
       },
+      {
+        id: "jotter-docks",
+        target: "[data-window='jotter']:not([hidden]) [data-options]",
+        words:
+          "“⋮” docks the Jotter beside the page, lets it float again, collapses it, or keeps it to this tab. Plotty remembers where it stood.",
+        narrowWords:
+          "“⋮” collapses the Jotter, or keeps it to this tab. Docking and floating need a wider window.",
+      },
     ],
   },
   {
@@ -51,13 +59,13 @@ export const TOURS: readonly Tour[] = [
     messages: [
       {
         id: "inspectors",
-        target: "[data-inspector]",
+        target: "[data-inspector]:not([data-window='jotter'])",
         words:
           "Several Inspectors can be open at once. Double-click another scene, or choose “Scene Inspector” in its menu, and it gets one of its own that stays.",
       },
       {
         id: "inspector-options",
-        target: "[data-inspector]:not([hidden]) [data-options]",
+        target: "[data-inspector]:not([data-window='jotter'], [hidden]) [data-options]",
         words:
           "“⋮” in the title of an Inspector has all that you can do with it: move it to the other side, let it float over the page, keep it across tabs, let it follow what you select, or collapse it. Dragging its title takes it out of its place too.",
         narrowWords:

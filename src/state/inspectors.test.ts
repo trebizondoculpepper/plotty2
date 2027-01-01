@@ -24,6 +24,7 @@ import {
   isShown,
   isUnsaved,
   openAnother,
+  openJotter,
   setInspector,
   stillThere,
   turnFollowing,
@@ -32,6 +33,7 @@ import {
   viewOf,
   type Inspectors,
 } from "./inspectors.ts";
+import { inspectAlone, keepOnly, onlyOne, onlyOneOpen } from "./singleInspector.ts";
 
 const from = null;
 
@@ -543,5 +545,48 @@ describe("several about the same thing", () => {
       [storm.id, draft],
       [home.id, {}],
     ]);
+  });
+});
+
+describe("the Jotter", () => {
+  const open = (all: Inspectors, story: Story, side: "left" | null = null) =>
+    arrived(openJotter(all, story, { from, side }), "scenes");
+
+  test("floats, shows in every view, and there is only one", () => {
+    const { story } = begin();
+    const once = open([], story);
+    expect(once).toMatchObject([{ kind: "jotter", floats: true, isKept: true }]);
+    expect(isIn(once[0], "text")).toBe(true);
+    expect(open(once, story)).toHaveLength(1);
+    expect(dockedIn(open([], story, "left"), 2).get(1)).toEqual({ side: "left", isFront: true });
+    // In a narrow window it is below the page with the others.
+    expect(dockedIn(once, 0).get(1)).toEqual({ side: "bottom", isFront: true });
+  });
+
+  test("stays when the story changes or another one opens", () => {
+    const { story, ids } = begin();
+    const all = open(inspect([], story, "scene", ids[0], { from }), story);
+    expect(stillThere(all, newStory("Other")).map(({ kind }) => kind)).toEqual(["jotter"]);
+  });
+
+  test("comes to a view that it wasn't in, with what it has", () => {
+    const { story } = begin();
+    const [jotter] = open([], story);
+    const here = turnKept([jotter], jotter.key, "scenes");
+    expect(isIn(here[0], "text")).toBe(false);
+    const both = arrived(openJotter(here, story, { from, side: null }), "text");
+    expect(both).toMatchObject([{ key: jotter.key, isKept: false, views: ["scenes", "text"] }]);
+  });
+
+  test("isn't the one Inspector that may be open", () => {
+    const { story, ids } = begin();
+    const all = open(inspect([], story, "scene", ids[0], { from }), story);
+    expect(onlyOne(all, story)?.id).toBe(ids[0]);
+    const other = onlyOneOpen(inspectAlone(all, story, "scene", ids[1], { from }), story);
+    expect(other.map(({ kind, id }) => [kind, id])).toEqual([
+      ["scene", ids[1]],
+      ["jotter", null],
+    ]);
+    expect(keepOnly(all, story, all[0].key)).toHaveLength(2);
   });
 });

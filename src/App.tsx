@@ -79,7 +79,6 @@ import { NOTHING, present } from "./state/selection.ts";
 import type { Screen } from "./storage/screens.ts";
 import { useAutosave } from "./state/useAutosave.ts";
 import { useStory } from "./state/useStory.ts";
-import { useSwitch } from "./state/useSwitch.ts";
 import { Dialog } from "./ui/Dialog.tsx";
 import { ColorDot } from "./ui/ColorDot.tsx";
 import { scenePaint } from "./ui/paint.ts";
@@ -211,9 +210,6 @@ export function App({ views, opened }: AppProps) {
   const reminder = useSaveReminder(autosave, files.askToSave);
   const [current, setCurrent] = useState<string | null>(null);
   useJotterDraftsKept();
-  const [isJotting, turnJotting] = useSwitch("jotter-open", false);
-  const [isCollapsed, turnCollapsed] = useSwitch("jotter-collapsed", false);
-  const [jotterFocus, setJotterFocus] = useState(0);
   const [jotterPage, setJotterPage] = useState<JotterChoice | null>(null);
   const [chapterTask, setChapterTask] = useState<ChapterTask | null>(null);
   const chapterChooser = useRef<HTMLButtonElement>(null);
@@ -222,7 +218,6 @@ export function App({ views, opened }: AppProps) {
   const chapterPress = useMenuPress(chapterAt, openChapterMenu);
   const [tagTask, setTagTask] = useState<TagTask | null>(null);
   const tagPress = useMenuPress(tagAt, (id, x, y) => setTagTask({ id, x, y }));
-  const jotterFrom = useRef<Element | null>(null);
   const jotterButton = useRef<HTMLButtonElement>(null);
   const [isListingNotes, setIsListingNotes] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -621,6 +616,8 @@ export function App({ views, opened }: AppProps) {
       focusOr((id === null ? null : chapterOnPage(id)) ?? chapterChooser.current);
     } else if (kind === "idea") {
       focusOr(ideaOnPage(id));
+    } else if (kind === "jotter") {
+      focusOr(jotterButton.current);
     } else if (kind === "tag" && id !== null) {
       // Its name is another element once it stands in the group of another type.
       focusOr(tagOnPage(id));
@@ -628,19 +625,8 @@ export function App({ views, opened }: AppProps) {
   }
 
   function openJotter(page: JotterChoice | null) {
-    if (!isJotting) {
-      jotterFrom.current = document.activeElement;
-      turnJotting();
-    }
-    if (page && isCollapsed) turnCollapsed();
     setJotterPage(page);
-    setJotterFocus((count) => count + 1);
-  }
-
-  function closeJotter() {
-    const from = jotterFrom.current;
-    if (!focusAgain(from)) focusOr(jotterButton.current);
-    turnJotting();
+    inspectors.openJotter();
   }
 
   function follow(id: string | null) {
@@ -808,7 +794,9 @@ export function App({ views, opened }: AppProps) {
 
   /** Those in all views, for the choice which one stays. */
   function openInspectors() {
-    const all = inspectors.open.toSorted((a, b) => b.used - a.used);
+    const all = inspectors.open
+      .filter(({ kind }) => kind !== "jotter")
+      .toSorted((a, b) => b.used - a.used);
     const names = inspectorNames(story, all);
     return all.map((each, i) => ({
       key: each.key,
@@ -833,6 +821,19 @@ export function App({ views, opened }: AppProps) {
     const { key, kind, id, focusCount } = each;
     const own = { story, change, focusCount, place: inspectors.placeOf(each) };
     const onClose = () => closeInspector(each);
+    if (kind === "jotter") {
+      return (
+        <ViewGuard key={key} name="Jotter">
+          <Jotter
+            {...own}
+            current={current}
+            chosenChapters={chapterChoice.chosen}
+            wantedPage={jotterPage}
+            onClose={onClose}
+          />
+        </ViewGuard>
+      );
+    }
     if (kind === "scene") {
       return (
         <ViewGuard key={key} name="Scene Inspector">
@@ -981,8 +982,12 @@ export function App({ views, opened }: AppProps) {
           <button
             ref={jotterButton}
             type="button"
-            aria-expanded={isJotting}
-            onClick={() => (isJotting ? closeJotter() : openJotter(null))}
+            aria-expanded={inspectors.seesJotter}
+            onClick={() => {
+              const jotter = inspectors.here.find(({ kind }) => kind === "jotter");
+              if (jotter && inspectors.seesJotter) closeInspector(jotter);
+              else openJotter(null);
+            }}
           >
             Jotter
           </button>
@@ -1242,20 +1247,6 @@ export function App({ views, opened }: AppProps) {
               focusElsewhere={() => chapterChooser.current?.focus()}
             />
             <TagMenu task={tagTask} onClose={() => setTagTask(null)} onInspect={openTag} />
-            {isJotting && (
-              <ViewGuard name="Jotter">
-                <Jotter
-                  story={story}
-                  change={change}
-                  current={current}
-                  chosenChapters={chapterChoice.chosen}
-                  wantedPage={jotterPage}
-                  focusCount={jotterFocus}
-                  collapsing={{ isCollapsed, turn: turnCollapsed }}
-                  onClose={closeJotter}
-                />
-              </ViewGuard>
-            )}
             {coloring.isOpen && (
               <ViewGuard name="Colours">
                 <ColorsWindow story={story} change={change} coloring={coloring} />

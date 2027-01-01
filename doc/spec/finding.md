@@ -77,7 +77,19 @@ With no notes it says "No notes yet. Highlight a passage in a scene and use + Ad
 
 ## Jotter
 
-A floating notepad for notes on a scene, a chapter or the whole book. "Jotter" in the bar above the view shows or hides it. Whether it is open is remembered on this device.
+A notepad for notes on a scene, a chapter or the whole book. "Jotter" in the bar above the view opens it, brings it forward when it is collapsed or behind a tab, and closes it when it can be seen. Whether it is open is remembered on this device.
+
+### Where it stands
+
+It floats over the page at first, wherever new [Inspectors](common-rules.md#inspectors) open. "⋮" in its title has the same options as theirs:
+
+- **"Dock at the left"** and **"Dock at the right"** put it beside the page. With an Inspector there it shares the row of tabs. "Move to the left", "Move to the right" and "Float over the page" follow, and dragging its title takes it out too.
+- **"Collapse"** and **"Expand"**.
+- **"Keep across tabs"** is on at first, so it shows in every view. Turned off, the Jotter belongs to the view that is open. In another view it is out of sight, with what was begun in it, and "Jotter" in the bar or in the menu of a scene shows it there too.
+
+It has no "Follow selection", since it [always follows](#whose-notes-it-shows) the scene that was clicked. Nor is there a second one.
+
+Where it stood last, with its place and size where it floated, is remembered on this device. It opens there the next time, also when Plotty is opened again, and is kept across tabs again. In a window below 760 pixels it is in the dock at the bottom, and goes back when there is room. Moving it changes nothing in the notes: what is being written stays as it is.
 
 ### Whose notes it shows
 
@@ -120,7 +132,7 @@ Until 1 January 2027 a scene, a chapter and the book each had one page of notes.
 
 ### The window
 
-It starts at 310 by 330 pixels, near the bottom left. It is dragged by its title. At least 80 pixels of its width and 40 of its height stay on the screen. It can be 240 to 720 pixels wide, and from 180 pixels high to almost the height of the window. "–" collapses it to its title and "+" opens it again. Place, size and whether it is collapsed are remembered on this device.
+Where it floats, it starts at 310 by 330 pixels, near the bottom left. It is dragged by its title. At least 80 pixels of its width and 40 of its height stay on the screen. It can be 240 to 720 pixels wide, and from 180 pixels high to almost the height of the window. Docking and collapsing it are in [Where it stands](#where-it-stands).
 
 ### Links
 

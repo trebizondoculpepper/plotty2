@@ -20,6 +20,7 @@ import {
   isShown,
   isUnsaved,
   openAnother,
+  openJotter,
   setInspector,
   stillThere,
   turnFollowing,
@@ -32,6 +33,7 @@ import {
   onTop,
   type Docked,
 } from "../state/inspectors.ts";
+import { keepJotterPlace, readJotterPlace } from "../state/jotterPlace.ts";
 import {
   inspectAlone,
   inspectClickedAlone,
@@ -61,7 +63,7 @@ interface Asked extends Wanted {
 }
 
 /**
- * The Inspectors that are open over the page. Which they are belongs to the page, not to the story.
+ * The Inspectors that are open over the page, and the Jotter, which stands and moves like them. Which they are belongs to the page, not to the story.
  * Each shows in the view where it was opened, or in all of them when the author keeps it.
  */
 export function useInspectors(story: Story, view: string | undefined) {
@@ -71,15 +73,25 @@ export function useInspectors(story: Story, view: string | undefined) {
   const [showsNotes, turnNotes] = useSwitch("notes", false);
   const { docks: isDocked, side: newSide } = useInspectorStart();
   const start = { showsNotes, side: newSide, floats: !isDocked };
-  const [kept, setKept] = useState<Inspectors>(() =>
-    opensAgain ? inspectClicked([], story, null, null, start) : [],
-  );
+  const [kept, setKept] = useState<Inspectors>(() => {
+    const first = opensAgain ? inspectClicked([], story, null, null, start) : [];
+    const { isOpen, isCollapsed, side } = readJotterPlace();
+    return isOpen
+      ? openJotter(first, story, { from: null, side }).map((each) =>
+          each.kind === "jotter" ? { ...each, isCollapsed } : each,
+        )
+      : first;
+  });
   const { isSingle } = useSingleInspector();
   const there = stillThere(kept, story);
   const all = arrived(isSingle ? onlyOneOpen(there, story) : there, view);
   if (all !== kept) setKept(all);
   const only = isSingle ? onlyOne(all, story) : null;
-  const shown = all.filter((each) => (isSingle ? each === only : isShown(each, story)));
+  const jotter = all.find(({ kind }) => kind === "jotter");
+  useEffect(() => keepJotterPlace(jotter), [jotter]);
+  const shown = all.filter((each) =>
+    isSingle ? each === only || each === jotter : isShown(each, story),
+  );
   const open = shown.map((each): OpenInspector => ({ ...each, view: viewOf(shown, each) }));
   /** The only one that showed in this view last. */
   const [lastHere, setLastHere] = useState<number | null>(null);
@@ -119,6 +131,7 @@ export function useInspectors(story: Story, view: string | undefined) {
     return {
       key,
       id,
+      isInspector: kind !== "jotter",
       slot,
       stand: standOf(standsAs),
       dock: docked
@@ -165,7 +178,8 @@ export function useInspectors(story: Story, view: string | undefined) {
       isLastUsed: here.every(({ used }) => used <= one.used),
       onUse: () => setKept((now) => onTop(now, key)),
       onDock: (to) => setKept((now) => bringForward(now, key, to)),
-      isAlone: here.length === 1,
+      // The Jotter has no field that one of them has too.
+      isAlone: here.filter((each) => each.kind !== "jotter").length === 1,
       isOneOfSeveral: here.filter((each) => each.kind === kind).length > 1,
     };
   };
@@ -187,7 +201,7 @@ export function useInspectors(story: Story, view: string | undefined) {
     keepChanges(one: Inspector) {
       setAsked(null);
       const from = document.activeElement;
-      if (one.id !== null) {
+      if (one.id !== null && one.kind !== "jotter") {
         const { kind, id } = one;
         setKept((now) => inspect(now, story, kind, id, { from }));
       }
@@ -244,6 +258,15 @@ export function useInspectors(story: Story, view: string | undefined) {
         const isHere = (one: Inspector) => isIn(one, view);
         setKept((now) => run(now, story, kind, id, { ...details, ...start, from, isHere }));
       });
+    },
+    /** Whether the Jotter can be seen in this view, or is collapsed or behind another tab. */
+    seesJotter: here.some(
+      ({ kind, key, isCollapsed }) =>
+        kind === "jotter" && !isCollapsed && docks.get(key)?.isFront !== false,
+    ),
+    openJotter() {
+      const from = document.activeElement;
+      setKept((now) => openJotter(now, story, { from, side: readJotterPlace().side }));
     },
     /** Opens the one that follows, at the scene that was clicked last. */
     inspectClicked(id: string | null, onOpen: () => void) {

@@ -30,10 +30,13 @@ export type Side = "left" | "right";
 
 export type Inspected = "scene" | "chapter" | "tag" | "idea";
 
-/** One open Inspector. Whatever happens in another leaves it as it is. */
+/** What stands in the docks or floats like an Inspector. The Jotter is about no single thing. */
+export type Kind = Inspected | "jotter";
+
+/** One open Inspector, or the Jotter. Whatever happens in another leaves it as it is. */
 export interface Inspector {
   readonly key: number;
-  readonly kind: Inspected;
+  readonly kind: Kind;
   /** What it is about. Null for one that waits for a scene to be clicked. */
   readonly id: string | null;
   /** It is about an idea that was resolved when this opened, which can be read, and reopened. */
@@ -49,7 +52,7 @@ export interface Inspector {
   /** Its place among those that were opened for the same kind, from 0, which is free again once it closes. */
   readonly slot: number;
   /** The kind that it was opened for, whose place on the screen it keeps when it shows another. */
-  readonly standsAs: Inspected;
+  readonly standsAs: Kind;
   /** The views that it shows in, which are those where it was opened. */
   readonly views: readonly string[];
   /** It is to show in the view that is open once this is drawn, which can be another by then. */
@@ -137,7 +140,7 @@ function isResolvedIdea(story: Story, { kind, id }: Pick<Inspector, "kind" | "id
   return kind === "idea" && story.ideas.some((idea) => idea.id === id && idea.where === "retired");
 }
 
-function followerOf(all: Inspectors, kind: Inspected): Inspector | undefined {
+function followerOf(all: Inspectors, kind: Kind): Inspector | undefined {
   return all.find((each) => each.kind === kind && each.follows);
 }
 
@@ -148,7 +151,7 @@ function followerOf(all: Inspectors, kind: Inspected): Inspector | undefined {
 function inspectorOf(
   all: Inspectors,
   story: Story,
-  kind: Inspected,
+  kind: Kind,
   id: string | null,
   isHere: (one: Inspector) => boolean = () => true,
 ): Inspector | undefined {
@@ -280,12 +283,13 @@ export function goneTo(
 }
 
 /** The ids of what an Inspector of a kind can be about. */
-function thingsOf(story: Story, kind: Inspected): ReadonlySet<string> {
+function thingsOf(story: Story, kind: Kind): ReadonlySet<string> {
   const things = {
     scene: () => story.scenes,
     chapter: () => allChapters(story),
     tag: () => story.tags,
     idea: () => activeIdeas(story),
+    jotter: () => [],
   }[kind]();
   return new Set(things.map(({ id }) => id));
 }
@@ -321,6 +325,33 @@ export function inspectClicked(
   );
 }
 
+/** Opens the Jotter, or brings it to this view and to the front. It begins in every view. */
+export function openJotter(
+  all: Inspectors,
+  story: Story,
+  { from, side }: Pick<Inspector, "from"> & { readonly side: Side | null },
+): Inspectors {
+  const known = all.find(({ kind }) => kind === "jotter");
+  const jotter = { kind: "jotter", id: null, follows: false } as const;
+  const now = known
+    ? all
+    : add(all, story, jotter, { floats: side === null, side: side ?? "right" });
+  return now.map((each) =>
+    each.kind === "jotter"
+      ? {
+          ...each,
+          from: opener(each, from),
+          isKept: known?.isKept ?? true,
+          isComing: true,
+          isCollapsed: false,
+          // With the page it opens again by itself, and then doesn't take the focus.
+          focusCount: each.focusCount + (from ? 1 : 0),
+          used: nextUse(now),
+        }
+      : each,
+  );
+}
+
 /** Lets one follow what is selected, instead of any other of its kind, or stay with what it shows. */
 export function turnFollowing(all: Inspectors, key: number): Inspectors {
   const one = all.find((each) => each.key === key);
@@ -346,7 +377,7 @@ export function awaitedBy(all: Inspectors, story: Story, one: Inspector): string
 /** Its changes were saved or given up, and it goes to what was selected meanwhile. */
 export function goOn(all: Inspectors, story: Story, key: number): Inspectors {
   const one = all.find((each) => each.key === key);
-  if (!one || one.awaited === null) return all;
+  if (!one || one.kind === "jotter" || one.awaited === null) return all;
   const free = setInspector(all, key, { draft: EMPTY });
   return followClick(free, story, one.kind, one.awaited).map((each) =>
     each.key === key ? { ...each, focusCount: each.focusCount + 1 } : each,
@@ -396,7 +427,7 @@ export function followClick(
 /** Shows another thing in one of them, such as another tag, unless that is open already. */
 export function turnTo(all: Inspectors, story: Story, key: number, id: string): Inspectors {
   const one = all.find((each) => each.key === key);
-  if (!one || one.id === id) return all;
+  if (!one || one.kind === "jotter" || one.id === id) return all;
   if (inspectorOf(all, story, one.kind, id)) return inspect(all, story, one.kind, id, one);
   // The author chose it here, so this one stays with it.
   return all.map((each) => (each.key === key ? { ...each, id, was: null, isComing: true } : each));
@@ -505,9 +536,9 @@ function canWait({ kind, follows }: Inspector): boolean {
   return kind === "scene" && follows;
 }
 
-/** Whether it is about something in the story that is open, or waits for that. */
+/** Whether it is about something in the story that is open, or waits for that. The Jotter always is. */
 export function isShown(one: Inspector, story: Story): boolean {
-  return canWait(one) || hasThing(one, story);
+  return one.kind === "jotter" || canWait(one) || hasThing(one, story);
 }
 
 /** Whether what it is about is in the story that is open. */

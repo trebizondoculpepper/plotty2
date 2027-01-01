@@ -17,6 +17,12 @@ const tab = (page: Page, name: string) => jotter(page).getByRole("button", { nam
 const about = (page: Page) => jotter(page).getByRole("heading", { level: 3 });
 const scene = (page: Page, id: string) => page.locator(`[data-scene="${id}"]`).first();
 
+/** Chooses an item in the Jotter's own menu. */
+async function option(page: Page, name: string) {
+  await page.getByRole("button", { name: "Options: Jotter" }).press("Enter");
+  await page.getByRole("menuitem", { name, exact: true }).press("Enter");
+}
+
 async function write(page: Page, words: string) {
   await addNote(jotter(page), words);
   // The next change is a step of its own for Undo.
@@ -111,7 +117,8 @@ test("a new note is one step for Undo, and shows on the scene's card", async ({ 
   }
 });
 
-const said = (page: Page) => jotter(page).getByRole("status").first();
+const said = (page: Page) =>
+  jotter(page).locator('[data-part="content"]').getByRole("status").first();
 const add = (page: Page) => jotter(page).getByRole("button", { name: /^Add note on / });
 
 test("each note is an idea: with the keys it is written in, resolved, reopened and unlinked", async ({
@@ -287,7 +294,7 @@ test("the window moves, changes size, collapses and stays that way", async ({ pa
   expect((await box()).width).toBe(720);
 
   await tab(page, "Book").click();
-  await jotter(page).getByRole("button", { name: "Collapse Jotter" }).click();
+  await option(page, "Collapse");
   await expect(tab(page, "Book")).toBeHidden();
   expect((await box()).height).toBeLessThan(60);
   await expectAccessible(page);
@@ -295,7 +302,7 @@ test("the window moves, changes size, collapses and stays that way", async ({ pa
   await page.reload();
   await expect(tab(page, "Book")).toBeHidden();
   expect(await box()).toMatchObject({ x: 36, width: 720 });
-  await jotter(page).getByRole("button", { name: "Open Jotter again" }).click();
+  await option(page, "Expand");
   await jotter(page)
     .getByRole("button", { name: /^Add note/ })
     .click();
@@ -320,7 +327,7 @@ test("a chapter's wheel opens it at the chapter, and shows that there are notes"
   await openScenes(page, withNotes(example(), { cstorm: "<p>Thunder</p>" }));
   await scene(page, "sash").click();
   await button(page, "Jotter").click();
-  await jotter(page).getByRole("button", { name: "Collapse Jotter" }).click();
+  await option(page, "Collapse");
   await page.getByRole("tab", { name: "Wheel" }).click();
   await chooseLayout(page, "By chapter");
   await expect(button(page, "Jotter of Arrival")).toHaveText("Jotter");

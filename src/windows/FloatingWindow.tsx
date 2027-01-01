@@ -42,17 +42,16 @@ interface FloatingWindowProps {
   readonly children: ReactNode;
   /** The colour of what the window is about. */
   readonly paint?: Paint;
-  /** For a window that can be reduced to its title. */
-  readonly collapsing?: { readonly isCollapsed: boolean; readonly turn: () => void };
-  /** What an Inspector has, since several can be open. */
+  /** What an Inspector has, and the Jotter. They stand in a dock too, and have the same options. */
   readonly inspector?: InspectorPlace;
   /** What stays in sight at its end. */
   readonly footer?: ReactNode;
 }
 
-/** Which of the open Inspectors a window is. */
+/** Which of the open Inspectors a window is, or that it is the Jotter. */
 export interface InspectorPlace {
   readonly key: number;
+  readonly isInspector: boolean;
   /** The id of what it is about. */
   readonly id: string | null;
   /** Its place among those that were opened for the same kind, from 0. */
@@ -157,7 +156,6 @@ export function FloatingWindow({
   onEscape: escape = onClose,
   children,
   paint,
-  collapsing: ownCollapsing,
   inspector,
   footer,
 }: FloatingWindowProps) {
@@ -165,7 +163,7 @@ export function FloatingWindow({
   const heading = useId();
   const title = inspector ? viewName(ownTitle, inspector) : ownTitle;
   const about = inspector && ownAbout !== undefined ? viewName(ownAbout, inspector) : ownAbout;
-  const isCollapsed = (inspector ?? ownCollapsing)?.isCollapsed ?? false;
+  const isCollapsed = inspector?.isCollapsed ?? false;
   const slot = inspector?.slot ?? 0;
   const stand = inspector?.stand ?? { name, start };
   const { place, move, resize } = useWindowPlace(
@@ -205,8 +203,9 @@ export function FloatingWindow({
     if (!within && keysAreTaken(event.target)) return;
     // What was put aside stays there.
     if (!within && inspector?.isCollapsed) return;
-    // From the page, the Inspector that was opened last goes first, and then the other windows.
-    const open = "[data-inspector]:not([hidden], [data-collapsed])";
+    // From the page, the Inspector that was opened last goes first, and then the Jotter and
+    // the other windows.
+    const open = "[data-inspector]:not([data-window='jotter'], [hidden], [data-collapsed])";
     const last = [...document.querySelectorAll(open)].at(-1);
     if (!within && last && last !== area.current) return;
     event.preventDefault();
@@ -316,17 +315,6 @@ export function FloatingWindow({
           <small title="More in this dock">and {dock.others} more</small>
         )}
         {inspector && <InspectorOptions place={inspector} {...{ own, title, strip }} />}
-        {!inspector && ownCollapsing && (
-          <button
-            type="button"
-            aria-label={isCollapsed ? `Open ${own} again` : `Collapse ${own}`}
-            aria-expanded={!isCollapsed}
-            title={isCollapsed ? "Open again" : "Collapse"}
-            onClick={ownCollapsing.turn}
-          >
-            {isCollapsed ? "+" : "–"}
-          </button>
-        )}
         {inspector ? (
           <Tip words="Close" strip={strip}>
             <Button

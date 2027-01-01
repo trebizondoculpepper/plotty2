@@ -7,6 +7,7 @@ export function inspectorNames(story: Story, things: readonly Thing[]): readonly
   const kinds = { scene: "Scene", chapter: divisionOf(story).One, tag: "Tag", idea: "Idea" };
   return tabNames(story, things).map(({ name, where }, i) => {
     const { kind, id } = things[i];
+    if (kind === "jotter") return "Jotter";
     if (id === null) return "Scene Inspector, without a scene";
     return `${kinds[kind]}: ${name || "without a name"}${where === null ? "" : ` (${where})`}`;
   });

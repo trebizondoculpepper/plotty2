@@ -4,9 +4,9 @@ import { sceneWhere } from "./scenePlace.ts";
 import type { Story } from "./story.ts";
 import { chapterTitle, ideaWords, sceneTitle } from "./titles.ts";
 
-/** A scene, a chapter, a tag or an idea. */
+/** A scene, a chapter, a tag or an idea, or the Jotter, which is about no single one. */
 export interface Thing {
-  readonly kind: "scene" | "chapter" | "tag" | "idea";
+  readonly kind: "scene" | "chapter" | "tag" | "idea" | "jotter";
   /** null for the place of a scene that isn't chosen yet. */
   readonly id: string | null;
   /** Which one of several that show the same thing, from 1. */
@@ -52,6 +52,7 @@ const isSame = (one: string, other: string) =>
   one.trim().toLowerCase() === other.trim().toLowerCase();
 
 function nameOf(story: Story, { kind, id }: Thing): string {
+  if (kind === "jotter") return "Jotter";
   if (kind === "tag") return story.tags.find((tag) => tag.id === id)?.name ?? "";
   if (kind === "idea") {
     const idea = story.ideas.find((each) => each.id === id);
@@ -66,6 +67,7 @@ function nameOf(story: Story, { kind, id }: Thing): string {
 }
 
 function whereIs(story: Story, { kind, id }: Thing): string {
+  if (kind === "jotter") return "Notes";
   if (kind === "tag") return "Tag";
   if (kind === "idea") return "Idea";
   if (kind === "chapter" && id !== null) return chapterWhere(story, id);

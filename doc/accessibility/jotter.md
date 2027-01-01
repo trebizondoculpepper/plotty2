@@ -1,6 +1,6 @@
 # The Jotter: accessibility
 
-The [plan and evidence](index.md) for the [notes in the Jotter](../spec/finding.md#each-note-is-an-idea), which the card of a scene in Detail has too. Moving and sizing its window is as for every [window that floats](../spec/shared-windows.md).
+The [plan and evidence](index.md) for the [notes in the Jotter](../spec/finding.md#each-note-is-an-idea), which the card of a scene in Detail has too. Where it stands is [below](#where-it-stands).
 
 ## Actions
 
@@ -30,3 +30,30 @@ Of 1 January 2027, in Chromium. The tests are in [e2e/jotter.spec.ts](../../e2e/
 | Touch                             | Pass       | "it fits, and is written in by touch", with a finger that the browser imitates             |
 | Screen readers, speech input      | Unverified | None was tried                                                                             |
 | 1.4.4 Resize text                 | Unverified | No page was zoomed                                                                         |
+
+## Where it stands
+
+The Jotter docks, floats and stays across tabs with the menu of an Inspector (#901). The [plan](https://github.com/trebizondoculpepper/plotty2/issues/901#issuecomment-8281893460) is on the ticket, and the rules are in [Where it stands](../spec/finding.md#where-it-stands).
+
+| Spoken intent            | Target                                                                                     | Path                        | Spoken result                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------ | --------------------------- | ------------------------------------------------------ |
+| "Jotter"                 | The button in the bar, the item in the menu of a scene, or the button on a chapter's wheel | `Return`, a click or a tap  | The window "Jotter" has the focus, where it stood last |
+| "What can I do with it?" | "Options: Jotter", which shows as "⋮"                                                      | The same                    | The menu, with only what does something now            |
+| "Put it on the left"     | "Dock at the left"                                                                         | The same, or the arrow keys | "Jotter is at the left now." The focus is on "⋮"       |
+| "Let it float"           | "Float over the page", or dragging its title                                               | The same                    | "Jotter floats now." The focus is on "⋮"               |
+| "Only here"              | "Keep across tabs"                                                                         | The same                    | "“Keep across tabs” is off for Jotter."                |
+| "Smaller", "Back"        | "Collapse", "Expand"                                                                       | The same                    | "Jotter is collapsed.", "Jotter is open again."        |
+| "Close"                  | "Close Jotter", or `Escape`                                                                | The same                    | The focus is where it was before                       |
+
+Results of 1 January 2027, in Chromium. The tests are in [e2e/jotterDock.spec.ts](../../e2e/jotterDock.spec.ts).
+
+| Criterion                                                        | Result     | Evidence                                                                                                        |
+| ---------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------- |
+| 1.4.10 Reflow                                                    | Pass       | At 320 by 800 pixels it is in the dock at the bottom, nothing is wider than the window, and axe found nothing   |
+| 2.1.1 Keyboard                                                   | Pass       | Docking at both sides, collapsing, floating and closing were done with the keys alone, with a note half written |
+| 2.5.7 Dragging movements                                         | Pass       | Each place has an item in the menu. Moving and sizing have the arrow keys                                       |
+| 2.4.3 Focus order                                                | Pass       | The focus is on "⋮" after each item, and on "Jotter" in the bar after closing                                   |
+| 4.1.2 Names and roles                                            | Pass       | It is a region, and the panel of a tab where it shares a dock. The tests find it by these                       |
+| 4.1.3 Status messages                                            | Pass       | What came of an item is in a live region. That a screen reader says it is unverified                            |
+| Touch                                                            | Pass       | Docking, floating and closing, with a finger that the browser imitates                                          |
+| A screen reader, speech input, a real touch screen, browser zoom | Unverified | None of them was tried                                                                                          |

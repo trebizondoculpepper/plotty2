@@ -233,7 +233,8 @@ test("two chapters have buttons that say which one they are of, and close before
   await expect(button(page, "Save")).toBeVisible();
   await tab(page, "Scenes").focus();
   await page.keyboard.press("Escape");
-  await expect(all(page)).toHaveCount(0);
+  // Only the Jotter is left, which stands like an Inspector.
+  await expect(all(page)).toHaveCount(1);
   await expect(page.getByRole("region", { name: "Jotter", exact: true })).toBeVisible();
 });
 

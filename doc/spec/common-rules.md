@@ -191,7 +191,7 @@ An Inspector shows everything about one thing, and changes it. The [Scene Inspec
 - **"Collapse" puts one aside without closing it.** Of a dock at the side a strip with the title is left, of the one at the bottom a line, and of one that floats its title, which still moves it. In a dock it says how many more are there. The page has the room meanwhile. "Expand", in the same place of its options, brings everything back as it was, and so does opening its thing again. One that follows the selection goes on following. `Escape` in the page leaves it, and with the focus in it closes it. With changes that aren't saved it opens then, to ask about them. Whether one is collapsed is never in the story and is no step for Undo, and an Inspector never opens collapsed.
 - With several of a kind open, the names of their buttons say which one they are of, such as "Close Scene Inspector: Chapter 1, Scene 2 — The ball".
 - **An Inspector closes when its thing is deleted,** and only that one. Another story closes all of them, apart from a Scene Inspector that follows, which waits for a scene.
-- **`Escape`** closes the one that has the focus. With the focus in the page, it closes the one that was opened last of those that show, one for each press, before any other window.
+- **`Escape`** closes the one that has the focus. With the focus in the page, it closes the one that was opened last of those that show, one for each press, before the Jotter and any other window.
 - **`Escape` and "×" never lose words.** Where changes have to be saved, they ask first: "Some changes aren’t saved." with "Keep editing" and "Discard changes". `Escape` then goes back to editing. "Cancel" gives the changes up at once. These buttons stay in sight while the rest scrolls.
 - **Changes that aren't saved wait.** They stay while other things are done. When the thing is deleted they go with it, a message says so, and Undo brings both back. Closing the page asks first. If the same field changed somewhere else meanwhile, a line in the Inspector says so and offers the newer words, so that saving never replaces them without a warning. Saving changes only the fields that were changed there.
 - It gives the focus back to where it was opened from.
@@ -211,17 +211,18 @@ An Inspector shows everything about one thing, and changes it. The [Scene Inspec
 
 ### Inspectors, dialogs and tools
 
-| What it is                                                     | Such as                                                     | How it behaves                                                                                                      |
-| -------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **An Inspector:** everything about one thing                   | The Scene, Chapter, Tag and Idea Inspector                  | In a dock or floating. The page and the others stay usable. It can be collapsed, and keeps what isn't saved         |
-| **A [dialog](#telling-what-happened):** a question or a choice | "Delete “Storm”?", "Some changes aren’t saved", "New story" | Over everything, and keeps the focus until it is answered or closed. Nothing behind it can be used                  |
-| **A tool:** used beside the work                               | The [Jotter, Colours and Stamps](shared-windows.md)         | Always floats, at every width, and the page stays usable. It has no "Keep across tabs", since it belongs to no view |
+| What it is                                                     | Such as                                                     | How it behaves                                                                                                                                                               |
+| -------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **An Inspector:** everything about one thing                   | The Scene, Chapter, Tag and Idea Inspector                  | In a dock or floating. The page and the others stay usable. It can be collapsed, and keeps what isn't saved                                                                  |
+| **A [dialog](#telling-what-happened):** a question or a choice | "Delete “Storm”?", "Some changes aren’t saved", "New story" | Over everything, and keeps the focus until it is answered or closed. Nothing behind it can be used                                                                           |
+| **The [Jotter](finding.md#jotter):** notes beside the work     | On a scene, a chapter or the book                           | In a dock or floating, with the options of an Inspector. It floats at first, and stays open in every view. It isn’t counted as [the one Inspector](#one-inspector-at-a-time) |
+| **A tool:** used beside the work                               | [Colours and Stamps](shared-windows.md)                     | Always floats, at every width, and the page stays usable. It has no "Keep across tabs", since it belongs to no view                                                          |
 
 What belongs to one thing goes into its Inspector, and never into a dialog of its own.
 
 ### One Inspector at a time
 
-With "Allow several Inspectors" off in [System settings](page-frame.md#system-settings), what the author opens shows in the one Inspector that there is, in place of what it had. No row of tabs shows, and nothing opens a second one, docked or floating. All else is as above.
+With "Allow several Inspectors" off in [System settings](page-frame.md#system-settings), what the author opens shows in the one Inspector that there is, in place of what it had. Nothing opens a second one, docked or floating, and a row of tabs shows only with the [Jotter](finding.md#jotter), which isn’t counted. All else is as above.
 
 - **It stays where it is,** docked, or floating at the same place and size, and kept across tabs when it was. That keeps it in every view, and not at its thing. Else it belongs to the view where something was opened in it last.
 - **Following** goes on while it shows things of one kind. At a thing of another kind it is off, apart from the button "Scene Inspector", which always opens one that follows.
