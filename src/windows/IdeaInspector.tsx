@@ -24,7 +24,8 @@ import {
   unlinkFromPassage,
 } from "../ui/ideaActions.ts";
 import { ideaNames } from "../ui/ideaNames.ts";
-import { IdeaTypes } from "../ui/IdeaTypes.tsx";
+import { TypeChoice } from "../ui/TypeChoice.tsx";
+import { IDEA_TYPE_IDS } from "../model/tagTypes.ts";
 import { Illustrate } from "../ui/Illustrate.tsx";
 import { LinkWindow, type Linking } from "../ui/LinkWindow.tsx";
 import { ResolvedIdea } from "../ui/ResolvedIdea.tsx";
@@ -142,10 +143,11 @@ function IdeaParts(props: IdeaPartsProps) {
 
   return (
     <div ref={parts} className={styles.parts}>
-      <IdeaTypes
+      <TypeChoice
         label="Type"
+        types={IDEA_TYPE_IDS}
         type={idea.type}
-        onChange={(type) => attempt(story, change, (now) => editIdea(now, id, { type }))}
+        onChoose={(type) => attempt(story, change, (now) => editIdea(now, id, { type }))}
       />
       <Words
         idea={idea}

@@ -10,7 +10,7 @@ type RichText = string;
 type Color = `#${string}`;
 
 export interface Story {
-  format: 1;
+  format: 2;
   title: string;
   /** A novel when left out. A play has acts where a novel has chapters. */
   kind?: "novel" | "play";
@@ -134,7 +134,8 @@ export interface TagLink {
 }
 
 export interface Idea {
-  type: "place" | "person" | "event" | "object" | "theme";
+  /** One of a tag. An idea is never a stamp. */
+  type: Exclude<Tag["type"], "utility">;
   /** The words, without their formatting. */
   text: string;
   /** The same words with their formatting, if they have any. These are the ones that count. */

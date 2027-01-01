@@ -1,10 +1,9 @@
-import { tagType } from "../model/tagTypes.ts";
 import { useId } from "react";
 import { linkable, linksOf } from "../model/ideaLinks.ts";
 import type { Idea, Story } from "../model/story.ts";
 import { sceneTitle } from "../model/titles.ts";
 import type { Linking } from "../ui/LinkWindow.tsx";
-import { TYPE_WORDS } from "../ui/ideaTypes.ts";
+import { tagType } from "../model/tagTypes.ts";
 import { usePartName } from "../ui/partName.ts";
 import styles from "./IdeaInspector.module.css";
 
@@ -67,7 +66,7 @@ export function IdeaLinks(props: IdeaLinksProps) {
 
 /** "Theme. Tag: Kindness repaid, Emotion." */
 function kindOf(story: Story, idea: Idea): string {
-  const type = TYPE_WORDS.find(([each]) => each === idea.type)?.[1];
+  const type = tagType(idea.type).name;
   const things = [...idea.tags, ...idea.became.map(({ id }) => id)].flatMap((id) => {
     const scene = story.scenes.find((each) => each.id === id);
     const tag = story.tags.find((each) => each.id === id);

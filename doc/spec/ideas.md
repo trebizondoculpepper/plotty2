@@ -9,11 +9,11 @@ The view has four areas: the tools at the top, the board, a row below it with wh
 ## Capturing
 
 - The box says "Type an idea and press Enter". `Return` adds a card with those words and empties the box, which keeps the focus. Text that is empty or only spaces adds nothing. Words that aren’t added yet are still there after another view was open. They go when another story is opened or begun, and when the page closes.
-- Coloured dots beside it choose the type of the next idea: Place, Person, Event, Object or Theme. It starts on Event, and the name of the chosen one is shown.
+- "Type of the next idea" beside it chooses what kind of thing comes next. Ideas have the same [types](story-model.md#types-of-tags) as tags, without Utility, since a tag of that type is a stamp. The button shows the sign and the name of the chosen one. Its list has all eleven, each with its sign, its name, what it means and an example, as in the [Tag Inspector](tags.md). It starts on Event, and then keeps what was chosen last until the page closes.
 - The new card lands at a random spot in the part of the board that can be seen, at least 20 pixels from its edges.
 - With no cards the board says "No ideas yet. Type one above."
 
-The colours of the types are in [Appearance](appearance.md#ideas). A card can have a colour of its own from the [labels](shared-windows.md#colours). The type stays as it was. "Automatic colour" goes back to the type's colour.
+A card has the sign and the [colour](appearance.md#ideas) of its type, as a tag of that type has. It can have a colour of its own from the [labels](shared-windows.md#colours). The type stays as it was. "Automatic colour" goes back to the type's colour. Where a card or an entry in a list shows its type by sign or colour, its name or its text says it too.
 
 ### From a passage
 
@@ -207,7 +207,7 @@ Right-clicking an idea opens its menu. A long press does the same by touch, and 
 Ideas may be promoted into other things later, so the menu, the links and the story file must have room for more kinds of target. There are none besides scenes and tags now.
 
 - **To a scene:** the scene is unplaced, and goes after the other unplaced ones. Its title is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the précis. A line says "New unplaced scene made: title".
-- **To a tag:** the tag's [type](story-model.md#types-of-tags) follows from that of the idea: a Place becomes a Location, a Person a Character, an Object a Thing and a Theme a Theme. An Event becomes Unknown, since that is also what an idea is when nobody chose its type. Promoting never makes a new type. The tag's name is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the description. The tag isn't linked to any scene yet. The idea keeps the tags that it had, and gets this one besides. A line says "New tag made: name. Its type is Location." If a tag with that name exists, no new one is made: the idea is linked to that tag, whose description stays as it is, and the line says "Linked to the tag: name", with its type.
+- **To a tag:** the tag has the [type](story-model.md#types-of-tags) of the idea, and with it the same sign and colour. A colour that the author gave the idea isn't handed on. The tag's name is the idea's first line, cut at 80 characters, or "New idea". If the text is longer than 80 characters or has several lines, all of it becomes the description. The tag isn't linked to any scene yet. The idea keeps the tags that it had, and gets this one besides. A line says "New tag made: name. Its type is Location." If a tag with that name exists, no new one is made: the idea is linked to that tag, whose description stays as it is, and the line says "Linked to the tag: name", with its type. Both keep their own type. If the two differ, the line goes on: "The idea stays Location."
 - **Added to a scene:** the words become a new paragraph at the end of the précis, whose formatting stays. A line says "Added to title".
 
 "Add to scene…" opens a small window with a list of the scenes, and isn't in the menu while the story has none. After each of these the idea stays on the board where it was, with its links and labels, and the focus stays on it or on the button.
@@ -234,7 +234,7 @@ An [Inspector](common-rules.md#inspectors) with everything about one idea on the
 
 It has, from top to bottom:
 
-- The dots for its type.
+- Its type, with the same list as for the next idea, and what the chosen one means.
 - "Words", a [note field](writing-text.md) with the same tools, keys and colours as the Jotter. They are kept with each key, and show on the card at once, [without their formatting](#formatted-words). An idea can't be left without words: then "An idea needs words." shows, and the last ones come back. A note on a passage can, because it has the passage.
 - For a note on a passage, "Passages": each one in quotation marks, in the order of the story and then of the texts, with a [button to its place](#from-a-passage) that has the title of the scene and the number of the note there, and "Unlink". One that is gone says "Passage unavailable", and its button opens the scene at the note, where it can be attached again. After "Unlink" the focus goes to the passage beside it, or to "Words" when none is left. An idea without words of its own keeps those of the last passage that goes, so that its card is never empty.
 - "Promote to scene", "Promote to tag" and "Add to scene…", as in the [menu](#promoting-an-idea).

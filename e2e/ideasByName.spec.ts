@@ -80,7 +80,7 @@ test("an idea becomes a tag of a type, and keeps its links", async ({ page }) =>
   await links(page).getByRole("button", { name: "Go to Kindness repaid" }).press("Enter");
   await expect(card(page, "Kindness repaid, Event")).toBeFocused();
   await button(page, "Promote to tag").press("Enter");
-  await said(page, "New tag made: Kindness repaid. Its type is Unknown.");
+  await said(page, "New tag made: Kindness repaid. Its type is Event.");
   await expect(button(page, "Promote to tag")).toBeFocused();
   await expect(card(page, "Kindness repaid, Event")).toHaveAttribute("aria-pressed", "true");
 

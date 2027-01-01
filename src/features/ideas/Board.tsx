@@ -36,7 +36,7 @@ import { ideaPaint } from "../../ui/paint.ts";
 import { Drawing } from "../../ui/Drawing.tsx";
 import styles from "./Ideas.module.css";
 import { HiddenLine, LineEnds, LinkLine, type HiddenEdge, type LinkEdge } from "./LinkLine.tsx";
-import { TYPE_WORDS } from "../../ui/ideaTypes.ts";
+import { tagType } from "../../model/tagTypes.ts";
 
 type CardNode = Node<
   { readonly idea: Idea; readonly source: string | null; readonly isFaded: boolean },
@@ -117,7 +117,10 @@ function Card({ data: { idea, source, isFaded } }: NodeProps<CardNode>) {
   return (
     <div className={styles.card} data-dimmed={isFaded} {...ideaPaint(idea)}>
       <LineEnds />
-      <span>{ideaWords(idea)}</span>
+      <span>
+        <span aria-hidden="true">{tagType(idea.type).icon} </span>
+        {ideaWords(idea)}
+      </span>
       {source !== null && (
         <small data-source title="Show it in the Scene Inspector">
           ¶ {source}
@@ -265,7 +268,7 @@ export function Board(props: BoardProps) {
   const nodes = ideas.map((idea, i): CardNode => {
     const isSelected = selected.includes(idea.id);
     const source = sourceOf(idea);
-    const type = TYPE_WORDS.find(([each]) => each === idea.type)?.[1];
+    const type = tagType(idea.type).name;
     return {
       id: idea.id,
       type: "idea",

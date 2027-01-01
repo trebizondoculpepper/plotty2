@@ -106,7 +106,7 @@ test.describe("on a wide screen", () => {
   });
 
   test("an idea becomes a tag, and a scene as well", async ({ page }) => {
-    await open(page, withIdeas({ text: "Glass slippers", type: "object" }));
+    await open(page, withIdeas({ text: "Glass slippers", type: "thing" }));
     await card(page, "Glass slippers").click({ button: "right" });
     await item(page, "Promote to tag").click();
     await expect(page.getByText("New tag made: Glass slippers")).toBeVisible();
@@ -133,15 +133,20 @@ test.describe("on a wide screen", () => {
   });
 
   test("a tag that has the name is linked instead of a new one", async ({ page }) => {
-    await open(page, withIdeas({ text: "Mara", type: "person" }, { text: "mara", type: "place" }));
-    await card(page, "Mara, Person").click({ button: "right" });
+    await open(
+      page,
+      withIdeas({ text: "Mara", type: "character" }, { text: "mara", type: "location" }),
+    );
+    await card(page, "Mara, Character").click({ button: "right" });
     await item(page, "Promote to tag").click();
-    await card(page, "mara, Place").click({ button: "right" });
+    await card(page, "mara, Location").click({ button: "right" });
     await item(page, "Promote to tag").click();
     await expect(
-      page.getByText("Linked to the tag: Mara. Its type is Character.", { exact: true }),
+      page.getByText("Linked to the tag: Mara. Its type is Character. The idea stays Location.", {
+        exact: true,
+      }),
     ).toBeVisible();
-    await inspectIdea(page, card(page, "mara, Place"));
+    await inspectIdea(page, card(page, "mara, Location"));
     await button(page, "Tag: Mara").click();
     const tag = inspectorNamed(page, /^Tag Inspector/);
     await expect(tag.getByRole("region", { name: "From idea" }).getByRole("button")).toHaveCount(2);
@@ -291,9 +296,9 @@ test.describe("on a phone", () => {
 test("a place becomes a Location with the keys, tags a scene, filters, and is saved", async ({
   page,
 }) => {
-  await openScenes(page, withIdeas({ text: "The pier", type: "place" }));
+  await openScenes(page, withIdeas({ text: "The pier", type: "location" }));
   await page.getByRole("tab", { name: "Ideas" }).press("Enter");
-  await inspectIdea(page, card(page, "The pier, Place"));
+  await inspectIdea(page, card(page, "The pier, Location"));
   await button(page, "Promote to tag").press("Enter");
   await expectSaid(page, "New tag made: The pier. Its type is Location.");
   await expect(button(page, "Promote to tag")).toBeFocused();

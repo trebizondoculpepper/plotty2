@@ -68,7 +68,8 @@ import { useDropPlace } from "./useDropPlace.ts";
 import { Burst } from "./Burst.tsx";
 import styles from "./Ideas.module.css";
 import { LinkWindow, type Linking } from "../../ui/LinkWindow.tsx";
-import { IdeaTypes } from "../../ui/IdeaTypes.tsx";
+import { TypeChoice } from "../../ui/TypeChoice.tsx";
+import { IDEA_TYPE_IDS } from "../../model/tagTypes.ts";
 import { SelectedIdeas } from "./SelectedIdeas.tsx";
 import { Resolved } from "./Resolved.tsx";
 import { Unplaced } from "./Unplaced.tsx";
@@ -545,7 +546,13 @@ function IdeasOnBoard(props: ViewProps) {
           value={text}
           onChange={({ target }) => setText(target.value)}
         />
-        <IdeaTypes label="Type of the next idea" type={type} onChange={setType} />
+        <TypeChoice
+          label="Type of the next idea"
+          types={IDEA_TYPE_IDS}
+          type={type}
+          onChoose={setType}
+          isShort
+        />
       </form>
       <div className={styles.row}>
         <button type="button" aria-pressed={!isGrid} onClick={() => setIsGrid(false)}>

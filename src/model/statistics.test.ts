@@ -47,6 +47,6 @@ test("tags are counted by type, and ideas without the retired ones", () => {
   story = done(promoteToTag(story, shoe)).story;
   story = done(promoteToScene(story, fog)).story;
   story = done(resolveIdeas(story, [dust])).story;
-  expect(typesOf(story)).toEqual(["Location 0", "Character 1", "Emotion 1", "Unknown 1"]);
+  expect(typesOf(story)).toEqual(["Location 0", "Character 1", "Emotion 1", "Event 1"]);
   expect(statisticsOf(story)).toMatchObject({ tags: 3, usedIdeas: 2, unusedIdeas: 1, unplaced: 1 });
 });

@@ -73,10 +73,6 @@ describe.each(skins)("$path", ({ styles, values }) => {
       `stamp-${stamp}-text`,
       `stamp-${stamp}`,
     ]),
-    ...["place", "person", "event", "object", "theme"].map((type) => [
-      `idea-${type}-text`,
-      `idea-${type}`,
-    ]),
   ])("%s can be read on %s", (text, behind) => {
     expect(contrast(color(text), color(behind))).toBeGreaterThanOrEqual(4.5);
   });

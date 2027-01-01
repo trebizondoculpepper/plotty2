@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { chooseNextType, chooseType, typeOf } from "./tagType.ts";
 import { knowsAutosave, openBlank, chooseInMenu } from "./open.ts";
 import { expectAccessible } from "./accessible.ts";
 import { inspectIdea } from "./inspector.ts";
@@ -68,11 +69,11 @@ test("an idea lands where it can be seen, and the box keeps the focus", async ({
   await box.fill("   ");
   await box.press("Enter");
   await expect(page.getByText("No ideas yet. Type one above.")).toBeVisible();
-  await page.getByRole("radio", { name: "Person" }).check();
+  await chooseNextType(page, "Character");
   await add(page, "The fairy godmother");
   await expect(box).toBeFocused();
   await expect(box).toHaveValue("");
-  await expect(card(page, "The fairy godmother, Person")).toBeVisible();
+  await expect(card(page, "The fairy godmother, Character")).toBeVisible();
   const { x, y } = await at(page, "The fairy godmother");
   const frame = await board(page).boundingBox();
   expect(x).toBeGreaterThanOrEqual(20);
@@ -302,7 +303,7 @@ test("the words and the type of an idea can be changed, and an idea deleted", as
   await fog.getByRole("button", { name: "Close Idea Inspector" }).click();
   await expect(card(page, "Thick fog")).toBeFocused();
   const rain = await inspectIdea(page, card(page, "Rain"));
-  await rain.getByRole("radio", { name: "Theme" }).check();
+  await chooseType(page, "Theme", rain);
   await expect(card(page, "Rain, Theme")).toBeVisible();
   await page.getByRole("textbox", { name: "Words" }).fill(" ");
   await page.keyboard.press("Tab");
@@ -336,8 +337,71 @@ test("two ideas can be paired, and a burst lasts five minutes", async ({ page })
   await expect(button(page, "5-min burst")).toBeVisible();
 });
 
+test("the type of the next idea is chosen with the keys, from those of tags without Utility", async ({
+  page,
+}) => {
+  // Not all of the list fits, so it has to scroll to the one that is chosen.
+  await page.setViewportSize({ width: 1300, height: 700 });
+  const box = page.getByRole("textbox", { name: "New idea" });
+  await box.focus();
+  await page.keyboard.press("Tab");
+  const next = page.getByRole("button", { name: "Event Type of the next idea" });
+  await expect(next).toBeFocused();
+  await page.keyboard.press("Enter");
+  const options = page.getByRole("listbox", { name: "Type of the next idea" }).getByRole("option");
+  await expect(options).toHaveCount(11);
+  await expect(page.getByRole("option", { name: "Utility" })).toHaveCount(0);
+  await expect(page.getByRole("option", { name: "Event" })).toBeFocused();
+  await expect(page.getByRole("option", { name: "Event" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("option", { name: "MacGuffin" })).toHaveAccessibleDescription(/./);
+  // What a type means is its description, which this rule takes for a part of its name.
+  await expectAccessible(page, [
+    ...["landmark-one-main", "page-has-heading-one", "region", "label-content-name-mismatch"],
+  ]);
+  await page.keyboard.type("mac");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "MacGuffin Type of the next idea" })).toBeFocused();
+  await add(page, "The falcon");
+  await expect(card(page, "The falcon, MacGuffin")).toBeVisible();
+  await page.getByRole("button", { name: "MacGuffin Type of the next idea" }).click();
+  await page.getByRole("option", { name: "Event" }).click();
+  await page.getByRole("button", { name: "Event Type of the next idea" }).click();
+  await expect(page.getByRole("option", { name: "Event" })).toBeInViewport({ ratio: 1 });
+  await page.getByRole("option", { name: "MacGuffin" }).click();
+  // It stays for the one after that.
+  await add(page, "The suitcase");
+  await expect(card(page, "The suitcase, MacGuffin")).toBeVisible();
+
+  await page.clock.runFor(1000);
+  const open = await inspectIdea(page, card(page, "The falcon"));
+  await chooseType(page, "Thing", open);
+  await expect(card(page, "The falcon, Thing")).toBeVisible();
+  await page.clock.runFor(1000);
+  await chooseInMenu(page, "Undo");
+  await expect(card(page, "The falcon, MacGuffin")).toBeVisible();
+  await expect(typeOf(open)).toHaveAccessibleName("MacGuffin Type");
+});
+
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true });
+
+  test("the type of the next idea is chosen by touch in a narrow window", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.getByRole("button", { name: "Event Type of the next idea" }).tap();
+    const option = page.getByRole("option", { name: "Emotion" });
+    await option.scrollIntoViewIfNeeded();
+    const { x, width } = (await option.boundingBox())!;
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x + width).toBeLessThanOrEqual(320);
+    await option.tap();
+    await expect(page.getByRole("button", { name: "Emotion Type of the next idea" })).toBeVisible();
+    await add(page, "Dread");
+    await expect(card(page, "Dread, Emotion")).toBeVisible();
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra).toBeLessThanOrEqual(0);
+  });
 
   test("ideas can be selected, merged and resolved by touch", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });

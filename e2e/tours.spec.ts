@@ -422,7 +422,12 @@ test("after those of the view, two messages say at the closed menu what is in it
   await expect(page.getByRole("menuitem", { name: "Save story" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);
+  // Another view says what is new there, and then the menu goes on.
   await view(page, "Ideas").click();
+  await expect(message(page)).toContainText("Ideas and tags share their types now.");
+  await expectAccessible(page);
+  await inTour(page, "Finish").click();
+  await expect(message(page)).toContainText("“Save story” in this menu keeps the story");
   await inTour(page, "Next").click();
   await expect(message(page)).toContainText("“Open story” in this menu shows all stories");
   await expectAccessible(page);

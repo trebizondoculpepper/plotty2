@@ -9,6 +9,8 @@ import {
   type Scene,
   type Story,
 } from "../model/story.ts";
+import { IDEA_TYPE_IDS } from "../model/tagTypes.ts";
+import { OLD_IDEA_TYPES } from "./oldIdeaTypes.ts";
 import { ideasOfPages, type OldPage } from "./oldPages.ts";
 import { stampsAsLinks, type OldStamp } from "./oldStamps.ts";
 import { diff, patched } from "./patch.ts";
@@ -44,12 +46,18 @@ interface With<Each>
   readonly unplacedChapters: readonly (Chapter & Page)[];
 }
 
+/** Before ideas had the types of tags. */
+interface WithOldTypes extends Omit<Story, "ideas"> {
+  readonly ideas: readonly (Omit<Idea, "type"> & { readonly type: string })[];
+}
+
 /** A version of a story as older steps have it, by the number of their shape. */
 export interface OldStories {
   readonly 1: With<FirstIdea>;
   readonly 2: With<PlainIdea>;
   readonly 3: With<Idea>;
   readonly 4: WithStamps;
+  readonly 5: WithOldTypes;
 }
 
 /** The same versions as they are now, from steps of the first shape. */
@@ -79,7 +87,16 @@ export function fromFourthShape(stories: readonly OldStories[4][]): readonly Sto
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- it equals the story
     all.push(change ? (patched(before, change) as Story) : now);
   }
-  return all;
+  return fromFifthShape(all);
+}
+
+/** And from steps of the fifth one. */
+export function fromFifthShape(stories: readonly OldStories[5][]): readonly Story[] {
+  const withNewTypes = eachOnce((idea: WithOldTypes["ideas"][number]): Idea => {
+    const type = OLD_IDEA_TYPES.get(idea.type) ?? IDEA_TYPE_IDS.find((id) => id === idea.type);
+    return { ...idea, type: type ?? "unknown" };
+  });
+  return stories.map((story) => ({ ...story, ideas: withNewTypes(story.ideas) }));
 }
 
 /** What two versions share they go on sharing, as Undo expects. */

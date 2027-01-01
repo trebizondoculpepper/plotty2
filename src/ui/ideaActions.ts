@@ -33,7 +33,11 @@ export function toTag(story: Story, change: Change, id: string): string | null {
   if (!edit.ok) return null;
   const isNew = edit.story.tags.length > story.tags.length;
   const { name, type } = edit.thing;
-  return `${isNew ? "New tag made" : "Linked to the tag"}: ${name}. Its type is ${tagType(type).name}.`;
+  const typeName = tagType(type).name;
+  if (isNew) return `New tag made: ${name}. Its type is ${typeName}.`;
+  const idea = story.ideas.find((each) => each.id === id);
+  const stays = !idea || idea.type === type ? "" : ` The idea stays ${tagType(idea.type).name}.`;
+  return `Linked to the tag: ${name}. Its type is ${typeName}.${stays}`;
 }
 
 /** Adds the words of ideas to a scene. */

@@ -8,6 +8,7 @@ import type { Copy, Follows } from "./copy.ts";
 import { answer, inStore, type StoreName } from "./database.ts";
 import {
   fromFirstShape,
+  fromFifthShape,
   fromFourthShape,
   fromSecondShape,
   fromThirdShape,
@@ -40,7 +41,7 @@ export type Belongs = Pick<Copy, "id" | "mark" | "writer" | "savedAt" | "before"
  * that the app can't show, and turn those into the new shape, since they can hold what is nowhere
  * else. A test notices when that was forgotten.
  */
-const SHAPE = 5;
+const SHAPE = 6;
 /** Before an idea could be a note on several passages. */
 const FIRST_SHAPE = 1;
 /** Before the words of an idea could have formatting. */
@@ -49,6 +50,8 @@ const SECOND_SHAPE = 2;
 const THIRD_SHAPE = 3;
 /** Before a stamp on a scene was a link to a tag. */
 const FOURTH_SHAPE = 4;
+/** Before ideas had the types of tags. */
+const FIFTH_SHAPE = 5;
 
 interface Row {
   readonly id: string;
@@ -390,7 +393,7 @@ function readRows(
 ): { readonly head: Head; readonly steps: Steps } | null {
   const byId = new Map(rows.map((each) => [each.id, each]));
   const head = headIn(byId.get(headOf(story)));
-  const shapes = [SHAPE, FOURTH_SHAPE, THIRD_SHAPE, SECOND_SHAPE, FIRST_SHAPE];
+  const shapes = [SHAPE, FIFTH_SHAPE, FOURTH_SHAPE, THIRD_SHAPE, SECOND_SHAPE, FIRST_SHAPE];
   if (!head || !shapes.includes(head.shape)) return null;
   const read = (number: number): unknown => {
     const found = byId.get(stepOf(story, number));
@@ -419,7 +422,9 @@ function readRows(
         ? fromSecondShape(stories as unknown as readonly OldStories[2][])
         : head.shape === THIRD_SHAPE
           ? fromThirdShape(stories as unknown as readonly OldStories[3][])
-          : fromFourthShape(stories as unknown as readonly OldStories[4][]);
+          : head.shape === FOURTH_SHAPE
+            ? fromFourthShape(stories as unknown as readonly OldStories[4][])
+            : fromFifthShape(stories as unknown as readonly OldStories[5][]);
   /* oxlint-enable typescript/no-unsafe-type-assertion */
   return { head, steps: { stories: now, at: head.at, entries } };
 }

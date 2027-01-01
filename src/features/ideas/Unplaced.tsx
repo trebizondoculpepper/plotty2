@@ -4,6 +4,7 @@ import { ideaWords } from "../../model/titles.ts";
 import { colorWords } from "../../theme/palettes.ts";
 import { focusBeside } from "../../ui/focusBeside.ts";
 import { notesOf } from "../../ui/ideaNames.ts";
+import { tagType } from "../../model/tagTypes.ts";
 import { ideaPaint } from "../../ui/paint.ts";
 import styles from "./Ideas.module.css";
 
@@ -41,6 +42,7 @@ export function Unplaced({ ideas, names, onlyColor, wanted, onOpen, onPlace }: U
           const name = names.get(idea.id) ?? "";
           const notes = notesOf(ideaWords(idea));
           const color = colorWords(idea.color);
+          const { name: type, icon } = tagType(idea.type);
           return (
             <li
               key={idea.id}
@@ -50,7 +52,10 @@ export function Unplaced({ ideas, names, onlyColor, wanted, onOpen, onPlace }: U
             >
               <strong>{name}</strong>
               {notes !== "" && <p className={styles.notes}>{notes}</p>}
-              {color && <p>{color}</p>}
+              <p>
+                <span aria-hidden="true">{icon} </span>
+                {[type, color].filter(Boolean).join(" · ")}
+              </p>
               <div className={styles.row}>
                 <button type="button" aria-label={`Open ${name}`} onClick={() => onOpen(idea.id)}>
                   Open

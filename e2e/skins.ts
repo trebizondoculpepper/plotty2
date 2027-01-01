@@ -2,6 +2,7 @@ import { chooseLayout } from "./wheelBar.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { addIdea } from "../src/model/ideas.ts";
+import { IDEA_TYPE_IDS } from "../src/model/tagTypes.ts";
 import { putStamp } from "../src/model/stamps.ts";
 import { withSix } from "../src/testing/sixStamps.ts";
 import type { Story } from "../src/model/story.ts";
@@ -52,13 +53,21 @@ export function colorful(): Story {
     }
   }
   for (const [text, type] of [
-    ["Moth", "place"],
+    ["Moth", "location"],
     ["Lamp", "event"],
-    ["Ella", "person"],
+    ["Ella", "character"],
   ] as const) {
     const added = addIdea(story, text, type);
     if (added.ok) story = added.story;
   }
+  // And one of each other type, whose colours each skin makes its own.
+  IDEA_TYPE_IDS.filter((type) => !["location", "event", "character"].includes(type)).forEach(
+    (type, i) => {
+      const spot = { x: 20 + (i % 4) * 150, y: 110 + Math.floor(i / 4) * 100 };
+      const added = addIdea(story, `A ${type}`, type, spot);
+      if (added.ok) story = added.story;
+    },
+  );
   const words = `<p><span style="color:#6a1b9a">Dark</span> words and <span style="background-color:${hsl(42, 92, 83)}">bright ones</span>, <span style="color:${hsl(0, 68, 28)};background-color:${hsl(195, 92, 90)}">or both</span>.</p>`;
   const star = done(putStamp(withSix(story), ["sash"], "star")).story;
   story = done(putStamp(star, ["sash"], "words", "Late")).story;

@@ -86,7 +86,7 @@ import {
 import { moveProse, type ProsePlace } from "../model/moveProse.ts";
 import { mergeTags } from "../model/tagMerge.ts";
 import { addTag, deleteTag, editTag, recolorTag } from "../model/tags.ts";
-import { TAG_TYPE_IDS } from "../model/tagTypes.ts";
+import { IDEA_TYPE_IDS, TAG_TYPE_IDS } from "../model/tagTypes.ts";
 
 export const PARTS = ["chapters", "scenes", "tags", "ideas"] as const;
 type Part = (typeof PARTS)[number];
@@ -237,12 +237,7 @@ const adding = [
     );
     return { ...story, tags };
   }),
-  edit(
-    "add an idea",
-    "ideas",
-    [words, fc.constantFrom("place", "person", "event", "object", "theme")],
-    addIdea,
-  ),
+  edit("add an idea", "ideas", [words, fc.constantFrom(...IDEA_TYPE_IDS)], addIdea),
   edit("note on all of a scene", "ideas", [rich, pick], (story, text, scene) =>
     addNoteOn(story, text, { kind: "scene", id: scene(story.scenes) }),
   ),

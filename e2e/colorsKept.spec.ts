@@ -49,7 +49,9 @@ function coloured(): Story {
     ),
   );
   const named = done(editIdea(noted.story, noted.thing.id, { text: "<p>Who?</p>" })).story;
-  const { story: all, thing: card } = done(addIdea(named, "A mill", "place", { x: 300, y: 200 }));
+  const { story: all, thing: card } = done(
+    addIdea(named, "A mill", "location", { x: 300, y: 200 }),
+  );
   return {
     ...all,
     ideas: all.ideas.map((each) => ({

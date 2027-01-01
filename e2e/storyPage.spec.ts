@@ -158,7 +158,7 @@ test("the numbers of the story follow every change, and undo", async ({ page }) 
   await page.locator(".react-flow__node").filter({ hasText: "Mara" }).dblclick();
   await button(page, "Promote to tag").click();
   await tab(page, "Setup").click();
-  await expectNumbers(page, { "Used ideas": "1", "Unused ideas": "0", Tags: "1", Unknown: "1" });
+  await expectNumbers(page, { "Used ideas": "1", "Unused ideas": "0", Tags: "1", Event: "1" });
   await page.clock.runFor(1000);
   await chooseInMenu(page, "Undo");
   await expectNumbers(page, { "Used ideas": "0", "Unused ideas": "1", Tags: "0" });

@@ -7,7 +7,7 @@ import { AddNote } from "../ui/AddNote.tsx";
 import { focusBeside } from "../ui/focusBeside.ts";
 import { unlinkDirectly } from "../ui/ideaActions.ts";
 import { distinctIdeaNames, notesOf } from "../ui/ideaNames.ts";
-import { TYPE_WORDS } from "../ui/ideaTypes.ts";
+import { tagType } from "../model/tagTypes.ts";
 import { LinkIdea } from "../ui/LinkIdea.tsx";
 import { ideaPaint } from "../ui/paint.ts";
 import { usePartName } from "../ui/partName.ts";
@@ -173,9 +173,7 @@ function Card({ idea, name, heading, onOpen, onUnlink }: CardProps) {
       )}
       {isOpen && notes !== "" && <p className={styles.notes}>{notes}</p>}
       <p className={styles.kind}>
-        {[TYPE_WORDS.find(([type]) => type === idea.type)?.[1], colorWords(idea.color)]
-          .filter(Boolean)
-          .join(". ")}
+        {[tagType(idea.type).name, colorWords(idea.color)].filter(Boolean).join(". ")}
       </p>
       <div className={styles.row}>
         <button type="button" aria-label={`Open ${name}`} data-or-focus={heading} onClick={onOpen}>

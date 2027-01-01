@@ -36,13 +36,13 @@ const scene_m2: Scene = {
 };
 
 const idea_p1: Idea = {
-  type: "object",
+  type: "thing",
   text: "Shoes made of glass",
   became: [tag_k1],
 };
 
 export const story: Story = {
-  format: 1,
+  format: 2,
   title: "Cinder",
   chapters: [chapter_a1],
   tags: [tag_k1],
@@ -82,7 +82,7 @@ type Color = `#${string}`;
 type StoryKind = "novel" | "play";
 
 interface Story {
-  format: 1;
+  format: 2;
   title: string;
   /** A novel when left out. A play has acts where a novel has chapters. */
   kind?: StoryKind;
@@ -208,7 +208,8 @@ interface TagLink {
 }
 
 interface Idea {
-  type: "place" | "person" | "event" | "object" | "theme";
+  /** One of a tag. An idea is never a stamp. */
+  type: Exclude<Tag["type"], "utility">;
   /** The words, without their formatting. */
   text: string;
   /** The same words with their formatting, if they have any. */
@@ -346,6 +347,10 @@ A story that was saved before chapters could be unplaced has no `unplacedChapter
 In a story that was saved before unplaced scenes had places, none has an `angle`. They stand one after the other from the top, as they did.
 
 A story that was saved before tags had [fixed types](story-model.md#types-of-tags), on 29 December 2026 or earlier, still has types of its own, as things of the type `TagType` and a list `tagTypes`. They are read without a message: a tag keeps its type where a fixed one has the same name, and "Object" is Thing now. A tag with any other type is Unknown, which counts as a [mistake](#files-with-mistakes).
+
+A story of format 1, which was saved on 1 January 2027 or earlier, has ideas with the older types "place", "person" and "object". They are read without a message as location, character and thing, and so are they in a file of any format. The format went up with this, since an older Plotty would have made an Event of every idea with a type that it didn't know.
+
+An idea can't have the type Utility. One that has it in a file is Unknown, and keeps all else. This counts as a [mistake](#files-with-mistakes), as does a type that doesn't exist.
 
 Whoever writes a file by hand has some freedom: single quotation marks, any order of the definitions, and any names. The app then saves it in its own form.
 

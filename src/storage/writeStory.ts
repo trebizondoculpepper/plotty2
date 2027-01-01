@@ -10,7 +10,7 @@ import { INTENSITY } from "../model/tagLinks.ts";
 import type * as File from "./storyFile.ts";
 
 /** The version of the format. It goes up when an older app could no longer read a file. */
-export const FORMAT = 1;
+export const FORMAT = 2;
 
 /** The kinds of things that have a definition of their own, by the start of its name. */
 interface Kinds {

@@ -65,7 +65,7 @@ test("two things that are alike stay apart when one of them is open twice", () =
   let story = newStory();
   const ids: string[] = [];
   for (const text of ["A bell", "A bell"]) {
-    const added = done(addIdea(story, text, "object"));
+    const added = done(addIdea(story, text, "thing"));
     story = added.story;
     ids.push(added.thing.id);
   }

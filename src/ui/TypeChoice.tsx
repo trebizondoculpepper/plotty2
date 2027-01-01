@@ -5,31 +5,36 @@ import { ListBox, ListBoxItem } from "react-aria-components/ListBox";
 import { Popover } from "react-aria-components/Popover";
 import { Select, SelectValue } from "react-aria-components/Select";
 import { Text } from "react-aria-components/Text";
-import { TAG_TYPES, tagType, type TagTypeId } from "../model/tagTypes.ts";
+import { tagType, type TagTypeId } from "../model/tagTypes.ts";
 import menu from "./SceneMenu.module.css";
-import styles from "./TagTypeChoice.module.css";
+import styles from "./TypeChoice.module.css";
 
-interface TagTypeChoiceProps {
-  readonly type: TagTypeId;
-  readonly onChoose: (type: TagTypeId) => void;
+interface TypeChoiceProps<Id extends TagTypeId> {
+  readonly label: string;
+  readonly types: readonly Id[];
+  readonly type: Id;
+  readonly onChoose: (type: Id) => void;
+  /** For where there is no room to say what the chosen one means. The list says it. */
+  readonly isShort?: boolean;
 }
 
-/** The type of a tag, and a list that says of each type what it means. */
-export function TagTypeChoice({ type, onChoose }: TagTypeChoiceProps) {
+/** The type of a tag or an idea, and a list that says of each type what it means. */
+export function TypeChoice<Id extends TagTypeId>(props: TypeChoiceProps<Id>) {
+  const { label, types, type, onChoose, isShort = false } = props;
   /** The dialog that the button is in. Nothing outside an open one can be used. */
   const [dialog, setDialog] = useState<HTMLElement | undefined>();
   const { name, icon, description } = tagType(type);
   return (
     <Select
       ref={(field) => setDialog(field?.closest("dialog") ?? undefined)}
-      className={styles.field}
+      className={isShort ? styles.short : styles.field}
       value={type}
       onChange={(chosen) => {
-        const found = TAG_TYPES.find(({ id }) => id === chosen);
-        if (found) onChoose(found.id);
+        const found = types.find((id) => id === chosen);
+        if (found) onChoose(found);
       }}
     >
-      <Label>Type</Label>
+      <Label>{label}</Label>
       <Button className={styles.button}>
         <SelectValue>
           <span aria-hidden="true">{icon} </span>
@@ -37,15 +42,17 @@ export function TagTypeChoice({ type, onChoose }: TagTypeChoiceProps) {
         </SelectValue>
         <span aria-hidden="true"> ▾</span>
       </Button>
-      <Text slot="description" className={styles.quiet}>
-        {description}
-      </Text>
+      {!isShort && (
+        <Text slot="description" className={styles.quiet}>
+          {description}
+        </Text>
+      )}
       <Popover
         UNSTABLE_portalContainer={dialog}
         placement="bottom start"
         className={`${menu.popover} ${styles.popover}`}
       >
-        <ListBox items={TAG_TYPES} className={styles.list}>
+        <ListBox items={types.map((id) => tagType(id))} className={styles.list}>
           {(each) => (
             <ListBoxItem id={each.id} textValue={each.name} className={styles.item}>
               <Text slot="label">

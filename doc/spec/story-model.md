@@ -204,7 +204,7 @@ Tags are the main way to describe a scene. A tag is one general idea: a thing wi
 
 ### Types of tags
 
-A type says why a tag matters to the plot. There are twelve, the same in every story. The author can't add, rename or remove any, and Unknown is always the last.
+A type says why a tag or an [idea](ideas.md#capturing) matters to the plot. There are twelve, the same in every story, and both have them from one list. An idea can have any but Utility. The author can't add, rename or remove any, and Unknown is always the last.
 
 | Type          | What it means                                                                                    | Example                                                                                          | Icon and colour |
 | ------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | --------------- |

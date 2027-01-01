@@ -3,7 +3,7 @@ import { wordsWithPassages } from "../model/ideas.ts";
 import type { Idea } from "../model/story.ts";
 import { Drawing } from "./Drawing.tsx";
 import { FormattedText } from "./FormattedText.tsx";
-import { TYPE_WORDS } from "./ideaTypes.ts";
+import { tagType } from "../model/tagTypes.ts";
 import styles from "./ResolvedIdea.module.css";
 
 interface ResolvedIdeaProps {
@@ -27,7 +27,8 @@ export function ResolvedIdea({ idea, name }: ResolvedIdeaProps) {
         </svg>
       )}
       <small>
-        {TYPE_WORDS.find(([type]) => type === idea.type)?.[1]}
+        <span aria-hidden="true">{tagType(idea.type).icon} </span>
+        {tagType(idea.type).name}
         {idea.reason !== "" && ` · ${idea.reason}`}
       </small>
     </>

@@ -278,7 +278,7 @@ test.describe("on a wide screen", () => {
   test("selected ideas get a colour, and keep it when they are used", async ({ page }) => {
     let story = example();
     for (const text of ["Moth", "Lamp"]) {
-      const added = addIdea(story, text, "place");
+      const added = addIdea(story, text, "location");
       if (added.ok) story = added.story;
     }
     await openScenes(page, story);
@@ -294,10 +294,11 @@ test.describe("on a wide screen", () => {
     await idea("Lamp").click({ modifiers: ["Shift"] });
     await selected.getByRole("button", { name: "Colour", exact: true }).click();
     await pick(page, "Colour of 2 ideas", PINK_NAME);
-    await expect(page.locator('.react-flow__node [data-paint="own"]')).toHaveCount(2);
+    const pink = page.locator(`.react-flow__node [style*="${PINK}"]`);
+    await expect(pink).toHaveCount(2);
     await expectAccessible(page);
     await undo(page);
-    await expect(page.locator('.react-flow__node [data-paint="own"]')).toHaveCount(0);
+    await expect(pink).toHaveCount(0);
   });
 
   test("a dark colour in a file is shown pale enough to read on", async ({ page }) => {

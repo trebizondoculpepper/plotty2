@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { ideaColor } from "../model/ideas.ts";
 import type { Quarter } from "../model/quarters.ts";
 import type { Color, Idea } from "../model/story.ts";
 import { lineOn } from "../theme/colors.ts";
@@ -21,7 +22,7 @@ export function scenePaint(color: Color | null, quarter: Quarter | undefined): P
 
 /** For an idea, which has the colour of its type until the author gives it one. */
 export function ideaPaint({ type, color }: Pick<Idea, "type" | "color">) {
-  return { "data-idea-type": type, ...ownPaint(color) };
+  return { "data-idea-type": type, ...ownPaint(ideaColor({ type, color })) };
 }
 
 /**

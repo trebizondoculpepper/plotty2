@@ -91,7 +91,8 @@ export interface Tag {
   readonly notes: string;
 }
 
-export type IdeaType = "place" | "person" | "event" | "object" | "theme";
+/** The types of tags, without the one that makes a tag a stamp. */
+export type IdeaType = Exclude<TagTypeId, "utility">;
 
 /** Something that an idea was made into or added to. More kinds may follow. */
 export interface Became {

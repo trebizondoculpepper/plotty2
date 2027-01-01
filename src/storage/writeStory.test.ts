@@ -101,7 +101,7 @@ const CINDER: Story = {
     {
       id: "p2",
       text: "<p>Shoes made of glass</p>",
-      type: "object",
+      type: "thing",
       x: -20,
       y: 112,
       where: "board",
@@ -209,7 +209,7 @@ const idea_p1: Idea = {
 };
 
 const idea_p2: Idea = {
-  type: "object",
+  type: "thing",
   text: "Shoes made of glass",
   x: -20,
   y: 112,
@@ -235,7 +235,7 @@ const idea_p3: Idea = {
 };
 
 export const story: Story = {
-  format: 1,
+  format: 2,
   title: "Cinder",
   kind: "play",
   synopsis: "<p>She loses a <b>shoe</b>.</p>",
@@ -301,7 +301,7 @@ test("any text stands on one line and comes back exactly", () => {
   const texts = ['"', "\\", "${x}", "`*/ //", "a\nb\r\n\tc", "👩‍👧", "\u2028\u2029", "\ud800", "\0"];
   for (const title of [...texts, texts.join("")]) {
     const file = writeStory({ ...CINDER, title });
-    const [, written] = /^ {2}format: 1,\n {2}title: (.*),\n {2}kind:/m.exec(file) ?? [];
+    const [, written] = /^ {2}format: 2,\n {2}title: (.*),\n {2}kind:/m.exec(file) ?? [];
     expect(JSON.parse(written)).toBe(title);
     expect(file).not.toMatch(/[\r\u2028\u2029]/);
   }

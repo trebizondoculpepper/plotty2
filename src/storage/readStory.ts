@@ -15,6 +15,7 @@ import {
   type Color,
   type Idea,
   type IdeaLink,
+  type IdeaType,
   type NotedPassage,
   type Picture,
   type RichText,
@@ -32,10 +33,17 @@ import { isColor } from "../model/recolor.ts";
 import { divisionOf, firstTitle, STORY_KINDS, type StoryKind } from "../model/storyKind.ts";
 import { nearestIntensity } from "../model/tagLinks.ts";
 import { differentNames, firstSymbol } from "../model/tags.ts";
-import { FIRST_TAG_TYPE, TAG_TYPE_IDS, TAG_TYPES, type TagTypeId } from "../model/tagTypes.ts";
+import {
+  FIRST_TAG_TYPE,
+  IDEA_TYPE_IDS,
+  TAG_TYPE_IDS,
+  TAG_TYPES,
+  type TagTypeId,
+} from "../model/tagTypes.ts";
 import { readDefinitions, type Definition, type Field, type Value } from "./definitions.ts";
 import { ideasOfPages, type OldPage } from "./oldPages.ts";
 import { stampsAsLinks, type OldStamp } from "./oldStamps.ts";
+import { OLD_IDEA_TYPES } from "./oldIdeaTypes.ts";
 import { FORMAT, TYPE_NAMES, type Kind } from "./writeStory.ts";
 
 /** The image of a picture, for a copy that keeps the images beside the text. */
@@ -84,6 +92,8 @@ export function readStory(file: string, images: readonly StoredImage[] = []): Re
  * files from then still have them.
  */
 const OLD_TYPE = "TagType";
+/** Those that can be read. Before the second, ideas had types of their own. */
+const FORMATS: readonly number[] = [1, FORMAT];
 
 const KINDS: readonly Kind[] = ["chapter", "tag", "scene", "idea", "picture"];
 
@@ -189,7 +199,7 @@ class Reader {
         message: "This story was saved by a newer version of the app.",
       };
     }
-    if (format?.kind !== "number" || format.number !== FORMAT) {
+    if (format?.kind !== "number" || !FORMATS.includes(format.number)) {
       this.note(format?.line ?? line, "The format isn't right.", `It was read as ${FORMAT}.`);
     }
     const kind = this.oneOf(fields.get("kind"), STORY_KINDS) ?? "novel";
@@ -555,8 +565,7 @@ class Reader {
       text:
         this.richText(fields, "formatted") ||
         cleanRichText(fromLines(this.text(fields, "text", line))),
-      type:
-        this.oneOf(fields.get("type"), ["place", "person", "event", "object", "theme"]) ?? "event",
+      type: this.ideaType(fields.get("type")),
       x: this.pixels(fields.get("x")),
       y: this.pixels(fields.get("y")),
       where,
@@ -569,6 +578,13 @@ class Reader {
       passages: this.passages(own, fields.get("about")),
     };
     return { idea, isUnplaced };
+  }
+
+  private ideaType(field: Field | undefined): IdeaType {
+    const old = field?.value.kind === "text" ? OLD_IDEA_TYPES.get(field.value.text) : undefined;
+    if (old) return old;
+    const type = this.oneOf(field, IDEA_TYPE_IDS, "It is Unknown.");
+    return type ?? (field ? "unknown" : "event");
   }
 
   private links(field: Field | undefined): readonly IdeaLink[] {

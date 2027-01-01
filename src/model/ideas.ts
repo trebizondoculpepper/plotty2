@@ -15,6 +15,7 @@ import {
   type Belonging,
   type Idea,
   type IdeaLink,
+  type Color,
   type IdeaType,
   type RichText,
   type Scene,
@@ -24,19 +25,11 @@ import {
   WHOLE_BOOK,
 } from "./story.ts";
 import { addTag, editTag } from "./tags.ts";
-import type { TagTypeId } from "./tagTypes.ts";
+import { tagType } from "./tagTypes.ts";
 import { ideaText, ideaWords } from "./titles.ts";
 
 /** The most characters that a title or name takes from an idea. */
 const LONGEST_NAME = 80;
-
-/** The type of the tag that an idea becomes. The rest have no match, and become Unknown. */
-const TAG_TYPES: Readonly<Partial<Record<IdeaType, TagTypeId>>> = {
-  place: "location",
-  person: "character",
-  object: "thing",
-  theme: "theme",
-};
 
 type MergeProblem =
   | "missing"
@@ -46,6 +39,11 @@ type MergeProblem =
   | "blank";
 
 type IdeaWords = Pick<Idea, "text" | "type">;
+
+/** The colour that shows: its own, or that of its type. */
+export function ideaColor({ type, color }: Pick<Idea, "type" | "color">): Color {
+  return color ?? tagType(type).color;
+}
 
 /** Writes down an idea, from plain text. When no spot is given it gets the first free one, and with null it has none. */
 export function addIdea(
@@ -331,14 +329,14 @@ export function promoteToScene(story: Story, id: string): StoryEdit<Scene> {
 }
 
 /**
- * Makes a tag from an idea, and keeps the two linked. A tag that has the name already is linked
- * instead, and stays as it is.
+ * Makes a tag of the same type from an idea, and keeps the two linked. A tag that has the name already
+ * is linked instead, and stays as it is.
  */
 export function promoteToTag(story: Story, id: string): StoryEdit<Tag> {
   const idea = activeIdea(story, id);
   if (!idea) return { ok: false, problem: "missing" };
   const { name, rest: description } = split(idea);
-  const made = addTag(story, name, TAG_TYPES[idea.type]);
+  const made = addTag(story, name, idea.type);
   if (!made.ok) return { ok: false, problem: "missing" };
   const link: Became = { kind: "tag", id: made.thing.id };
   if (made.story === story) return linked(made, idea, link);

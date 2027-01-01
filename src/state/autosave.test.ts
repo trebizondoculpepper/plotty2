@@ -200,7 +200,7 @@ test("a damaged copy of only this tab is set aside, and can still be opened", as
   autosave.follow(renameStory(story, "Fog"));
   await pass();
   const key = "plotty.tab-copy";
-  const file = (sessionStorage.getItem(key) ?? "").replace("format: 1", "format: 0");
+  const file = (sessionStorage.getItem(key) ?? "").replace("format: 2", "format: 0");
   sessionStorage.setItem(key, file);
   const again = await openStory();
   expect(again.problems).toMatchObject([{ name: "Fog", stays: "tab" }]);
@@ -216,12 +216,12 @@ test("a damaged copy of only this tab is set aside, and can still be opened", as
   expect(original.file).toContain("format: 0");
 
   // A second one doesn't take the place of the first, and a refresh doesn't add it again.
-  const second = file.replace("Fog", "Mist").replace("format: 0", "format: 2");
+  const second = file.replace("Fog", "Mist").replace("format: 0", "format: 3");
   sessionStorage.setItem(key, second);
   await openStory();
   const { autosave: after } = await openStory();
   const files = (await after.otherCopies()).map((copy) => copy.file);
-  expect(files.filter((one) => one.includes("format: 2"))).toHaveLength(1);
+  expect(files.filter((one) => one.includes("format: 3"))).toHaveLength(1);
   expect(files.filter((one) => one.includes("format: 0"))).toHaveLength(1);
   // The newest is first, wherever it is.
   const newer = { ...original, id: "newer", savedAt: original.savedAt + 1000 };
@@ -244,7 +244,7 @@ test("a copy with mistakes opens as far as it goes, and isn't replaced", async (
   autosave.follow(renameStory(story, "Fog"));
   await pass();
   const [copy] = await readCopies();
-  const damaged = { ...copy, file: copy.file.replace("format: 1", 'format: "x"') };
+  const damaged = { ...copy, file: copy.file.replace("format: 2", 'format: "x"') };
   await keepCopy(damaged, copy.mark);
   const again = await openStory();
   expect(again.story.title).toBe("Fog");

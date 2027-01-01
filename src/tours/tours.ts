@@ -182,6 +182,12 @@ export const TOURS: readonly Tour[] = [
         words:
           "Click a card to select it; double-click it for its Idea Inspector, to write, sketch and link. It stands beside the page, so you can go on with the board meanwhile.",
       },
+      {
+        id: "idea-types",
+        target: "form:has([data-new-idea]) button",
+        words:
+          "Ideas and tags share their types now. Choose one here before you type an idea, such as MacGuffin or Emotion. Its card shows the sign, and a tag made from it has the same type.",
+      },
     ],
   },
   {

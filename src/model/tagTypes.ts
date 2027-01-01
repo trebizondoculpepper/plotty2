@@ -1,4 +1,4 @@
-import type { Color } from "./story.ts";
+import type { Color, IdeaType } from "./story.ts";
 
 /** The ids of the types. They stand in story files, and in this order everywhere in the app. */
 export const TAG_TYPE_IDS = [
@@ -18,13 +18,13 @@ export const TAG_TYPE_IDS = [
 
 export type TagTypeId = (typeof TAG_TYPE_IDS)[number];
 
-/** Why a tag matters to the plot, such as a character or a theme. Every story has the same ones. */
+/** Why a tag or an idea matters to the plot, such as a character or a theme. Every story has the same ones. */
 export interface TagType {
   readonly id: TagTypeId;
   readonly name: string;
   readonly description: string;
   readonly example: string;
-  /** What its tags have until the author gives one another. */
+  /** What its tags and ideas have until the author gives one another. */
   readonly icon: string;
   readonly color: Color;
 }
@@ -123,6 +123,9 @@ const TYPES: Readonly<Record<TagTypeId, Omit<TagType, "id">>> = {
 
 /** All of them, in their order. Unknown is the last. */
 export const TAG_TYPES: readonly TagType[] = TAG_TYPE_IDS.map((id) => ({ id, ...TYPES[id] }));
+
+/** Those of ideas. A tag of the other one is a stamp, and no idea is. */
+export const IDEA_TYPE_IDS: readonly IdeaType[] = TAG_TYPE_IDS.filter((id) => id !== "utility");
 
 /** What a new tag is, until the author chooses. */
 export const FIRST_TAG_TYPE: TagTypeId = "unknown";

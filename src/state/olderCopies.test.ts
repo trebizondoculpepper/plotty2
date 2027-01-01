@@ -236,7 +236,7 @@ test("one that can't be read stays, is named once, and hides no other", async ()
 
 test("one with mistakes comes in as it is", async () => {
   const copy = older("a", "Fog", 1);
-  const odd = { ...copy, file: copy.file.replace("format: 1", 'format: "x"') };
+  const odd = { ...copy, file: copy.file.replace("format: 2", 'format: "x"') };
   await put(OLDER, odd, older("b", "Fog", 2));
   await openStory();
   expect((await readCopies())[1]).toMatchObject({ title: "Fog", file: odd.file });

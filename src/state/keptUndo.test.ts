@@ -930,7 +930,7 @@ test("steps that go with a damaged copy are written down for the story that was 
   page.name("B");
   await pass();
   const [copy] = await readCopies();
-  const damaged = { ...copy, file: copy.file.replace("format: 1", 'format: "x"') };
+  const damaged = { ...copy, file: copy.file.replace("format: 2", 'format: "x"') };
   await keepCopy(damaged, copy.mark);
   const again = await open();
   expect(again.lost).toBe(2);
@@ -1145,6 +1145,13 @@ const PAGE = "_jotter";
 
 const OLD_SHAPES = { 1: firstShape, 2: secondShape, 3: (idea: Idea) => idea };
 
+/** Before ideas had the types of tags. */
+const withOldType = (idea: unknown) => {
+  if (typeof idea !== "object" || idea === null || !("type" in idea)) return idea;
+  const { type, ...others } = idea;
+  return { ...others, type: type === "character" ? "person" : type };
+};
+
 /** Before a stamp on a scene was a link to a tag. */
 function withStampLists(story: Story) {
   const stamps = new Set(stampTags(story).map(({ id }) => id));
@@ -1174,15 +1181,19 @@ function withPages({ ideas, ...story }: ReturnType<typeof withStampLists>) {
 }
 
 /** Writes what is kept as an older version of the app did. */
-async function asInShape(shape: 1 | 2 | 3 | 4, page: Page) {
-  const stamped = all(page.history).map(withStampLists);
-  const old: readonly unknown[] =
-    shape === 4
-      ? stamped
-      : stamped.map(withPages).map(({ ideas, ...story }) => ({
-          ...story,
-          ideas: ideas.map((idea): unknown => OLD_SHAPES[shape](idea)),
-        }));
+async function asInShape(shape: 1 | 2 | 3 | 4 | 5, page: Page) {
+  const stories = all(page.history);
+  const stamped = stories.map(withStampLists);
+  const typed: readonly { readonly ideas: readonly unknown[] }[] =
+    shape === 5
+      ? stories
+      : shape === 4
+        ? stamped
+        : stamped.map(withPages).map(({ ideas, ...story }) => ({
+            ...story,
+            ideas: ideas.map((idea): unknown => OLD_SHAPES[shape](idea)),
+          }));
+  const old = typed.map((story) => ({ ...story, ideas: story.ideas.map(withOldType) }));
   const kept = await rows();
   const changed = kept.map((each) => {
     const value: unknown = JSON.parse(each.text);
@@ -1212,7 +1223,7 @@ function paged(story: Story, link: Belonging, text: string): Story {
   return { ...now, ideas: ideas.map((idea) => (idea === thing ? { ...idea, id } : idea)) };
 }
 
-test.each([1, 2, 3, 4] as const)(
+test.each([1, 2, 3, 4, 5] as const)(
   "steps of the older shape %i are undone and redone, and go on",
   async (shape) => {
     const page = await open();
@@ -1222,7 +1233,7 @@ test.each([1, 2, 3, 4] as const)(
       page.history.story.tags.find(({ stamp }) => stamp === kind)?.id ?? "";
     page.edit((story) => done(editScene(story, scene.id, { text: "<p>Glass slipper</p>" })).story);
     page.edit((story) => {
-      const { story: now, thing } = done(addIdea(story, "Mine\n\n& yours"));
+      const { story: now, thing } = done(addIdea(story, "Mine\n\n& yours", "character"));
       const words = "slipper";
       const text = `<p>Glass <mark data-n="${thing.id}">${words}</mark></p>`;
       const passages = [{ id: thing.id, scene: scene.id, words }];
@@ -1251,7 +1262,7 @@ test.each([1, 2, 3, 4] as const)(
     again.name("Later");
     await pass();
     // All of it has the new shape by now, and the third page reads it like any other.
-    expect((await rows()).filter(({ text }) => /"(about|stamps)"/.test(text))).toEqual([]);
+    expect((await rows()).filter(({ text }) => /"(about|stamps|person)"/.test(text))).toEqual([]);
     expect((await rows()).some(({ text }) => text.includes("<p>Mine</p><p></p>"))).toBe(true);
     const third = await open();
     expect(third.lost).toBe(0);

@@ -131,42 +131,13 @@ button:disabled,
   --paint-line: var(--quarter-4-line);
 }
 
-/* The colours of whatever shows an idea of a type, or is about one. */
-[data-idea-type="place"] {
-  --card: var(--idea-place);
-  --card-text: var(--idea-place-text);
-}
-
-[data-idea-type="person"] {
-  --card: var(--idea-person);
-  --card-text: var(--idea-person-text);
-}
-
-[data-idea-type="event"] {
-  --card: var(--idea-event);
-  --card-text: var(--idea-event-text);
-}
-
-[data-idea-type="object"] {
-  --card: var(--idea-object);
-  --card-text: var(--idea-object-text);
-}
-
-[data-idea-type="theme"] {
-  --card: var(--idea-theme);
-  --card-text: var(--idea-theme-text);
-}
-
+/* The colours of whatever shows an idea, or is about one. They come from its own or that of its type. */
 [data-idea-type] {
-  --card-line: var(--card-text);
-  /* Behind the words that an idea is about, where it is mixed with the page. */
-  --card-wash: var(--card);
-}
-
-[data-idea-type][data-paint="own"] {
   --card: var(--paint);
   --card-line: var(--paint-line);
   --card-text: var(--paint-text);
+  /* Behind the words that an idea is about, where it is mixed with the page. */
+  --card-wash: var(--card);
 }
 
 /* The colours of a stamp. Those of the author's own come from its tag, as a style. */

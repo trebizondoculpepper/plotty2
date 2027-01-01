@@ -55,9 +55,9 @@ test("a label changes and goes, and a link goes without its ideas", () => {
 
 test("a new linked idea lies near the first, clear of other cards", () => {
   const { story, ids } = withIdeas("Godmother");
-  const words = { text: "Slippers", type: "object", label: "creates" } as const;
+  const words = { text: "Slippers", type: "thing", label: "creates" } as const;
   const one = done(addLinkedIdea(story, ids[0], words));
-  expect(one.thing).toMatchObject({ text: "<p>Slippers</p>", type: "object", where: "board" });
+  expect(one.thing).toMatchObject({ text: "<p>Slippers</p>", type: "thing", where: "board" });
   expect(one.story.links).toEqual([{ between: [ids[0], one.thing.id], label: "creates" }]);
   const two = done(addLinkedIdea(one.story, ids[0], words));
   const spots = two.story.ideas.map(({ x, y }) => `${x} ${y}`);

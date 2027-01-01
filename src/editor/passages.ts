@@ -3,6 +3,7 @@ import type { Node } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { cleanRichText } from "../model/cleanRichText.ts";
+import { ideaColor } from "../model/ideas.ts";
 import type { Passage, PassageNote } from "../model/passages.ts";
 import styles from "./RichTextEditor.module.css";
 
@@ -133,13 +134,13 @@ function draw(doc: Node, { notes, selected, room }: Shown): DecorationSet {
   const drawn = rangesIn(doc).flatMap(({ id, from, to }) => {
     const note = notes.find(({ passage }) => passage.id === id);
     if (!note?.place) return [];
-    const { color } = note.idea;
     const highlight = Decoration.inline(from, to, {
       nodeName: "span",
       class: styles.passage,
       "data-note": id,
       "data-idea-type": note.idea.type,
-      ...(color !== null && { "data-paint": "own", style: `--own: ${color}` }),
+      "data-paint": "own",
+      style: `--own: ${ideaColor(note.idea)}`,
       "data-selected": String(id === selected),
     });
     if (begun.has(id)) return [highlight];

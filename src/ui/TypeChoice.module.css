@@ -4,6 +4,13 @@
   justify-items: start;
 }
 
+.short {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+
 .button {
   min-height: 36px;
 }
@@ -17,7 +24,11 @@
   width: min(440px, calc(100vw - 24px));
 }
 
+/* The list scrolls and not the popover, so that it opens where the chosen one can be seen. */
 .list {
+  box-sizing: border-box;
+  max-height: inherit;
+  overflow: auto;
   padding: 4px;
   outline: none;
 }

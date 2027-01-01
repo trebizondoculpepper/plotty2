@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { chooseNextType } from "./tagType.ts";
 import type { Idea, Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button, expectSaid } from "./byName.ts";
@@ -139,8 +140,7 @@ test.describe("on a wide screen", () => {
   test("a new linked idea gets the type of the next one, and the author stays", async ({
     page,
   }) => {
-    const next = page.getByRole("group", { name: "Type of the next idea" });
-    await next.getByRole("radio", { name: "Place" }).check();
+    await chooseNextType(page, "Location");
     await inspectIdea(page, card(page, "Wind"));
     await button(page, "New linked idea…").press("Enter");
     const dialog = page.getByRole("dialog");
@@ -148,7 +148,7 @@ test.describe("on a wide screen", () => {
     await page.keyboard.press("Enter");
     await expectSaid(page, "Linked idea added: The pier");
     await expect(button(page, "New linked idea…")).toBeFocused();
-    await expect(card(page, "The pier, Place")).toBeVisible();
+    await expect(card(page, "The pier, Location")).toBeVisible();
     await expect(button(page, "Go to The pier")).toBeVisible();
   });
 

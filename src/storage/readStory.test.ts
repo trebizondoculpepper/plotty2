@@ -7,6 +7,7 @@ import { storyOrder } from "../model/sceneOrder.ts";
 import { chooseKind } from "../model/storyKind.ts";
 import { addScene, newStory, type Story } from "../model/story.ts";
 import { usualTag } from "../model/utilityTags.ts";
+import { stampTags } from "../model/stamps.ts";
 import { brokenContracts } from "../testing/contracts.ts";
 import { done } from "../testing/done.ts";
 import { anyEdit } from "../testing/edits.ts";
@@ -122,7 +123,7 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
       {
         id: "p1",
         text: "<p>Glass</p>",
-        type: "object",
+        type: "thing",
         x: 14,
         y: 14,
         where: "board",
@@ -423,7 +424,7 @@ test.each([
     "This isn't a story file. The problem is on line 1.",
   ],
   [
-    "export const story: Story = { format: 2, new: [1] };",
+    "export const story: Story = { format: 3, new: [1] };",
     "This story was saved by a newer version of the app.",
   ],
 ])("a file that isn't a story is refused: %s", (file, message) => {
@@ -555,7 +556,7 @@ test.each([
     'text: "Glass", color: "#fff",',
     "22: “color” isn't a colour such as #d8eed8. It has the one of its type.",
   ],
-  ['type: "object"', 'type: "animal"', "22: “type” isn't what it should be. It was left out."],
+  ['type: "object"', 'type: "animal"', "22: “type” isn't what it should be. It is Unknown."],
   ['type: "object", ', "", "22: idea_p1 has no type. It is an event."],
   [
     'type: "object", ',
@@ -582,7 +583,7 @@ test.each([
     "scenes: [scene_m1, scene_m1,",
     "30: scene_m1 is listed twice. The first one counts.",
   ],
-  ["format: 1", 'format: "1"', "25: The format isn't right. It was read as 1."],
+  ["format: 1", 'format: "1"', "25: The format isn't right. It was read as 2."],
   [
     "const scene_m2: Scene",
     "const scene_m1: Scene = {};\nconst scene_m2: Scene",
@@ -1078,4 +1079,26 @@ test("the words of an idea are plain, or formatted, and keep their lines and sig
     "<p><i>Fur</i></p>",
   );
   expect(idea('text: "Glass", formatted: "<script>x()</script>"')).toBe("<p>Glass</p>");
+});
+
+test("the types that ideas had before they shared those of tags are read as what they are now", () => {
+  const types = ["place", "person", "object", "event", "theme", "premise", "utility"];
+  const ideas = types.map(
+    (type, i) => `const idea_i${i}: Idea = { type: "${type}", text: "Mara", color: "#102030" };`,
+  );
+  const names = types.map((_, i) => `idea_i${i}`).join(", ");
+  const file = `const chapter_c: Chapter = { title: "One" };\n${ideas.join("\n")}\nexport const story: Story = { format: 1, title: "S", chapters: [chapter_c], ideas: [${names}] };`;
+  const read = readStory(file);
+  if (!read.ok) throw new Error(read.message);
+  expect(read.story.ideas.map(({ type }) => type)).toEqual([
+    ...["location", "character", "thing", "event", "theme", "premise", "unknown"],
+  ]);
+  expect(read.story.ideas[6]).toMatchObject({ text: "<p>Mara</p>", color: "#102030" });
+  // Only the one that no idea can be is a mistake. The older format is none.
+  expect(read.mistakes).toMatchObject([
+    { problem: "“type” isn't what it should be.", result: "It is Unknown." },
+  ]);
+  expect(stampTags(read.story).every(({ name }) => name !== "Mara")).toBe(true);
+  const again = readStory(writeStory(read.story));
+  expect(again).toMatchObject({ ok: true, mistakes: [], story: { ideas: read.story.ideas } });
 });

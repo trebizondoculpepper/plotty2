@@ -35,7 +35,7 @@ const story = (): Story => ({
   ideas: [
     idea("i1", "Fog\nAt the harbour\nBefore dawn", [ASH]),
     idea("i2", "Fog\nIn the wood", [ASH], { x: 300, color: BLUE }),
-    idea("i3", "Frost", [ASH, ARRIVAL], { where: "retired", type: "place" }),
+    idea("i3", "Frost", [ASH, ARRIVAL], { where: "retired", type: "location" }),
     idea("i4", "Bells", [ARRIVAL], { x: 600 }),
     idea("i5", "Thorn", [{ kind: "scene", id: "srose" }], { x: 900 }),
   ],

@@ -23,6 +23,7 @@ import {
   promoteToScene,
   promoteToTag,
   resolveIdeas,
+  ideaColor,
   isUsed,
   tagIdea,
   tagsOfIdea,
@@ -39,7 +40,8 @@ import {
   type Story,
   WHOLE_BOOK,
 } from "./story.ts";
-import { addTag, deleteTag, editTag } from "./tags.ts";
+import { addTag, deleteTag, editTag, tagColor } from "./tags.ts";
+import { IDEA_TYPE_IDS, TAG_TYPE_IDS } from "./tagTypes.ts";
 import { ideaWords } from "./titles.ts";
 
 const MISSING = { ok: false, problem: "missing" };
@@ -67,9 +69,9 @@ test("a new idea is on the board, and an Event unless told otherwise", () => {
     drawing: "",
     passages: [],
   });
-  expect(done(addIdea(story, "The pier", "place")).story.ideas.map(({ type }) => type)).toEqual([
+  expect(done(addIdea(story, "The pier", "location")).story.ideas.map(({ type }) => type)).toEqual([
     "event",
-    "place",
+    "location",
   ]);
   expect(addIdea(story, " \n ")).toEqual({ ok: false, problem: "blank" });
 });
@@ -132,7 +134,7 @@ test("an idea without words gets a name", () => {
 
 test("an idea becomes a tag that no scene has, and the two stay linked", () => {
   const scene = done(addScene(newStory(), null)).story;
-  const { story, id } = withIdea("Glass slippers\nThey fit one foot.", "object", scene);
+  const { story, id } = withIdea("Glass slippers\nThey fit one foot.", "thing", scene);
   const { story: now, thing } = done(promoteToTag(story, id));
   expect(now.tags).toEqual([thing]);
   expect(thing).toMatchObject({
@@ -148,21 +150,24 @@ test("an idea becomes a tag that no scene has, and the two stay linked", () => {
   });
 });
 
-test.each<[IdeaType, string]>([
-  ["person", "character"],
-  ["object", "thing"],
-  ["theme", "theme"],
-  ["place", "location"],
-  ["event", "unknown"],
-])("a %s becomes a tag of the type %s", (type, expected) => {
+test.each(IDEA_TYPE_IDS)("an idea of the type %s becomes a tag of it, with its colour", (type) => {
   const { story, id } = withIdea("Fog", type);
-  expect(done(promoteToTag(story, id)).thing.type).toBe(expected);
+  const tag = done(promoteToTag(story, id)).thing;
+  expect(tag.type).toBe(type);
+  expect(tagColor(tag)).toBe(ideaColor(story.ideas[0]));
+  // The author's own colour for the idea says nothing about the tag.
+  expect(ideaColor({ type, color: "#102030" })).toBe("#102030");
+});
+
+test("no idea can be made into a stamp", () => {
+  expect(IDEA_TYPE_IDS).not.toContain("utility");
+  expect(IDEA_TYPE_IDS).toHaveLength(TAG_TYPE_IDS.length - 1);
 });
 
 test("a tag that has the name already is linked, and stays as it is", () => {
   const mara = done(addTag(newStory(), "Mara", "theme"));
   const described = done(editTag(mara.story, mara.thing.id, { description: "<p>The keeper.</p>" }));
-  const { story, id } = withIdea("mara\nA girl", "person", described.story);
+  const { story, id } = withIdea("mara\nA girl", "character", described.story);
   const { story: now, thing } = done(promoteToTag(story, id));
   expect(thing).toEqual(described.thing);
   expect(now.tags).toBe(story.tags);
@@ -196,7 +201,7 @@ test("several ideas become scenes in one change, or none does", () => {
 });
 
 test("an idea can become more than one thing, and is linked to each thing once", () => {
-  const { story, id } = withIdea("Glass slippers", "object");
+  const { story, id } = withIdea("Glass slippers", "thing");
   const tag = done(promoteToTag(story, id));
   const scene = done(promoteToScene(tag.story, id));
   const again = done(addIdeaToScene(scene.story, id, scene.thing.id)).story;
@@ -303,7 +308,7 @@ test("merging lays the sketches on top of each other", () => {
 });
 
 test("merging makes one idea in the order of choosing, and resolves the others", () => {
-  const a = withIdea("Fog", "place");
+  const a = withIdea("Fog", "location");
   const b = withIdea("Rain\nand wind", "theme", a.story);
   const { story, thing } = done(mergeIdeas(b.story, [b.id, a.id, b.id]));
   expect(thing).toMatchObject({

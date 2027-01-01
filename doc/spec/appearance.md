@@ -331,15 +331,7 @@ The six have these colours until the author gives the tag one of its own. Any ot
 
 ### Ideas
 
-| Type   | Card      | Text      |
-| ------ | --------- | --------- |
-| Place  | `#cfe6c8` | `#2d4f27` |
-| Person | `#f6c9c9` | `#6d2323` |
-| Event  | `#fbeaa8` | `#5c4a00` |
-| Object | `#cfdcf3` | `#23406e` |
-| Theme  | `#e4d3f0` | `#47276b` |
-
-An idea of a type that isn't known looks like an Event.
+An idea has the [colour of its type](story-model.md#types-of-tags), the same as a tag of that type, until the author gives it one of its own. Each skin makes the card, its edge and its text from that colour in the same way as from one that the author chose, so that the words can be read on it. No skin has colours for ideas only.
 
 The four inks for sketches, by number:
 

@@ -6,6 +6,7 @@ import type { Story, Tag } from "../model/story.ts";
 import { mergeTags } from "../model/tagMerge.ts";
 import { scenesWithTag } from "../model/tagScenes.ts";
 import { deleteTag, editTag, tagIcon, tagWords } from "../model/tags.ts";
+import { TAG_TYPE_IDS } from "../model/tagTypes.ts";
 import { tagType } from "../model/tagTypes.ts";
 import { attempt } from "../state/attempt.ts";
 import { AddNote } from "../ui/AddNote.tsx";
@@ -19,7 +20,7 @@ import { Pictures } from "../ui/Pictures.tsx";
 import { Said } from "../ui/Said.tsx";
 import { TagColor } from "../ui/TagColor.tsx";
 import { TagNameField } from "../ui/TagNameField.tsx";
-import { TagTypeChoice } from "../ui/TagTypeChoice.tsx";
+import { TypeChoice } from "../ui/TypeChoice.tsx";
 import { useSaid } from "../ui/useSaid.ts";
 import { count } from "../ui/words.ts";
 import type { ViewProps } from "../view.ts";
@@ -124,7 +125,12 @@ function TagParts(props: TagPartsProps) {
           }}
         />
       </div>
-      <TagTypeChoice type={tag.type} onChoose={(type) => edit({ type })} />
+      <TypeChoice
+        label="Type"
+        types={TAG_TYPE_IDS}
+        type={tag.type}
+        onChoose={(type) => edit({ type })}
+      />
       <TagColor story={story} change={change} tag={tag} />
       {(tag.icon !== null || tag.color !== null) && (
         <div>
