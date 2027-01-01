@@ -37,6 +37,7 @@ export const USES = [
   "version.save",
   "export.markdown",
   "text.replace",
+  "stamp.use",
 ] as const;
 
 export type Use = (typeof USES)[number];

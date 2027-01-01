@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { newStamp } from "../../model/stamps.ts";
+import { usualTag } from "../../model/utilityTags.ts";
 import {
   CHAPTER_RING,
   CHAPTERS,
@@ -23,9 +23,10 @@ import {
   type StampRow,
 } from "./stampPlaces.ts";
 
-const five = (["question", "fix", "keep", "star", "rewrite"] as const).map((kind) =>
-  newStamp(kind),
-);
+const five = (["question", "fix", "keep", "star", "rewrite"] as const).map((kind) => ({
+  tag: usualTag(kind, kind),
+  words: "",
+}));
 
 const DEGREE = Math.PI / 180;
 const measure = (words: string) => words.length * 0.55;

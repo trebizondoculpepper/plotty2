@@ -1,6 +1,10 @@
 import { expect, test } from "vite-plus/test";
 import { FIRST_PARTS, OUTLINE_PARTS, outlineOf } from "./outline.ts";
+import { done } from "../testing/done.ts";
+import { withSix } from "../testing/sixStamps.ts";
+import { putStamp } from "./stamps.ts";
 import {
+  addScene,
   newStory,
   WHOLE_BOOK,
   type Belonging,
@@ -39,6 +43,16 @@ const jotted = (
   ...{ passages: [], belongsTo: [link], where },
 });
 const link = (id: string, intensity: number, role: string) => ({ tag: id, intensity, role });
+
+test("the words of a stamp stand with the tags, and nowhere else", () => {
+  const scene = done(addScene(withSix(newStory()), null, { title: "Ash" }));
+  const story = done(putStamp(scene.story, [scene.thing.id], "words", "too *slow*")).story;
+  expect(outlineOf(story, ["scenes", "tags", "unplaced"])).toContain(
+    "- Text, intensity 1: “too \\*slow\\*”\n",
+  );
+  const others = OUTLINE_PARTS.filter((part) => part !== "tags");
+  expect(outlineOf(story, others)).not.toContain("slow");
+});
 
 const story: Story = {
   ...newStory("Cinderella"),

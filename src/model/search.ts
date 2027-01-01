@@ -1,7 +1,7 @@
 import { allChapters, partOf } from "./placement.ts";
 import { toPlainText } from "./richText.ts";
 import { storyOrder } from "./sceneOrder.ts";
-import { stampsOf } from "./stampLinks.ts";
+import { stampsOf } from "./stamps.ts";
 import { FIRST_PROMPT, type Scene, type Story } from "./story.ts";
 import { allNotes } from "./allNotes.ts";
 import { activeLinks } from "./ideaLinks.ts";

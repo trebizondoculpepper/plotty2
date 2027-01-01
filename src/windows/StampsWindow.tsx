@@ -1,6 +1,9 @@
 import { useEffect, useId, useState } from "react";
-import { allHaveStamp, clearStamps, countStamps } from "../model/stampLinks.ts";
-import { newStamp, STAMP_LOOKS, STAMPS, type StampKind } from "../model/stamps.ts";
+import { allHaveStamp, countStamps, stampSign, stampTag, stampTags } from "../model/stamps.ts";
+import { isTextStamp } from "../model/tags.ts";
+import { addSix, hasSix } from "../model/utilityTags.ts";
+import { stampLook } from "../ui/stampLook.ts";
+import { ADD_USUAL, clearAll, NO_STAMPS } from "../ui/stampScenes.ts";
 import look from "../ui/Stamps.module.css";
 import { count } from "../ui/words.ts";
 import type { ViewProps } from "../view.ts";
@@ -24,6 +27,8 @@ export function StampsWindow({ story, change, stamping, selected }: StampsWindow
   const scenes = story.scenes.filter(({ id }) => selected.includes(id));
   // Then a stamp goes on all of them at once. One that was picked before can still be put down.
   const isForAll = picked === null && scenes.length > 1;
+  const stamps = stampTags(story);
+  const text = stamps.find(isTextStamp);
   return (
     <FloatingWindow
       label="Stamps"
@@ -40,62 +45,77 @@ export function StampsWindow({ story, change, stamping, selected }: StampsWindow
           ★ POSTAGE ★
         </p>
         <fieldset aria-label="Stamps to pick" aria-describedby={hintId} className={styles.kinds}>
-          {STAMPS.map((kind, i) => (
+          {stamps.map((tag, i) => (
             <button
-              key={kind}
+              key={tag.id}
+              {...stampLook(tag)}
               type="button"
               data-first={i === 0 ? true : undefined}
-              data-stamp={kind}
-              aria-label={STAMP_LOOKS[kind].name}
-              title={STAMP_LOOKS[kind].name}
-              aria-pressed={
-                isForAll ? allHaveStamp(story, scenes, newStamp(kind, words)) : kind === picked
-              }
+              aria-label={tag.name}
+              title={tag.name}
+              aria-pressed={isForAll ? allHaveStamp(scenes, tag, words) : tag.id === picked}
               className={look.stamp}
               onClick={() => {
-                if (isForAll) stamping.stampAll(kind, selected);
-                else pick(kind === picked ? null : kind);
+                if (isForAll) stamping.stampAll(tag.id, selected);
+                else pick(tag.id === picked ? null : tag.id);
               }}
             >
-              {STAMP_LOOKS[kind].sign}
+              <span aria-hidden="true">{stampSign(tag)}</span>
+              {/* Stamps of the author's own often have the same sign. */}
+              {tag.stamp === undefined && <small>{tag.name}</small>}
             </button>
           ))}
         </fieldset>
-        <p id={hintId}>{hint(picked, isForAll ? scenes.length : 0)}</p>
+        <p id={hintId}>
+          {stamps.length === 0 ? NO_STAMPS : hint(picked !== null, isForAll ? scenes.length : 0)}
+        </p>
+        {!hasSix(story) && (
+          <button
+            type="button"
+            data-first={stamps.length === 0 ? true : undefined}
+            onClick={() => {
+              change(addSix);
+              // This button goes, and the first stamp gets the focus.
+              stamping.open();
+            }}
+          >
+            {ADD_USUAL}
+          </button>
+        )}
         <output className={styles.said}>{said}</output>
-        <label>
-          Stamp text (for Aa)
-          <input
-            type="text"
-            autoComplete="off"
-            value={words}
-            onChange={({ target }) => setWords(target.value)}
-          />
-        </label>
+        {text && (
+          <label>
+            Stamp text (for {stampSign(text)})
+            <input
+              type="text"
+              autoComplete="off"
+              value={words}
+              onChange={({ target }) => setWords(target.value)}
+            />
+          </label>
+        )}
         <label>
           Dim scenes without
           <select
-            value={dimmedBy ?? ""}
-            onChange={({ target }) =>
-              setDimmedBy(STAMPS.find((kind) => kind === target.value) ?? null)
-            }
+            value={stampTag(story, dimmedBy)?.id ?? ""}
+            onChange={({ target }) => setDimmedBy(target.value === "" ? null : target.value)}
           >
             <option value="">No dimming</option>
-            {STAMPS.map((kind) => (
-              <option key={kind} value={kind}>
-                {STAMP_LOOKS[kind].sign} {STAMP_LOOKS[kind].name}
+            {stamps.map((tag) => (
+              <option key={tag.id} value={tag.id}>
+                {stampSign(tag)} {tag.name}
               </option>
             ))}
           </select>
         </label>
-        <Placed number={countStamps(story)} onClear={() => change(clearStamps)} />
+        <Placed number={countStamps(story)} onClear={() => clearAll(story, change)} />
       </div>
     </FloatingWindow>
   );
 }
 
-function hint(picked: StampKind | null, selected: number): string {
-  if (picked !== null) return "Click a scene to place this stamp. Click it again to remove it.";
+function hint(hasPicked: boolean, selected: number): string {
+  if (hasPicked) return "Click a scene to place this stamp. Click it again to remove it.";
   return selected > 1
     ? `${count(selected, "scene")} are selected. Choose a stamp to put it on all of them. If all have it, it is removed.`
     : "Pick a stamp, then click scenes. With none picked, double-click a stamp to remove it.";

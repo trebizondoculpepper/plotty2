@@ -9,9 +9,8 @@ import {
   type Scene,
   type Story,
 } from "../model/story.ts";
-import type { Stamp } from "../model/stamps.ts";
 import { ideasOfPages, type OldPage } from "./oldPages.ts";
-import { stampsAsLinks } from "./oldStamps.ts";
+import { stampsAsLinks, type OldStamp } from "./oldStamps.ts";
 import { diff, patched } from "./patch.ts";
 
 /** What an idea had while it could be a note on one passage only. */
@@ -27,7 +26,7 @@ type FirstIdea = Omit<PlainIdea, "passages"> & { readonly about: About | null };
 
 /** Before a stamp was a link to a tag. */
 interface Stamped {
-  readonly stamps: readonly Stamp[];
+  readonly stamps: readonly OldStamp[];
 }
 interface WithStamps extends Omit<Story, "scenes"> {
   readonly scenes: readonly (Scene & Stamped)[];

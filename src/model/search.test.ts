@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import { countKinds, notesToBrowse, searchable, searchStory, type Found } from "./search.ts";
 import { FIRST_PROMPT, newStory, type Idea, type Scene, type Story } from "./story.ts";
-import { stampTag } from "./utilityTags.ts";
+import { usualTag } from "./utilityTags.ts";
 
 const plainScene: Scene = {
   ...{ id: "", chapter: null, title: "", prompt: FIRST_PROMPT, precis: "", text: "", notes: "" },
@@ -41,7 +41,7 @@ function rainy(): Story {
         ...{ id: "t1", name: "Rainmaker", type: "character", icon: null, color: null },
         ...{ otherNames: ["Mr Rain"], description: "<p>Rain man</p>", notes: "Rain notes" },
       },
-      stampTag("words", "t2"),
+      usualTag("words", "t2"),
     ],
     ideas: [
       { ...plainIdea, id: "i1", text: "Rain dance\nSecond line" },

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, test } from "vite-plus/test";
-import { newStamp } from "../model/stamps.ts";
-import { stampKinds, stampsOf } from "../model/stampLinks.ts";
+import { stampsOf, stampTags } from "../model/stamps.ts";
+import type { OldStamp } from "./oldStamps.ts";
 import type { Story } from "../model/story.ts";
 import { brokenContracts } from "../testing/contracts.ts";
 import { fromFourthShape } from "./oldSteps.ts";
@@ -35,7 +35,7 @@ function read(file: string): Story {
 }
 
 const look = (story: Story) =>
-  story.scenes.map((scene) => stampsOf(story, scene).map(({ kind, words }) => words || kind));
+  story.scenes.map((scene) => stampsOf(story, scene).map(({ tag, words }) => words || tag.stamp));
 const names = ({ tags }: Story) => tags.map(({ name }) => name);
 
 test("each stamp becomes a link, and each scene keeps its own words", () => {
@@ -82,7 +82,7 @@ test("a tag that only has the name of a stamp stays as it is, beside a new one",
     { tag: "stamp_fix", intensity: 1, role: "" },
     { tag: "stamp_star", intensity: 1, role: "" },
   ]);
-  expect([...stampKinds(story.tags).keys()]).toEqual(["stamp_fix", "stamp_star"]);
+  expect(stampTags(story).map(({ id }) => id)).toEqual(["s", "stamp_fix", "stamp_star"]);
 });
 
 test("a scene that had the tag and the stamp keeps what both said", () => {
@@ -116,7 +116,14 @@ test("what Undo kept of a story is the same as its copy, so nothing seems to hav
     ['stamps: ["fix"]', ""],
     ['stamps: ["fix"]', 'stamps: ["star", { words: "slow" }]'],
   ].map((scenes) => read(old(scenes, tags)));
-  const stamps = [[], [newStamp("fix")], [newStamp("star"), newStamp("words", "slow")]];
+  const stamps: OldStamp[][] = [
+    [],
+    [{ kind: "fix", words: "" }],
+    [
+      { kind: "star", words: "" },
+      { kind: "words", words: "slow" },
+    ],
+  ];
   const step = (first: number, second: number) => ({
     ...without,
     scenes: without.scenes.map((scene, i) => ({

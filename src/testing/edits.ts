@@ -62,8 +62,16 @@ import {
   weighScene,
   WHOLE_BOOK,
 } from "../model/story.ts";
-import { addStamp, clearStamps, clickStamp, putStamp, removeStamp } from "../model/stampLinks.ts";
-import { newStamp, STAMPS } from "../model/stamps.ts";
+import {
+  addStamp,
+  clearStamps,
+  clickStamp,
+  putStamp,
+  removeStamp,
+  stampTags,
+} from "../model/stamps.ts";
+import { STAMPS } from "../model/stampKinds.ts";
+import { withStampTag } from "../model/utilityTags.ts";
 import { chooseKind, STORY_KINDS } from "../model/storyKind.ts";
 import {
   addTaggedScene,
@@ -118,7 +126,6 @@ const intensity = fc.oneof(
   fc.constantFrom(null, 0.3, 7, -5.5, Number.NaN),
 );
 const pixels = fc.double({ min: -5000, max: 5000, noNaN: true });
-const stamp = fc.tuple(fc.constantFrom(...STAMPS), words).map(([kind, own]) => newStamp(kind, own));
 const anyColor = fc.constantFrom("#f6c9c9" as const, "#2a4a7a" as const);
 const direction = fc.constantFrom("earlier" as const, "later" as const);
 
@@ -520,18 +527,26 @@ export const anyEdit: fc.Arbitrary<AnyEdit> = fc.oneof(
       return recolor(story, part, [one(things), other(things)], color);
     },
   ),
-  edit("click with a stamp", "tags", [pick, stamp], (story, scene, mark) =>
-    clickStamp(story, [scene(story.scenes)], mark),
+  edit(
+    "add one of the six stamps",
+    "tags",
+    [fc.constantFrom(...STAMPS)],
+    (story, kind) => withStampTag(story, kind).story,
+  ),
+  edit("click with a stamp", null, [pick, pick, words], (story, scene, tag, own) =>
+    clickStamp(story, [scene(story.scenes)], tag(stampTags(story)), own),
   ),
   edit(
     "stamp scenes",
-    "tags",
-    [pick, pick, stamp, fc.boolean()],
-    (story, one, other, mark, isNew) =>
-      (isNew ? putStamp : addStamp)(story, [one(story.scenes), other(story.scenes)], mark),
+    null,
+    [pick, pick, pick, words, fc.boolean()],
+    (story, one, other, tag, own, isNew) => {
+      const ids = [one(story.scenes), other(story.scenes)];
+      return (isNew ? putStamp : addStamp)(story, ids, tag(stampTags(story)), own);
+    },
   ),
-  edit("remove a stamp", null, [pick, fc.constantFrom(...STAMPS)], (story, scene, kind) =>
-    removeStamp(story, [scene(story.scenes)], kind),
+  edit("remove a stamp", null, [pick, pick], (story, scene, tag) =>
+    removeStamp(story, [scene(story.scenes)], tag(stampTags(story))),
   ),
   edit("clear the stamps", null, [], clearStamps),
   edit("add an idea to a scene", null, [pick, pick], (story, idea, scene) =>

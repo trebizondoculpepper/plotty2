@@ -2,7 +2,6 @@ import { TAG_TYPES } from "../../model/tagTypes.ts";
 import { TagName } from "../../ui/TagName.tsx";
 import { useId, useRef, useState } from "react";
 import { shownScenes } from "../../model/chapters.ts";
-import { STAMP_LOOKS } from "../../model/stamps.ts";
 import type { Tag } from "../../model/story.ts";
 import { hasTag } from "../../model/tagFilter.ts";
 import { addTag, deleteTag, tagColor } from "../../model/tags.ts";
@@ -52,7 +51,7 @@ export function TagFilterRow(props: TagFilterRowProps) {
     filter.tag || filter.color !== null
       ? [
           filter.tag && `tagged ${filter.tag.name}`,
-          filter.stamp && `with the stamp “${STAMP_LOOKS[filter.stamp].name}”`,
+          filter.stamp && `with the stamp “${filter.stamp.name}”`,
           filter.color !== null && `coloured ${nameOfLabel(filter.color)}`,
         ].filter(Boolean)
       : [];

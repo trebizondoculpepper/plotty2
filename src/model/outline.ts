@@ -82,11 +82,12 @@ function sceneBlocks(
 }
 
 function tagList(story: Story, scene: Scene): readonly string[] {
-  const lines = scene.tags.flatMap(({ tag: id, intensity, role }) => {
+  const lines = scene.tags.flatMap(({ tag: id, intensity, role, words = "" }) => {
     const tag = story.tags.find((each) => each.id === id);
     if (!tag) return [];
     const does = role === "" ? "" : `: ${lineToMarkdown(role)}`;
-    return [`- ${lineToMarkdown(tag.name)}, intensity ${intensity}${does}`];
+    const says = words === "" ? "" : `: “${lineToMarkdown(words)}”`;
+    return [`- ${lineToMarkdown(tag.name)}, intensity ${intensity}${does}${says}`];
   });
   return lines.length === 0 ? [] : ["**Tags**", lines.join("\n")];
 }

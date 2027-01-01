@@ -9,7 +9,7 @@ import {
   type StoryEdit,
   type Tag,
 } from "./story.ts";
-import { STAMP_LOOKS } from "./stamps.ts";
+import { STAMP_LOOKS } from "./stampKinds.ts";
 import { FIRST_TAG_TYPE, tagType, type TagTypeId } from "./tagTypes.ts";
 
 type TagDetails = Omit<Tag, "id" | "stamp">;

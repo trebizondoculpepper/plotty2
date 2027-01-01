@@ -2,12 +2,15 @@ import { expectAutosaved } from "./autosaved.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
 import type { Story } from "../src/model/story.ts";
-import { putStamp } from "../src/model/stampLinks.ts";
-import { newStamp } from "../src/model/stamps.ts";
+import { putStamp } from "../src/model/stamps.ts";
+import { linkTag } from "../src/model/tagLinks.ts";
+import { addTag } from "../src/model/tags.ts";
+import { withSix } from "../src/testing/sixStamps.ts";
 import { done } from "../src/testing/done.ts";
 import { expectAccessible } from "./accessible.ts";
 import { example, openScenes } from "./scenes.ts";
 import { chooseInMenu, openKept } from "./open.ts";
+import { chooseType, openTag } from "./tagType.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const card = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
@@ -32,10 +35,10 @@ async function openSheet(page: Page) {
 /** Ash has five stamps, and Fog one with words. */
 function stamped(): Story {
   const five = (["question", "fix", "keep", "star", "rewrite"] as const).reduce(
-    (story, each) => done(putStamp(story, ["sash"], newStamp(each))).story,
-    example(),
+    (story, each) => done(putStamp(story, ["sash"], each)).story,
+    withSix(example()),
   );
-  return done(putStamp(five, ["sfog"], newStamp("words", "too slow"))).story;
+  return done(putStamp(five, ["sfog"], "words", "too slow")).story;
 }
 
 test.describe("on a wide screen", () => {
@@ -47,7 +50,7 @@ test.describe("on a wide screen", () => {
   test("a picked stamp goes on scenes and off again, and they aren't selected", async ({
     page,
   }) => {
-    await openScenes(page);
+    await openScenes(page, withSix(example()));
     await openSheet(page);
     await expectAccessible(page);
     await expect(sheet(page)).toContainText("0 PLACED");
@@ -85,7 +88,7 @@ test.describe("on a wide screen", () => {
   });
 
   test("a scene can still be dragged while a stamp is picked", async ({ page }) => {
-    await openScenes(page);
+    await openScenes(page, withSix(example()));
     await openSheet(page);
     await kind(page, "Fix").click();
     await card(page, "Fog").scrollIntoViewIfNeeded();
@@ -104,7 +107,7 @@ test.describe("on a wide screen", () => {
   });
 
   test("stamps go on in every view", async ({ page }) => {
-    await openScenes(page);
+    await openScenes(page, withSix(example()));
     await openSheet(page);
     await kind(page, "Text").click();
     await sheet(page).getByRole("textbox", { name: "Stamp text (for Aa)" }).fill("too slow");
@@ -395,6 +398,113 @@ test.describe("on a wide screen", () => {
   });
 });
 
+/** The six, and "Check facts" of the author's own. Ash also has the tag Mara, which is no stamp. */
+function withOwn(): Story {
+  const own = done(addTag(withSix(example()), "Check facts", "utility"));
+  const mara = done(addTag(own.story, "Mara", "character"));
+  return done(linkTag(mara.story, "sash", mara.thing.id)).story;
+}
+
+test("a stamp of the author’s own works like the six, and clearing leaves what is no stamp", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await openScenes(page, withOwn());
+  await openSheet(page);
+  await expect(kind(page, "Check facts")).toContainText("Check facts");
+  await expect(kind(page, "Mara")).toHaveCount(0);
+  await kind(page, "Check facts").press("Enter");
+  await card(page, "Ash").focus();
+  await page.keyboard.press("Enter");
+  await expect(sheet(page)).toContainText("“Check facts” put on Ash.");
+  const own = (name: string) => card(page, name).getByRole("img", { name: "Stamp: Check facts" });
+  await expect(own("Ash")).toBeVisible();
+  await expectAccessible(page);
+  await sheet(page)
+    .getByRole("combobox", { name: "Dim scenes without" })
+    .selectOption({ label: "📌 Check facts" });
+  await expect(page.locator('main [data-dimmed="true"]')).toHaveCount(4);
+  await expect(page.getByText("with the stamp “Check facts” (1 of 5)")).toBeVisible();
+  await kind(page, "Star").click();
+  await card(page, "Ash").click();
+  await kind(page, "Star").click();
+
+  // In the menu of a scene, with the keys.
+  await card(page, "Snow").focus();
+  await page.keyboard.press("Shift+F10");
+  await page.getByRole("menuitem", { name: "Stamps" }).press("ArrowRight");
+  await page.getByRole("menuitem", { name: "Stamp: 📌 Check facts" }).press("Enter");
+  await expect(own("Snow")).toBeVisible();
+  await page.getByRole("tab", { name: "Wheel" }).click();
+  await expect(page.getByRole("option", { name: "Ash, stamps: Star, Check facts" })).toBeVisible();
+  await expectAccessible(page, ["label-content-name-mismatch"]);
+
+  await expect(sheet(page)).toContainText("3 PLACED");
+  await button(page, "CLEAR STAMPS").click();
+  await button(page, "Yes, remove all").click();
+  await expect(sheet(page)).toContainText("0 PLACED");
+  await page.getByRole("tab", { name: "Tags" }).click();
+  await expect(page.getByRole("button", { name: /^Mara 1 scene/ })).toBeVisible();
+  await undo(page);
+  await expect(sheet(page)).toContainText("3 PLACED");
+});
+
+test("a tag that changes its type comes and goes among the stamps, and keeps its scenes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await openScenes(page, withOwn());
+  await page.getByRole("tab", { name: "Tags" }).click();
+  await openTag(page, "Mara");
+  await button(page, "Stamps").click();
+  await expect(kind(page, "Mara")).toHaveCount(0);
+  await chooseType(page, "Utility");
+  await expect(kind(page, "Mara")).toBeVisible();
+  await expect(sheet(page)).toContainText("1 PLACED");
+  await kind(page, "Mara").click();
+  await expect(kind(page, "Mara")).toHaveAttribute("aria-pressed", "true");
+  await chooseType(page, "Character");
+  await expect(kind(page, "Mara")).toHaveCount(0);
+  await expect(sheet(page)).toContainText("0 PLACED");
+  // Nothing is in hand any more.
+  await expect(sheet(page)).toContainText("Pick a stamp, then click scenes.");
+  await expect(page.getByRole("button", { name: /^Mara 1 scene/ })).toBeVisible();
+});
+
+test("a story without stamps says so, and adds the six only when it is asked to", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await openScenes(page);
+  await button(page, "Stamps").click();
+  const add = sheet(page).getByRole("button", { name: "Add the usual stamps" });
+  await expect(add).toBeFocused();
+  await expect(sheet(page)).toContainText("This story has no stamps.");
+  await expect(sheet(page).getByRole("textbox")).toHaveCount(0);
+  await expectAccessible(page);
+  await page.keyboard.press("Enter");
+  await expect(kind(page, "Question")).toBeFocused();
+  await expect(kind(page, "Text")).toBeVisible();
+  await undo(page);
+  await expect(add).toBeVisible();
+  await button(page, "Close Stamps").click();
+
+  await card(page, "Ash").click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Stamps" }).press("ArrowRight");
+  await page.getByRole("menuitem", { name: "Add the usual stamps" }).press("Enter");
+  await expect(page.getByText("Six stamps added.")).toBeAttached();
+  await undo(page);
+
+  await button(page, "Detail").click();
+  await button(page, "+ Stamp on Ash").click();
+  const menu = page.getByRole("dialog", { name: "Stamps of Ash" });
+  await expectAccessible(page);
+  await menu.getByRole("button", { name: "Add the usual stamps" }).press("Enter");
+  await expect(menu.getByRole("button", { name: "Question" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("img", { name: "Stamp: Question" })).toBeVisible();
+});
+
 /** As the app kept a story while each scene had a list of stamps. The author has a tag "Fix". */
 const OLD = `const chapter_c: Chapter = { title: "One" };
 const tag_f: Tag = { name: "Fix", type: "character" };
@@ -410,7 +520,7 @@ test("the stamps of an older copy are still there, and stay after changes and a 
     card(page, name).getByRole("img", { name: `Stamp: ${stamp}`, exact: true });
   await openKept(page, OLD);
   await page.getByRole("tab", { name: "Scenes", exact: true }).click();
-  await expect(on("Ash", "Fix")).toBeVisible();
+  await expect(on("Ash", "Fix (stamp)")).toBeVisible();
   await expect(on("Ash", "too slow")).toBeVisible();
   await expect(on("Snow", "check the date")).toBeVisible();
   // The author's own tag is no stamp, and the other has a name of its own.
@@ -419,7 +529,13 @@ test("the stamps of an older copy are still there, and stay after changes and a 
   await expect(page.getByRole("button", { name: "Fix (stamp) 1 scene" })).toBeVisible();
   await page.getByRole("tab", { name: "Scenes", exact: true }).click();
 
-  await openSheet(page);
+  // Only what its scenes use came along. The rest of the six come when the author wants them.
+  await button(page, "Stamps").click();
+  await expect(kind(page, "Fix (stamp)")).toBeFocused();
+  await expect(kind(page, "Star")).toHaveCount(0);
+  await button(page, "Add the usual stamps").click();
+  await expect(kind(page, "Fix (stamp)")).toBeFocused();
+  await expect(button(page, "Add the usual stamps")).toHaveCount(0);
   await expect(sheet(page)).toContainText("3 PLACED");
   await kind(page, "Star").click();
   await card(page, "Snow").click();
@@ -473,7 +589,7 @@ test("stamps on the wheel don't move for the grip, and the details have the word
 }) => {
   await page.setViewportSize({ width: 1300, height: 1200 });
   const story = stamped();
-  await openScenes(page, done(putStamp(story, ["ssnow"], newStamp("words", "too late"))).story);
+  await openScenes(page, done(putStamp(story, ["ssnow"], "words", "too late")).story);
   await page.getByRole("tab", { name: "Wheel" }).click();
   const ash = page.getByRole("option", { name: /^Ash, / });
   await expect(ash.locator("[data-stamp]")).toHaveCount(3);
@@ -491,7 +607,7 @@ test.describe("in a window of 320 pixels", () => {
   test.use({ hasTouch: true });
 
   test("a tap stamps all selected scenes", async ({ page }) => {
-    await openScenes(page);
+    await openScenes(page, withSix(example()));
     await card(page, "Snow").click();
     await card(page, "Rose").click({ modifiers: ["ControlOrMeta"] });
     await page.setViewportSize({ width: 320, height: 640 });
@@ -502,6 +618,32 @@ test.describe("in a window of 320 pixels", () => {
     await kind(page, "Rewrite").tap();
     await expect(sheet(page)).toContainText("“Rewrite” put on 2 scenes.");
     await expect(stamps(page)).toHaveCount(2);
+  });
+
+  test("many stamps, with long names, can all be reached", async ({ page }) => {
+    const names = Array.from({ length: 20 }, (_, i) => `Ask the harbourmaster again ${i + 1}`);
+    const story = names.reduce(
+      (now, name) => done(addTag(now, name, "utility")).story,
+      withSix(example()),
+    );
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openScenes(page, story);
+    await card(page, "Snow").tap();
+    await button(page, "Stamps").tap();
+    const last = kind(page, names[19]);
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await expectAccessible(page);
+    await last.tap();
+    await expect(last).toHaveAttribute("aria-pressed", "true");
+    await button(page, "Close Stamps").tap();
+    await button(page, "Detail").tap();
+    await button(page, "+ Stamp on Snow").tap();
+    const menu = page.getByRole("dialog", { name: "Stamps of Snow" });
+    await menu.getByRole("button", { name: names[19] }).scrollIntoViewIfNeeded();
+    await expectAccessible(page);
+    await menu.getByRole("button", { name: names[19] }).tap();
+    await expect(page.getByRole("img", { name: `Stamp: ${names[19]}` })).toBeVisible();
   });
 });
 
@@ -518,7 +660,7 @@ test.describe("on a phone", () => {
   });
 
   test("a finger puts stamps on", async ({ page }) => {
-    await openScenes(page);
+    await openScenes(page, withSix(example()));
     await button(page, "Stamps").tap();
     await kind(page, "Rewrite").tap();
     await expectAccessible(page);

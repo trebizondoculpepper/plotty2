@@ -38,7 +38,27 @@ The test is [e2e/tagsByName.spec.ts](../../e2e/tagsByName.spec.ts), where no oth
 
 **The six tags of a new story** (#750) are ordinary tags: each has its plain name, and a screen reader leaves out the sign that is its icon. Writing one of their names stamps nothing, offers nothing and says nothing. The tests are in [e2e/tags.spec.ts](../../e2e/tags.spec.ts) and [e2e/names.spec.ts](../../e2e/names.spec.ts).
 
-**A stamp on a scene is a link to one of these tags** (#751). Putting a stamp on, taking it off and clearing them all work as before, with the same buttons, menus, names and messages. What is new is that the tag then also stands among the tags of the scene, with its plain name, and can be taken off there. Undo says "The stamps of “Ash” changed." as before. If the stamp had to make its tag first, it says that as well. The tests are in [e2e/stamps.spec.ts](../../e2e/stamps.spec.ts). Nobody tried this with a screen reader.
+**A stamp on a scene is a link to one of these tags** (#751). Putting a stamp on, taking it off and clearing them all work as before, with the same buttons, menus, names and messages. What is new is that the tag then also stands among the tags of the scene, with its plain name, and can be taken off there. Undo says "The stamps of “Ash” changed." as before. The tests are in [e2e/stamps.spec.ts](../../e2e/stamps.spec.ts). Nobody tried this with a screen reader.
+
+**Every tag of the type Utility is a stamp** (#752), so an author's own can be put on and taken off in all the ways that the six can.
+
+| Spoken intent                               | Target                                                                                                                               | Path                       | Spoken result                                                                                                | How it is shown                |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| "Stamp Ash with Check facts"                | "Check facts" in the window "Stamps", then the scene. Or "Stamp: 📌 Check facts" in the scene menu, or "Check facts" under "+ Stamp" | `Return`, a click or a tap | "“Check facts” put on Ash." On the wheel its name is "Ash, stamps: Check facts"                              | Test, with keys and with a tap |
+| "Make Mara a stamp", "Not a stamp any more" | "Type" in the Tag Inspector                                                                                                          | The list "Type"            | The button is "Utility Type". In the window "Stamps", "Mara" comes or goes                                   | Test                           |
+| "Give me the usual stamps"                  | "Add the usual stamps" in the window while one of the six is missing, and in both menus while the story has no stamp                 | `Return`, a click or a tap | The focus goes to the first stamp in the window and under "+ Stamp". The scene menu says "Six stamps added." | Test                           |
+| "Take them all off"                         | "CLEAR STAMPS", then "Yes, remove all"                                                                                               | The same                   | "Remove all 3 stamps?" first. Afterwards "0 PLACED". Undo brings them back                                   | Test                           |
+
+| Criterion                                                        | Result    | Evidence                                                                                                    |
+| ---------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------- |
+| 1.1.1, 4.1.2 Names                                               | Pass      | Each stamp has the name of its tag. The sign is left out                                                    |
+| 1.4.1 Use of colour                                              | Pass      | The name stands under the sign of each stamp of the author's own in the window, and beside it in the menus  |
+| 1.4.3 Contrast                                                   | Pass      | The ink is black or white, whichever can be read on the colour of the tag. Checked by axe                   |
+| 1.4.10 Reflow                                                    | Pass      | With 26 stamps with long names at 320 pixels, the last can be reached and tapped in the window and the menu |
+| Forced colours                                                   | Pass      | The same rules as for the six take the place of the colours                                                 |
+| Speech input, a screen reader, browser zoom, a real touch screen | Not tried |                                                                                                             |
+
+The tests are in [e2e/stamps.spec.ts](../../e2e/stamps.spec.ts). Pictures: [the window](pictures/stamps-own-window.png), [the menu of a scene](pictures/stamps-own-menu.png), [a card](pictures/stamps-own-card.png), [the wheel](pictures/stamps-own-wheel.png) and [a story without stamps at 320 pixels](pictures/stamps-none-small.png).
 
 ## Results
 

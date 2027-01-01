@@ -5,7 +5,7 @@ import { FIRST_HUB } from "../model/hub.ts";
 import { storyOrder } from "../model/sceneOrder.ts";
 import { chooseKind } from "../model/storyKind.ts";
 import { newStory, type Story } from "../model/story.ts";
-import { stampTag } from "../model/utilityTags.ts";
+import { usualTag } from "../model/utilityTags.ts";
 import { brokenContracts } from "../testing/contracts.ts";
 import { anyEdit } from "../testing/edits.ts";
 import { readStory } from "./readStory.ts";
@@ -81,8 +81,8 @@ test("a file that was written by hand opens, and its formatted text is cleaned",
         otherNames: ["the slipper"],
         notes: "",
       },
-      stampTag("star", "stamp_star"),
-      stampTag("words", "stamp_words"),
+      usualTag("star", "stamp_star"),
+      usualTag("words", "stamp_words"),
     ],
     scenes: [
       {

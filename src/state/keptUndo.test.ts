@@ -5,8 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { addIdea, addNoteOn } from "../model/ideas.ts";
 import { addPicture } from "../model/pictures.ts";
 import { linesOf } from "../model/richText.ts";
-import { putStamp, stampKinds, stampsOf } from "../model/stampLinks.ts";
-import { newStamp } from "../model/stamps.ts";
+import { putStamp, stampsOf, stampTags } from "../model/stamps.ts";
 import {
   WHOLE_BOOK,
   type Belonging,
@@ -1145,13 +1144,13 @@ const OLD_SHAPES = { 1: firstShape, 2: secondShape, 3: (idea: Idea) => idea };
 
 /** Before a stamp on a scene was a link to a tag. */
 function withStampLists(story: Story) {
-  const kinds = stampKinds(story.tags);
+  const stamps = new Set(stampTags(story).map(({ id }) => id));
   return {
     ...story,
     scenes: story.scenes.map((scene) => ({
       ...scene,
-      tags: scene.tags.filter(({ tag }) => !kinds.has(tag)),
-      stamps: stampsOf(story, scene),
+      tags: scene.tags.filter(({ tag }) => !stamps.has(tag)),
+      stamps: stampsOf(story, scene).map(({ tag, words }) => ({ kind: tag.stamp, words })),
     })),
   };
 }
@@ -1216,6 +1215,8 @@ test.each([1, 2, 3, 4] as const)(
     const page = await open();
     page.edit((story) => done(addScene(story, null, { title: "Ash" })).story);
     const [scene] = page.history.story.scenes;
+    const idOf = (kind: string) =>
+      page.history.story.tags.find(({ stamp }) => stamp === kind)?.id ?? "";
     page.edit((story) => done(editScene(story, scene.id, { text: "<p>Glass slipper</p>" })).story);
     page.edit((story) => {
       const { story: now, thing } = done(addIdea(story, "Mine\n\n& yours"));
@@ -1230,9 +1231,9 @@ test.each([1, 2, 3, 4] as const)(
     page.edit((story) =>
       paged(story, { kind: "scene", id: scene.id }, "<p>Rain and <i>snow</i></p>"),
     );
-    page.edit((story) => done(putStamp(story, [scene.id], newStamp("fix"))).story);
-    page.edit((story) => done(putStamp(story, [scene.id], newStamp("words", "slow"))).story);
-    page.edit((story) => done(putStamp(story, [scene.id], newStamp("words", "fast"))).story);
+    page.edit((story) => done(putStamp(story, [scene.id], idOf("fix"))).story);
+    page.edit((story) => done(putStamp(story, [scene.id], idOf("words"), "slow")).story);
+    page.edit((story) => done(putStamp(story, [scene.id], idOf("words"), "fast")).story);
     page.name("Written and then undone");
     page.undo();
     await pass();

@@ -51,6 +51,7 @@ const COUNTED_FROM: Readonly<Record<Use, string>> = {
   "version.save": "2027-01-01",
   "export.markdown": "2026-12-31",
   "text.replace": "2027-01-01",
+  "stamp.use": "2027-01-01",
 };
 
 /** A row of the tables in `doc/usage.md`. */

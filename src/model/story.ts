@@ -4,7 +4,7 @@ import { newId } from "./id.ts";
 import { allChapters, partOf } from "./placement.ts";
 import { ideaText } from "./titles.ts";
 import { firstTitle, type StoryKind } from "./storyKind.ts";
-import type { StampKind } from "./stamps.ts";
+import type { StampKind } from "./stampKinds.ts";
 import { FIRST_IMPORTANCE, isTarget, type Importance } from "./sceneWeight.ts";
 import type { TagTypeId } from "./tagTypes.ts";
 

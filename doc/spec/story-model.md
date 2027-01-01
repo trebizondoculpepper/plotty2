@@ -242,13 +242,12 @@ A stamp is how a tag of the type Utility shows. There is one kind of tag, with o
 - A tag that has one of the names already, in any capitals and of any type, stays as it is, and that one isn't added.
 - The icon "Aa" counts as one symbol.
 
-The [Stamps window](shared-windows.md#stamps), the scene menu and the marks on scenes know the six. Each puts on a stamp by linking the scene to the tag with that mark, and takes it off by ending the link. So a stamped scene also has the tag among its tags, with an intensity and a role that the author can change there.
+The [Stamps window](shared-windows.md#stamps), the menus and the marks on scenes show all Utility tags, the six and the author's own alike, in the order of the tags. Each puts on a stamp by linking the scene to its tag, and takes it off by ending the link. So a stamped scene also has the tag among its tags, with an intensity and a role that the author can change there.
 
-- **Other words leave the link as it is.** Stamping a scene with another text changes only the words, and not the intensity or the role.
-- **If the story has no tag with the mark,** the first stamp of that kind makes one, as a new story has it, in the same step of Undo. That happens when the author deleted it or gave it another type, and in a story from before the six. The tag with another type then loses the mark and keeps everything else, with any words in its roles.
-- **A tag that only has the name is never taken for the stamp.** The new one is called "Fix (stamp)" beside it, or "Fix (stamp 2)" if that is taken too. Both can be renamed.
-- **"CLEAR STAMPS" ends the links to the six** and leaves the tags, and other links.
-- Any other Utility tag shows like a tag so far. It isn't in the Stamps window yet, and isn't a mark on a scene.
+- **Stamping again leaves the link as it is,** with its intensity and its role. Stamping a scene with another text changes only the words.
+- **Stamping never makes a tag.** Only what is there can be chosen. While one of the six is missing, the author can [add the usual stamps](shared-windows.md#the-window): those whose mark no Utility tag has. If a tag with the mark has another type by now, it loses the mark and keeps everything else, with any words in its roles.
+- **A tag that only has the name is never taken for one of the six.** The new one is called "Fix (stamp)" beside it, or "Fix (stamp 2)" if that is taken too. Both can be renamed.
+- **"CLEAR STAMPS" ends all links to Utility tags** and leaves the tags, and other links.
 - [Threads](threads.md#the-list-of-tags) and [Intensity](intensity.md#choosing-what-shows) leave Utility tags out at first.
 
 A story from before this had a list of stamps on each scene. What becomes of it is in [Story file](story-file.md#stamps-beside-the-tags).

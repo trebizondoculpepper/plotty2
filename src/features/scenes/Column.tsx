@@ -3,7 +3,7 @@
 import { useContext, useId, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import type { Quarter } from "../../model/quarters.ts";
 import type { SceneSpot } from "../../model/sceneOrder.ts";
-import { stampsOf } from "../../model/stampLinks.ts";
+import { stampsOf } from "../../model/stamps.ts";
 import type { Chapter, Scene } from "../../model/story.ts";
 import { chapterTitle, sceneTitle } from "../../model/titles.ts";
 import { ChapterMenuButton } from "../../ui/ChapterMenuButton.tsx";

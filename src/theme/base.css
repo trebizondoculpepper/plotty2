@@ -164,6 +164,42 @@ button:disabled,
   --card-text: var(--paint-text);
 }
 
+/* The colours of a stamp. Those of the author's own come from its tag, as a style. */
+[data-look="question"] {
+  --stamp: var(--stamp-question);
+  --stamp-text: var(--stamp-question-text);
+}
+
+[data-look="fix"] {
+  --stamp: var(--stamp-fix);
+  --stamp-text: var(--stamp-fix-text);
+}
+
+[data-look="keep"] {
+  --stamp: var(--stamp-keep);
+  --stamp-text: var(--stamp-keep-text);
+}
+
+[data-look="star"] {
+  --stamp: var(--stamp-star);
+  --stamp-text: var(--stamp-star-text);
+}
+
+[data-look="rewrite"] {
+  --stamp: var(--stamp-rewrite);
+  --stamp-text: var(--stamp-rewrite-text);
+}
+
+[data-look="words"] {
+  --stamp: var(--stamp-words);
+  --stamp-text: var(--stamp-words-text);
+}
+
+[data-look="own"] {
+  --stamp: var(--own-stamp);
+  --stamp-text: var(--own-stamp-text);
+}
+
 /*
  * What a filter leaves out, or what isn't picked out. It loses its colour, and its words stay easy
  * to read, so never fade it with opacity, except for a line without words. It is still there to use,
@@ -212,6 +248,11 @@ button:disabled,
 
 :is([data-dimmed="true"], [data-faded="true"]):not(:hover, :focus-within) [data-tag-line] {
   color: var(--text-quiet);
+}
+
+:is([data-dimmed="true"], [data-faded="true"]):not(:hover, :focus-within) [data-look="own"] {
+  --stamp: var(--surface);
+  --stamp-text: var(--text-quiet);
 }
 
 /* The colour of a tag is a style of its own. */

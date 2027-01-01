@@ -2,12 +2,14 @@ import { useId } from "react";
 import { Dialog } from "./Dialog.tsx";
 
 interface StampWordsProps {
+  /** The sign of the stamp. */
+  readonly sign: string;
   readonly onDone: (words: string) => void;
   readonly onClose: () => void;
 }
 
 /** Asks for the words of a stamp. */
-export function StampWords({ onDone, onClose }: StampWordsProps) {
+export function StampWords({ sign, onDone, onClose }: StampWordsProps) {
   const form = useId();
   return (
     <Dialog
@@ -33,7 +35,7 @@ export function StampWords({ onDone, onClose }: StampWordsProps) {
         }}
       >
         <label>
-          Words for the stamp Aa{" "}
+          Words for the stamp {sign}{" "}
           <input data-focus-first type="text" name="words" autoComplete="off" />
         </label>
       </form>

@@ -1,6 +1,6 @@
 import { allChapters, partOf } from "../model/placement.ts";
 import { GUIDES } from "../guides.ts";
-import { stampKinds } from "../model/stampLinks.ts";
+import { stampTags } from "../model/stamps.ts";
 import type { Chapter, Idea, Scene, Story, Tag } from "../model/story.ts";
 import { picturedNames } from "../model/pictures.ts";
 import { chapterTitle, ideaWords, sceneTitle } from "../model/titles.ts";
@@ -46,20 +46,6 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
   if (crossed.length > 0) {
     return crossed.map((chapter) => chapterMoveWords(after, chapter)).join(" ");
   }
-  const scenes = changesOf<Scene>(before, after, manner, {
-    of: ({ scenes: all }) => all,
-    one: "scene",
-    nameOf: sceneTitle,
-    parts: [
-      ["title", "title"],
-      ["color", "colour"],
-      ["precis", "précis"],
-      ["text", "main text"],
-      ["tags", (was, is) => tagsOrStamps([...before.tags, ...after.tags], was, is)],
-      ["importance", "importance"],
-      ["target", "target"],
-    ],
-  });
   const lists = [
     changesOf<Chapter>(before, after, manner, {
       of: allChapters,
@@ -70,7 +56,20 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
         ["color", "colour"],
       ],
     }),
-    scenes,
+    changesOf<Scene>(before, after, manner, {
+      of: ({ scenes }) => scenes,
+      one: "scene",
+      nameOf: sceneTitle,
+      parts: [
+        ["title", "title"],
+        ["color", "colour"],
+        ["precis", "précis"],
+        ["text", "main text"],
+        ["tags", (was, is) => tagsOrStamps([...before.tags, ...after.tags], was, is)],
+        ["importance", "importance"],
+        ["target", "target"],
+      ],
+    }),
     changesOf<Tag>(before, after, manner, {
       of: ({ tags }) => tags,
       one: "tag",
@@ -109,10 +108,7 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
   ];
   // What came or went explains the rest, such as the tags of a scene when a tag is back.
   const cameOrWent = lists.flatMap((list) => list.cameOrWent);
-  if (cameOrWent.length > 0) {
-    // Stamping makes the tag if the story has none, and then the author did more than that.
-    return [...cameOrWent, ...(stampCameOrWent(before, after) ? scenes.changed : [])].join(" ");
-  }
+  if (cameOrWent.length > 0) return cameOrWent.join(" ");
   const said = [
     ...(before.title === after.title ? [] : ["The title of the story changed."]),
     ...(before.synopsis === after.synopsis ? [] : ["The synopsis of the story changed."]),
@@ -129,20 +125,11 @@ export function changeWords(before: Story, after: Story, manner: Manner = "said"
   return said.length > 0 ? said.join(" ") : "The story changed.";
 }
 
-/** Whether one of the tags that are stamps is only in one of the two, and every scene is in both. */
-function stampCameOrWent(before: Story, after: Story): boolean {
-  const ids = ({ tags }: Story) => [...stampKinds(tags).keys()].toSorted(byText);
-  const scenes = (story: Story) => story.scenes.map(({ id }) => id).toSorted(byText);
-  return !isSame(ids(before), ids(after)) && isSame(scenes(before), scenes(after));
-}
-
-const byText = (a: string, b: string) => a.localeCompare(b, "en");
-
 /** Which of a scene's links changed: those to tags that show as stamps, others, or both. */
 function tagsOrStamps(tags: readonly Tag[], was: Scene, is: Scene): readonly string[] {
-  const kinds = stampKinds(tags);
+  const stamps = new Set(stampTags({ tags }).map(({ id }) => id));
   const links = ({ tags: all }: Scene, areStamps: boolean) =>
-    all.filter(({ tag }) => kinds.has(tag) === areStamps);
+    all.filter(({ tag }) => stamps.has(tag) === areStamps);
   const isSame = (areStamps: boolean) => {
     const [old, now] = [links(was, areStamps), links(is, areStamps)];
     return old.length === now.length && old.every((link, i) => link === now[i]);

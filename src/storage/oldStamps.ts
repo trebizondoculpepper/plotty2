@@ -3,12 +3,21 @@
  * steps of Undo from then still have it. It is turned into links here, whenever one of those is read,
  * and nothing is written in the old way any more.
  */
-import { linkStamp } from "../model/stampLinks.ts";
-import { STAMPS, type Stamp } from "../model/stamps.ts";
-import type { Story } from "../model/story.ts";
+import { cleanName } from "../model/names.ts";
+import { STAMPS, type StampKind } from "../model/stampKinds.ts";
+import type { Story, TagLink } from "../model/story.ts";
+import { INTENSITY } from "../model/tagLinks.ts";
+import { withStampTag } from "../model/utilityTags.ts";
+
+/** One stamp in such a list, which had one of each kind at most. */
+export interface OldStamp {
+  readonly kind: StampKind;
+  /** Only on the kind "words", and they could be empty there. */
+  readonly words: string;
+}
 
 /** The stamps that scenes had, by the ids of the scenes. */
-export type OldStamps = ReadonlyMap<string, readonly Stamp[]>;
+export type OldStamps = ReadonlyMap<string, readonly OldStamp[]>;
 
 /**
  * Only kinds that a scene has get a tag, so what the author removed stays away. The same story gives
@@ -27,4 +36,31 @@ export function stampsAsLinks(story: Story, old: OldStamps): Story {
       [...new Set([own, words.get(scene) ?? ""])].filter((each) => each !== "").join("; "),
     );
   }, story);
+}
+
+/**
+ * Links scenes to the tag for a kind of stamp, which is made if the story has none. A link that is
+ * there keeps its intensity and its role. `wordsOf` gets the words that it has.
+ */
+function linkStamp(
+  story: Story,
+  kind: StampKind,
+  ids: readonly string[],
+  wordsOf: (old: string, scene: string) => string,
+): Story {
+  const { story: now, tag } = withStampTag(story, kind);
+  const scenes = now.scenes.map((scene) => {
+    if (!ids.includes(scene.id)) return scene;
+    const old = scene.tags.find((link) => link.tag === tag.id);
+    const { words: before = "", ...rest } = old ?? {
+      ...{ tag: tag.id, intensity: INTENSITY.initial, role: "" },
+    };
+    const words = kind === "words" ? cleanName(wordsOf(before, scene.id)) : "";
+    const link: TagLink = words === "" ? rest : { ...rest, words };
+    const tags = old
+      ? scene.tags.map((each) => (each === old ? link : each))
+      : [...scene.tags, link];
+    return { ...scene, tags };
+  });
+  return { ...now, scenes };
 }

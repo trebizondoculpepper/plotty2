@@ -25,7 +25,7 @@ import {
 } from "../model/story.ts";
 import { FIRST_IMPORTANCE, importanceOf, isTarget, type Importance } from "../model/sceneWeight.ts";
 import { CRUMB, toAngle } from "../model/track.ts";
-import { newStamp, STAMPS, withStamp, type Stamp, type StampKind } from "../model/stamps.ts";
+import { STAMPS, type StampKind } from "../model/stampKinds.ts";
 import { isImage } from "../model/pictures.ts";
 import { isColor } from "../model/recolor.ts";
 import { divisionOf, firstTitle, STORY_KINDS, type StoryKind } from "../model/storyKind.ts";
@@ -34,7 +34,7 @@ import { differentNames, firstSymbol } from "../model/tags.ts";
 import { FIRST_TAG_TYPE, TAG_TYPE_IDS, TAG_TYPES, type TagTypeId } from "../model/tagTypes.ts";
 import { readDefinitions, type Definition, type Field, type Value } from "./definitions.ts";
 import { ideasOfPages, type OldPage } from "./oldPages.ts";
-import { stampsAsLinks } from "./oldStamps.ts";
+import { stampsAsLinks, type OldStamp } from "./oldStamps.ts";
 import { FORMAT, TYPE_NAMES, type Kind } from "./writeStory.ts";
 
 /** The image of a picture, for a copy that keeps the images beside the text. */
@@ -113,7 +113,7 @@ class Reader {
   private readonly pages: OldPage[] = [];
 
   /** And the stamps that it kept beside the tags, by their scenes. */
-  private readonly oldStamps = new Map<string, readonly Stamp[]>();
+  private readonly oldStamps = new Map<string, readonly OldStamp[]>();
 
   private readonly images: readonly StoredImage[];
 
@@ -384,8 +384,8 @@ class Reader {
     return angle;
   }
 
-  private stamps(field: Field | undefined): readonly Stamp[] {
-    let stamps: readonly Stamp[] = [];
+  private stamps(field: Field | undefined): readonly OldStamp[] {
+    const stamps: OldStamp[] = [];
     for (const entry of this.entries(field)) {
       const kind = STAMPS.find((each) => entry.kind === "text" && entry.text === each);
       const isOwn = entry.kind === "object";
@@ -393,16 +393,18 @@ class Reader {
         this.note(entry.line, "There is no such stamp.", "It was left out.");
         continue;
       }
-      const stamp = isOwn
-        ? newStamp(
-            "words",
-            this.text(this.fieldsOf(entry, "A stamp", ["words"]), "words", entry.line),
-          )
-        : newStamp(kind ?? "words");
+      const stamp: OldStamp = isOwn
+        ? {
+            kind: "words",
+            words: cleanName(
+              this.text(this.fieldsOf(entry, "A stamp", ["words"]), "words", entry.line),
+            ),
+          }
+        : { kind: kind ?? "words", words: "" };
       if (stamps.some((other) => other.kind === stamp.kind)) {
         this.note(entry.line, "The scene has this stamp already.", "The first one counts.");
       } else {
-        stamps = withStamp(stamps, stamp);
+        stamps.push(stamp);
       }
     }
     return stamps;

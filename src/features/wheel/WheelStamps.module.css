@@ -6,56 +6,13 @@
 }
 
 /* By its class, since the ink has to win over that of the titles. */
-.stamp > .sign {
+.stamp[data-look] > .sign {
+  fill: var(--stamp-text);
   font-weight: 700;
 }
 
-.stamp[data-stamp="question"] > circle:not(.edge) {
-  fill: var(--stamp-question);
-}
-
-.stamp[data-stamp="question"] > .sign {
-  fill: var(--stamp-question-text);
-}
-
-.stamp[data-stamp="fix"] > circle:not(.edge) {
-  fill: var(--stamp-fix);
-}
-
-.stamp[data-stamp="fix"] > .sign {
-  fill: var(--stamp-fix-text);
-}
-
-.stamp[data-stamp="keep"] > circle:not(.edge) {
-  fill: var(--stamp-keep);
-}
-
-.stamp[data-stamp="keep"] > .sign {
-  fill: var(--stamp-keep-text);
-}
-
-.stamp[data-stamp="star"] > circle:not(.edge) {
-  fill: var(--stamp-star);
-}
-
-.stamp[data-stamp="star"] > .sign {
-  fill: var(--stamp-star-text);
-}
-
-.stamp[data-stamp="rewrite"] > circle:not(.edge) {
-  fill: var(--stamp-rewrite);
-}
-
-.stamp[data-stamp="rewrite"] > .sign {
-  fill: var(--stamp-rewrite-text);
-}
-
-.stamp[data-stamp="words"] > circle:not(.edge) {
-  fill: var(--stamp-words);
-}
-
-.stamp[data-stamp="words"] > .sign {
-  fill: var(--stamp-words-text);
+.stamp[data-look] > circle:not(.edge) {
+  fill: var(--stamp);
 }
 
 /* A drawing keeps its colours, unless it is told otherwise. */

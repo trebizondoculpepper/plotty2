@@ -9,6 +9,8 @@ import { chooseInMenu } from "./open.ts";
 import { jotter } from "./jotterNotes.ts";
 import { asPublished, type Sent } from "./reports.ts";
 import { example } from "./scenes.ts";
+import { addTag } from "../src/model/tags.ts";
+import { done } from "../src/testing/done.ts";
 
 /** Stands in everything that the author of this story wrote. Nothing in Plotty has it. */
 const SECRET = "Zebrine";
@@ -684,6 +686,37 @@ test("replacing words is one use, for one or for all at once, and finding them i
   await expect.poll(replaced, { timeout: 30_000 }).toEqual(["text.replace", "text.replace"]);
   await waitForAll(page);
   expect(replaced()).toEqual(["text.replace", "text.replace"]);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("stamping several scenes at once is one use, and choosing a stamp is none", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  const own = done(addTag(secretStory(), `${SECRET} stamp`, "utility"));
+  await open(page, own.story);
+  await page.getByRole("tab", { name: "Scenes", exact: true }).click();
+  const cards = page.locator("main [data-scene]");
+  await cards.first().click();
+  await cards.last().click({ modifiers: ["ControlOrMeta"] });
+  await page.getByRole("button", { name: "Stamps", exact: true }).click();
+  const sheet = page.getByRole("region", { name: "Stamps", exact: true });
+  await sheet.getByRole("button", { name: own.thing.name }).click();
+  await expect(sheet).toContainText("put on");
+  const stamped = () => uses(sent).filter((use) => use.startsWith("stamp."));
+  await expect.poll(stamped, { timeout: 30_000 }).toEqual(["stamp.use"]);
+  await sheet.getByRole("button", { name: "CLEAR STAMPS" }).click();
+  await sheet.getByRole("button", { name: "Yes, remove all" }).click();
+  await expect.poll(stamped, { timeout: 30_000 }).toEqual(["stamp.use", "stamp.use"]);
+  // Picking one up and putting it down changes nothing. The window covers the first scene.
+  await cards.last().click();
+  await sheet.getByRole("button", { name: own.thing.name }).click();
+  await sheet.getByRole("button", { name: own.thing.name }).click();
+  await waitForAll(page);
+  expect(stamped()).toHaveLength(2);
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 

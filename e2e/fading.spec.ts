@@ -2,8 +2,8 @@ import { chapterChooser, closeChapterList } from "./chapterBar.ts";
 import { notesIn, withNotes } from "./jotterNotes.ts";
 import { chooseLayout } from "./wheelBar.ts";
 import { expect, test, type Page } from "@playwright/test";
-import { putStamp } from "../src/model/stampLinks.ts";
-import { newStamp } from "../src/model/stamps.ts";
+import { putStamp } from "../src/model/stamps.ts";
+import { withSix } from "../src/testing/sixStamps.ts";
 import type { Idea, Story, Tag } from "../src/model/story.ts";
 import { done } from "../src/testing/done.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -55,8 +55,8 @@ function full(): Story {
     })),
   };
   const scenes = all.scenes.map(({ id }) => id);
-  const asked = done(putStamp(all, scenes, newStamp("question"))).story;
-  return done(putStamp(asked, scenes, newStamp("words", "Again"))).story;
+  const asked = done(putStamp(withSix(all), scenes, "question")).story;
+  return done(putStamp(asked, scenes, "words", "Again")).story;
 }
 
 const view = (page: Page, name: string) => page.getByRole("tab", { name });
