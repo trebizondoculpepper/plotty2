@@ -485,7 +485,7 @@ test("commands are found after the story, and do what their buttons do", async (
   await page.keyboard.press("Escape");
 
   const chooser = page.waitForEvent("filechooser", { timeout: 20_000 });
-  await run("load", /^Load story Menu$/);
+  await run("load", /^Upload story Menu$/);
   await chooser;
 
   // Each of the two does its own.

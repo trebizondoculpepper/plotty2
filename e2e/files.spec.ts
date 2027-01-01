@@ -1,10 +1,25 @@
 import { message } from "./byName.ts";
-import { expectAutosaved } from "./autosaved.ts";
+import { choosePlace, expectAutosaved } from "./autosaved.ts";
 import { expectInFile, expectTitle, rename } from "./storyTitle.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import { chooseInMenu, openBlank } from "./open.ts";
+import { addPicture } from "../src/model/pictures.ts";
+import { editSynopsis } from "../src/model/story.ts";
+import { addTag } from "../src/model/tags.ts";
+import { writeStory } from "../src/storage/writeStory.ts";
+import { done } from "../src/testing/done.ts";
 import { expectAccessible } from "./accessible.ts";
+import { jotter, newNote, withNotes } from "./jotterNotes.ts";
+import { cover, showMyStories, titlesOnShelf } from "./myStories.ts";
+import { chooseInMenu, expectCan, openBlank } from "./open.ts";
+import { example } from "./scenes.ts";
+
+/** One pixel. */
+const PICTURE = {
+  source: "upload",
+  image:
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+} as const;
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
@@ -19,7 +34,7 @@ async function save(page: Page, name?: string) {
 
 async function load(page: Page, name: string, text: string) {
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   await (await chooser).setFiles({ name, mimeType: "video/mp2t", buffer: Buffer.from(text) });
 }
 
@@ -57,17 +72,152 @@ test("a saved story opens again, and saving it once more gives the same file", a
   await expect(question).toBeHidden();
 });
 
-test("loading is one step of undo, and the same file can be chosen twice", async ({ page }) => {
+test("an upload adds a story each time, and never takes the place of one", async ({ page }) => {
   const { text } = await save(page);
   await rename(page, "Mine");
   await load(page, "Snow.story.ts", text);
   // The file has no title.
   await expectTitle(page, "Snow");
-  await chooseInMenu(page, "Undo");
-  await expectTitle(page, "Mine");
-  await expectInFile(page, false);
+  await expect(message(page, "“Snow” was added to My Stories and is open.")).toBeVisible();
+  await expect(button(page, "Menu")).toBeFocused();
+  await expectAccessible(page);
+  // Undo never leads out of it.
+  await expectCan(page, "Undo", false);
   await load(page, "Snow.story.ts", text);
+  await expect(message(page, "“Snow” was added to My Stories and is open.")).toBeVisible();
+  await showMyStories(page);
+  await expect(titlesOnShelf(page)).toHaveText(["Snow", "Snow", "Mine"]);
+  // What was open before is as it was, with its own steps.
+  await cover(page, "Mine").press("Enter");
+  await expectTitle(page, "Mine");
+  await chooseInMenu(page, "Undo");
+  await expectTitle(page, "");
+});
+
+test("all of a story comes back from its file, whatever its words are in", async ({ page }) => {
+  const plain = "<p>Ärger, 雪 und <b>fett</b>, <i>schräg</i> 👠</p>";
+  const noted = withNotes(editSynopsis(example(), plain), { book: plain, sash: plain });
+  const tagged = done(addTag(noted, "Тень", "character"));
+  const pictured = done(addPicture(tagged.story, tagged.thing.id, { ...PICTURE, name: "影" }));
+  const text = writeStory({ ...pictured.story, title: "Über Größe – Тень 影" });
+  await load(page, "a.story.ts", text);
+  await expectTitle(page, "Über Größe – Тень 影");
+  await rename(page, "Anders");
+  await rename(page, "Über Größe – Тень 影");
+  const file = await save(page);
+  expect(file.name).toBe("Über Größe – Тень 影.story.ts");
+  expect(file.text).toBe(text);
+});
+
+test("with autosave off it asks before an upload, and a bad file asks nothing", async ({
+  page,
+}) => {
+  const { text } = await save(page);
+  await choosePlace(page, "Off");
+  await rename(page, "Mine");
+  await load(page, "notes.md", "# Mine");
+  const refused = message(page, "The file wasn’t opened");
+  await refused.getByRole("button", { name: "OK" }).click();
+  const asked = page.getByRole("dialog", { name: "Keep “Mine” first?" });
+  await expect(asked).toHaveCount(0);
+  await load(page, "Snow.story.ts", text);
+  await expect(asked).toContainText("would be lost when “Snow” opens.");
+  await expect(asked.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(asked).toHaveCount(0);
+  await expectTitle(page, "Mine");
+  await load(page, "Snow.story.ts", text);
+  await asked.getByRole("button", { name: "Open without saving" }).press("Enter");
   await expectTitle(page, "Snow");
+  await expect(message(page, "“Snow” is open.")).toBeVisible();
+});
+
+/** From now on the browser takes its time to say that it kept a story, until `goOn()` in the page. */
+async function holdCopies(page: Page) {
+  await page.evaluate(() => {
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { put } = IDBObjectStore.prototype;
+    let isHeld = true;
+    IDBObjectStore.prototype.put = function (copy: unknown) {
+      const request = put.call(this, copy);
+      if (this.name !== "copies" || !isHeld) return request;
+      const late = Object.assign(new EventTarget(), { result: null });
+      request.addEventListener("success", () => {
+        const goOn = () => {
+          isHeld = false;
+          late.dispatchEvent(new Event("success"));
+        };
+        Object.assign(window, { goOn });
+      });
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- all that Plotty uses of it
+      return late as unknown as IDBRequest<IDBValidKey>;
+    };
+  });
+}
+
+test("a note that is begun while an upload waits isn’t lost without a question", async ({
+  page,
+}) => {
+  await openBlank(page);
+  await rename(page, "Mine");
+  await expectAutosaved(page);
+  await button(page, "Jotter").click();
+  await holdCopies(page);
+  await rename(page, "Mine too");
+  await load(page, "cinder.story.ts", writeStory(example()));
+  await page.waitForFunction("window.goOn");
+  await jotter(page)
+    .getByRole("button", { name: /^Add note on / })
+    .click();
+  await newNote(jotter(page)).fill("A glass slipper");
+  await page.evaluate("goOn()");
+  const asked = page.getByRole("dialog", { name: "Something isn’t saved yet" });
+  await expect(asked.getByRole("listitem")).toHaveText(["A new note in the Jotter"]);
+  await expectTitle(page, "Mine too");
+  await asked.getByRole("button", { name: "Cancel" }).click();
+  await expect(newNote(jotter(page))).toHaveText("A glass slipper");
+});
+
+test("of two files the one that was chosen last opens, also when the first had to wait", async ({
+  page,
+}) => {
+  await openBlank(page);
+  await rename(page, "Mine");
+  await expectAutosaved(page);
+  await button(page, "Jotter").click();
+  await holdCopies(page);
+  await rename(page, "Mine too");
+  await load(page, "first.story.ts", writeStory({ ...example(), title: "First" }));
+  await page.waitForFunction("window.goOn");
+  await jotter(page)
+    .getByRole("button", { name: /^Add note on / })
+    .click();
+  await newNote(jotter(page)).fill("A glass slipper");
+  await load(page, "second.story.ts", writeStory({ ...example(), title: "Second" }));
+  const asked = page.getByRole("dialog", { name: "Something isn’t saved yet" });
+  await expect(asked).toBeVisible();
+  await page.evaluate("goOn()");
+  // The first one has its chance to go on by now.
+  await page.waitForTimeout(500);
+  await asked.getByRole("button", { name: "Go on without it" }).click();
+  await expectTitle(page, "Second");
+});
+
+test("the notice of a file that opened doesn’t hide that a later one didn’t", async ({ page }) => {
+  await openBlank(page);
+  await rename(page, "Mine");
+  await expectAutosaved(page);
+  await holdCopies(page);
+  await load(page, "first.story.ts", writeStory({ ...example(), title: "First" }));
+  await expectTitle(page, "First");
+  await page.waitForFunction("window.goOn");
+  await load(page, "second.story.ts", "No story");
+  await expect(message(page, "The file wasn’t opened")).toBeVisible();
+  await page.evaluate("goOn()");
+  await expectAutosaved(page);
+  await page.waitForTimeout(300);
+  await expect(message(page, "The file wasn’t opened")).toBeVisible();
+  await expect(message(page, "“First” was added")).toHaveCount(0);
 });
 
 test("choosing no file changes nothing", async ({ page }) => {
@@ -77,7 +227,7 @@ test("choosing no file changes nothing", async ({ page }) => {
       this.dispatchEvent(new Event("cancel", { bubbles: true }));
     };
   });
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expectTitle(page, "Mine");
 });

@@ -1,3 +1,4 @@
+import { books, myStories, showMyStories } from "./myStories.ts";
 import { chooseInMenu, loadFile } from "./open.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { chooseLayout } from "./wheelBar.ts";
@@ -36,7 +37,9 @@ async function expectTop(page: Page, name: string) {
 }
 
 // Ash, Snow and Rose are 116 degrees wide each, and the empty chapter Home has the last 12.
-test("each story keeps its angle, also through a refresh and Undo", async ({ page }) => {
+test("each story keeps its angle, also through a refresh and when another one was open", async ({
+  page,
+}) => {
   await openScenes(page);
   await page.getByRole("tab", { name: "Wheel" }).click();
   await rotate(page).fill("90");
@@ -48,15 +51,20 @@ test("each story keeps its angle, also through a refresh and Undo", async ({ pag
   await loadFile(page, example());
   await expect(rotate(page)).toHaveValue("0");
   await rotate(page).fill("200");
-  await chooseInMenu(page, "Undo");
+  const other = async () => {
+    await showMyStories(page);
+    await books(page).filter({ hasNotText: "Open now" }).locator("[data-cover]").press("Enter");
+    await expect(myStories(page)).toHaveCount(0);
+  };
+  await other();
   await expect(rotate(page)).toHaveValue("90");
   await button(page, "Reset Story").click();
-  await chooseInMenu(page, "Redo");
+  await other();
   await expect(rotate(page)).toHaveValue("200");
-  await chooseInMenu(page, "Undo");
+  await other();
   await expect(rotate(page)).toHaveValue("0");
   await expect(button(page, "Reset Story")).toBeDisabled();
-  await chooseInMenu(page, "Redo");
+  await other();
   await expectAutosaved(page);
   await page.reload();
   await expect(rotate(page)).toHaveValue("200");

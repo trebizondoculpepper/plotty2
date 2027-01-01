@@ -493,7 +493,7 @@ export class Autosave {
     this.pages = new Pages(this.writer, {
       onWritten: (id) => this.replaced.add(id),
       holds: (id) => id === this.own.id && this.state.place === "browser" && !!this.renameOpen,
-      rename: this.renameForOther,
+      rename: this.renameThis,
     });
     if (isBlank) this.blanks.add(story);
     this.safe = isSafe ? story : null;
@@ -745,8 +745,19 @@ export class Autosave {
     if (this.state.place === "browser" && !this.isUntouched()) {
       if (this.hasNews() || this.state.failed || this.lacksPictures) await this.save();
       else await this.queue;
+      // The author can go on while that is being saved.
+      while (this.hasNews() && !this.state.failed && this.state.place === "browser") {
+        // oxlint-disable-next-line eslint/no-await-in-loop -- one after the other
+        await this.save();
+      }
     }
     return !this.wouldLose();
+  };
+
+  /** Keeps the story, and gives whether it is among the copies in the browser then. */
+  readonly isInBrowser = async (): Promise<boolean> => {
+    await this.secure();
+    return this.state.place === "browser" && !this.state.failed;
   };
 
   /** The titles of the stories that only Undo or Redo leads to, and that would be lost. */
@@ -779,23 +790,31 @@ export class Autosave {
     };
   };
 
-  private readonly renameForOther = async (id: string, title: string): Promise<boolean> => {
+  private readonly renameThis = async (id: string, title: string): Promise<boolean> => {
     if (id !== this.own.id || !this.renameOpen) return false;
     const was = this.story.title;
     this.renameOpen.rename(title);
     await this.save();
     if (!this.state.failed && this.own.id === id && this.kept?.title === title) return true;
-    // The other page says that the title stays. What was changed meanwhile stays as well.
+    // Who asked is told that the title stays. What was changed meanwhile stays as well.
     if (this.own.id === id) this.renameOpen?.takeBack();
     if (this.own.id === id && this.story.title === title) this.renameOpen?.rename(was);
     return false;
   };
 
   /**
-   * Gives another story in this browser another title. It stays the same story, with its versions
-   * and with what can be undone. A page that has it open does this there.
+   * Gives a story in this browser another title. It stays the same story, with its versions and
+   * with what can be undone. A page that has it open does this there.
    */
   readonly rename = async (id: string, title: string): Promise<Renaming> => {
+    if (id === this.own.id && this.renameOpen) {
+      if (this.state.place === "browser") {
+        return (await this.renameThis(id, title)) ? "renamed" : "refused";
+      }
+      // Nothing is kept there by itself, so nothing can refuse it.
+      this.renameOpen.rename(title);
+      return "renamed";
+    }
     const there = await this.pages.rename(id, title);
     if (there !== null) return there ? "renamed" : "refused";
     const copy = await this.copyOf(id);

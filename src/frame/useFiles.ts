@@ -6,6 +6,7 @@ import type { Autosave, OpenedSteps } from "../state/autosave.ts";
 import type { Copy } from "../storage/copies.ts";
 import { detailsOf, type Failure } from "../reports/details.ts";
 import { count, note } from "../reports/reports.ts";
+import type { Opening } from "./useMyStories.ts";
 import type { EditLog } from "../state/editLog.ts";
 import type { News } from "../state/notices.ts";
 import type { Screen } from "../storage/screens.ts";
@@ -14,7 +15,7 @@ import { fileNameFor, titleFrom } from "../storage/fileNames.ts";
 import { readStory } from "../storage/readStory.ts";
 import { writeStory } from "../storage/writeStory.ts";
 
-export type Source = "file" | "copy";
+type Source = "file" | "copy";
 
 const SOURCES: Readonly<Record<Source, string>> = {
   file: "a file",
@@ -30,12 +31,7 @@ interface FilesOptions {
   /** The name of the file that holds the story as it is now. */
   readonly inFile: string | null;
   /** Puts another story in place of this one, with what the author last looked at in it, if known. */
-  readonly onOpen: (
-    story: Story,
-    from: Source,
-    screen: Screen | null,
-    steps: OpenedSteps | null,
-  ) => void;
+  readonly onOpen: (story: Story, screen: Screen | null, steps: OpenedSteps | null) => void;
   /** Takes what there is to tell the author. */
   readonly onTell: (news: News) => void;
   /** Something that failed before works now, so nobody has to be told of it any more. */
@@ -62,6 +58,7 @@ export function useFiles(options: FilesOptions) {
   const [sameAs, setSameAs] = useState<string | null>(null);
   /** The opening that was begun last. One before it, or one that was given up, opens nothing. */
   const opening = useRef(0);
+  const uploads = useRef(0);
 
   /** Gives what a page can know of it: the browser has the file, or that it couldn’t be made. */
   function save(): string | null {
@@ -103,9 +100,17 @@ export function useFiles(options: FilesOptions) {
     });
   }
 
-  /** Only once the whole text is read and checked does the story change. Gives whether it did. */
+  /** Gives the story in a text that is a story, and else says why it isn't. */
+  function check({ file, images }: Pick<Copy, "file" | "images">, from: Source) {
+    const read = readStory(file, images);
+    if (read.ok) return read;
+    notOpened(from, read.message, read.reason);
+    return null;
+  }
+
+  /** Puts a story that was read and checked in place of this one. Gives whether it did. */
   async function open(
-    { file, images }: Pick<Copy, "file" | "images">,
+    read: NonNullable<ReturnType<typeof check>>,
     from: Source,
     screen: Screen | null,
     begin: (story: Story, steps: OpenedSteps | null, isWhole: boolean) => Story,
@@ -114,11 +119,6 @@ export function useFiles(options: FilesOptions) {
   ): Promise<boolean> {
     opening.current += 1;
     const own = opening.current;
-    const read = readStory(file, images);
-    if (!read.ok) {
-      notOpened(from, read.message, read.reason);
-      return false;
-    }
     const { mistakes } = read;
     if (mistakes.length > 0) note("A story opened with mistakes");
     const steps = mistakes.length === 0 ? await stepsBefore(read.story) : null;
@@ -128,7 +128,7 @@ export function useFiles(options: FilesOptions) {
     const story = begin(read.story, steps, mistakes.length === 0);
     const lost = mistakes.length === 0 ? "" : " Parts of it couldn’t be read.";
     autosave.did(`“${storyTitle(story)}” was opened from ${SOURCES[from]}.${lost}`);
-    onOpen(story, from, screen, steps);
+    onOpen(story, screen, steps);
     if (mistakes.length === 0) {
       onSettled("open");
       // The page looks the same to who can't see it.
@@ -178,20 +178,48 @@ export function useFiles(options: FilesOptions) {
       if (inFile === null) save();
       else setSameAs(inFile);
     },
-    load: async (file: File) => {
+    /**
+     * Reads a file, and gives how its story opens. It is always added as another story. Gives null
+     * when it isn't a story, which was told then.
+     */
+    upload: async (file: File): Promise<Opening | null> => {
       opening.current += 1;
+      uploads.current += 1;
       const own = opening.current;
+      const upload = uploads.current;
       const text = file.size > MOST_BYTES ? "" : await file.text().catch(() => null);
-      if (own !== opening.current) return;
+      if (own !== opening.current) return null;
       if (text === null) {
         notOpened("file", "The browser can’t read this file.", "file-unreadable");
-        return;
+        return null;
       }
-      await open({ file: text }, "file", null, (found, _, isWhole) => {
-        const titled = found.title.trim() === "" ? renameStory(found, titleFrom(file.name)) : found;
-        autosave.begin(titled, isWhole ? { file: file.name } : {});
-        return titled;
-      });
+      const read = check({ file: text }, "file");
+      if (!read) return null;
+      const { story: found } = read;
+      const titled = found.title.trim() === "" ? renameStory(found, titleFrom(file.name)) : found;
+      const title = storyTitle(titled);
+      return {
+        title,
+        use: "file.load",
+        open: async (isWanted) => {
+          if (!isWanted()) return false;
+          const isOpen = await open(read, "file", null, (_story, _steps, isWhole) => {
+            autosave.begin(titled, isWhole ? { file: file.name } : {});
+            return titled;
+          });
+          // With mistakes, what was wrong is told in place of this.
+          if (!isOpen || read.mistakes.length > 0) return isOpen;
+          // The story is there already. This can take a moment longer.
+          void autosave.isInBrowser().then((isAdded) => {
+            // What came of a later file matters more by now.
+            if (upload !== uploads.current) return;
+            const words = isAdded ? "was added to My Stories and is open." : "is open.";
+            const at = { story: titled };
+            onTell({ kind: "notice", about: "open", title: `“${title}” ${words}`, at });
+          });
+          return true;
+        },
+      };
     },
     /** For a story in this browser that isn't open. */
     downloadCopy: async (copy: Copy): Promise<string | null> => {
@@ -228,7 +256,9 @@ export function useFiles(options: FilesOptions) {
         if (steps) edits.know(steps.history);
         return story;
       };
-      return open(copy, "copy", autosave.screenOf(copy), begin, (found) =>
+      const read = check(copy, "copy");
+      if (!read) return Promise.resolve(false);
+      return open(read, "copy", autosave.screenOf(copy), begin, (found) =>
         autosave.stepsBefore(copy, found),
       );
     },

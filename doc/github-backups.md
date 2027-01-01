@@ -80,7 +80,7 @@ Pictures are inside the story file, so it can have many megabytes.
 
 ### Getting an earlier version back
 
-Without Plotty, and also when Plotty is gone: open the file on GitHub, choose "History", choose the version, view the file, download it, and open it with "Load story".
+Without Plotty, and also when Plotty is gone: open the file on GitHub, choose "History", choose the version, view the file, download it, and open it with "Upload story".
 
 In Plotty, later: [list the commits](https://docs.github.com/en/rest/commits/commits#list-commits) of the file with their dates, and read the chosen one. It opens like any file that the author loads: checked first, and as a story of its own, so the present one isn't replaced.
 

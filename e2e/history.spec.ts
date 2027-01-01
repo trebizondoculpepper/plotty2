@@ -172,7 +172,7 @@ test("an error that was closed is still there, with its details", async ({ page 
     await page.waitForTimeout(1200);
   }
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   const buffer = Buffer.from("Cinder is no story");
   await (await chooser).setFiles({ name: "cinder.txt", mimeType: "text/plain", buffer });
   await message(page, "The file wasn’t opened").getByRole("button", { name: "OK" }).press("Enter");
@@ -220,7 +220,7 @@ test("edits, Undo and loading are listed with titles, and each story has its own
   await page.keyboard.press("ControlOrMeta+z");
   await expect(card).toHaveCount(1);
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   const buffer = Buffer.from("no story");
   await (await chooser).setFiles({ name: "private-name.story.ts", mimeType: "text/plain", buffer });
   await message(page, "The file wasn’t opened").getByText("OK").click();

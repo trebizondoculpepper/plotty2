@@ -100,7 +100,7 @@ test("errors come before notices, and their buttons say which is which", async (
     .getByRole("button", { name: /^Export/ })
     .click();
   await expect(all(page)).toHaveCount(1);
-  await loadWrong(page, () => chooseInMenu(page, "Load story"));
+  await loadWrong(page, () => chooseInMenu(page, "Upload story"));
   await expect(all(page)).toHaveText([/^The file wasn’t opened\./, /^Exported/]);
   await refuse(page, true);
   await chooseInMenu(page, "Download story");
@@ -144,7 +144,7 @@ test("an error inside a dialog can be used there, and is said once", async ({ pa
   await chooseInMenu(page, "New story");
   const dialog = page.getByRole("dialog", { name: "New story" });
   await loadWrong(page, () =>
-    dialog.getByRole("button", { name: "Load story", exact: true }).click(),
+    dialog.getByRole("button", { name: "Upload story", exact: true }).click(),
   );
   const wrong = dialog.locator("[data-kind]").filter({ hasText: "The file wasn’t opened" });
   await expect(wrong.getByRole("alert")).toHaveCount(1);
@@ -164,7 +164,7 @@ test("an error inside a dialog can be used there, and is said once", async ({ pa
 
 test("messages fit in a narrow window and can be read in every skin", async ({ page }) => {
   await open(page);
-  await loadWrong(page, () => chooseInMenu(page, "Load story"));
+  await loadWrong(page, () => chooseInMenu(page, "Upload story"));
   await refuse(page, true);
   await chooseInMenu(page, "Download story");
   for (const skin of SKIN_NAMES) {

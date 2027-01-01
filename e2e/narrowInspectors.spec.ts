@@ -10,7 +10,7 @@ import {
   keepAcross,
   optionsOf,
 } from "./inspector.ts";
-import { loadFile } from "./open.ts";
+import { closeUploaded, loadFile } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { choose, SKIN_NAMES } from "./skins.ts";
 
@@ -215,6 +215,7 @@ test("a long message above the dock can be read from its start", async ({ page }
     ...story,
     scenes: story.scenes.map((scene) => (scene.id === "ssnow" ? { ...scene, title } : scene)),
   });
+  await closeUploaded(page);
   const long = page.getByRole("row", { name: /^A very long title/ });
   await expect(long).toBeVisible();
   await openScene(page, "Ash");

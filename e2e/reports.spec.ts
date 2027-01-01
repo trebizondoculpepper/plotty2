@@ -6,7 +6,7 @@ import { writeStory } from "../src/storage/writeStory.ts";
 import { expectAccessible } from "./accessible.ts";
 import { choosePlace, expectAutosaved } from "./autosaved.ts";
 import { books, showMyStories, titlesOnShelf } from "./myStories.ts";
-import { chooseInMenu } from "./open.ts";
+import { chooseInMenu, closeUploaded } from "./open.ts";
 import { expectTitle, rename } from "./storyTitle.ts";
 import { jotter } from "./jotterNotes.ts";
 import { asPublished, type Sent } from "./reports.ts";
@@ -72,7 +72,7 @@ function secretStory(): Story {
 async function open(page: Page, story: Story) {
   await page.keyboard.press("Escape");
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   const buffer = Buffer.from(writeStory(story));
   await (await chooser).setFiles({ name: `${SECRET}.story.ts`, mimeType: "text/plain", buffer });
   await expect(page).toHaveTitle(`Plotty: ${story.title}`);
@@ -127,7 +127,7 @@ test("nothing of a story is in what the published page reports", async ({ page, 
   // A file that is refused leaves a log.
   const chooser = page.waitForEvent("filechooser");
   await page.keyboard.press("Escape");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   const buffer = Buffer.from(`${SECRET} is no story`);
   await (await chooser).setFiles({ name: `${SECRET}.txt`, mimeType: "text/plain", buffer });
 
@@ -309,7 +309,7 @@ test("turned off, it stops at once, and later tells nothing of what was before",
   // A log and a part of the recording wait when it is turned off.
   await page.keyboard.press("Escape");
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   await (
     await chooser
   ).setFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("No story") });
@@ -403,6 +403,7 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
   // It is open already.
   await page.locator('[data-scene="sash"]').dblclick({ position: { x: 100, y: 4 } });
   // A window that is cancelled is no export.
+  await closeUploaded(page);
   await chooseInMenu(page, "Export Markdown");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await chooseInMenu(page, "Export Markdown");
@@ -419,7 +420,7 @@ test("a use is counted once, by its fixed name, whichever way it was done", asyn
   await page.keyboard.press("ControlOrMeta+s");
   await expect(message(page, "What you saved before is kept too.")).toBeVisible();
   const once = [
-    ...["app.start", "export.markdown", "scene.open", "threads.encounters"],
+    ...["app.start", "export.markdown", "file.load", "scene.open", "threads.encounters"],
     ...["version.save", "version.save", "view.intensity", "view.scenes", "view.threads"],
   ];
   await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(once);
@@ -732,6 +733,33 @@ test("opening another story is one use and renaming it is one, and looking is no
   await expect.poll(counted, { timeout: 30_000 }).toEqual(["stories.rename", "story.open-copy"]);
   await waitForAll(page);
   expect(counted()).toEqual(["stories.rename", "story.open-copy"]);
+  expect(all(sent, "trace_metric")).not.toContain(SECRET);
+});
+
+test("a file that is added is one use, and one that is refused is none", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60_000);
+  const sent = await asPublished(page, baseURL ?? "");
+  await expect.poll(() => uses(sent), { timeout: 30_000 }).toEqual(["app.start"]);
+  await open(page, secretStory());
+  const chooser = page.waitForEvent("filechooser");
+  await chooseInMenu(page, "Upload story");
+  const buffer = Buffer.from("No story");
+  await (await chooser).setFiles({ name: `${SECRET}.md`, mimeType: "text/plain", buffer });
+  await expect(message(page, "The file wasn’t opened")).toBeVisible();
+  // With the keys it is one use too.
+  const again = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Menu", exact: true }).press("Enter");
+  await page.getByRole("menuitem", { name: "Upload story", exact: true }).press("Enter");
+  const other = Buffer.from(writeStory({ ...secretStory(), title: `${SECRET} two` }));
+  await (await again).setFiles({ name: "b.story.ts", mimeType: "text/plain", buffer: other });
+  await expectTitle(page, `${SECRET} two`);
+  const added = () => uses(sent).filter((use) => use.startsWith("file."));
+  await expect.poll(added, { timeout: 30_000 }).toEqual(["file.load", "file.load"]);
+  await waitForAll(page);
+  expect(added()).toEqual(["file.load", "file.load"]);
   expect(all(sent, "trace_metric")).not.toContain(SECRET);
 });
 

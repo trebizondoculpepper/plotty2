@@ -13,7 +13,7 @@ const ITEMS = [
   "Redo",
   "New story",
   "Open story",
-  "Load story",
+  "Upload story",
   "Save story",
   "Download story",
   "Export Markdown",
@@ -85,7 +85,7 @@ test("the menu asks for a file with the keyboard, and a click beside it closes i
   await page.keyboard.press("ArrowDown");
   await expect(item(page, "Open story")).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  await expect(item(page, "Load story")).toBeFocused();
+  await expect(item(page, "Upload story")).toBeFocused();
   await page.keyboard.press("Enter");
   await chooser;
   await button(page, "Menu").click();

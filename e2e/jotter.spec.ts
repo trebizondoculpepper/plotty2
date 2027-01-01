@@ -227,7 +227,7 @@ const scene_a: Scene = { title: "Fire", notes: "<p>Too <b>soon</b>?</p>" };
 export const story: Story = { format: 1, title: "Old", notes: "<p>For Ann</p>", scenes: [scene_a] };
 `;
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   const file = { name: "old.story.ts", mimeType: "text/plain", buffer: Buffer.from(old) };
   await (await chooser).setFiles(file);
   await expect(page.locator("[data-scene]").filter({ hasText: "Fire" }).first()).toBeVisible();

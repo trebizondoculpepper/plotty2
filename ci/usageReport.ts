@@ -49,6 +49,7 @@ const COUNTED_FROM: Readonly<Record<Use, string>> = {
   "settings.inspectors": "2026-12-31",
   "settings.reminder": "2027-01-01",
   "version.save": "2027-01-01",
+  "file.load": "2027-01-01",
   "story.open-copy": "2027-01-01",
   "stories.rename": "2027-01-01",
   "export.markdown": "2026-12-31",

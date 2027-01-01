@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { middleOf, SIZE, STORY_RIM } from "../src/features/wheel/geometry.ts";
 import { expectAccessible } from "./accessible.ts";
 import { button } from "./byName.ts";
-import { chooseInMenu, expectCan, loadFile } from "./open.ts";
+import { expectCan, loadFile } from "./open.ts";
 import { example, openScenes } from "./scenes.ts";
 import { expectInFile } from "./storyTitle.ts";
 import { chooseLayout, gear, options } from "./wheelBar.ts";
@@ -86,8 +86,6 @@ test("they stay hidden while the wheel turns, after a refresh and in another sto
   await expect(controls(page)).toHaveCount(0);
   await loadFile(page, { ...example(), title: "Another" });
   await expect(page.getByRole("option", { name: "Ash", exact: true })).toBeVisible();
-  await expect(controls(page)).toHaveCount(0);
-  await chooseInMenu(page, "Undo");
   await expect(controls(page)).toHaveCount(0);
 
   // By chapter there is no such box, and so no switch.

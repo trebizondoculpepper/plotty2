@@ -1210,3 +1210,28 @@ describe("pictures", () => {
     expect(autosave.wouldLose()).toBe(false);
   });
 });
+
+test("what changes while the story is being secured is kept too, or is said to be lost", async () => {
+  const { story, autosave } = await openStory();
+  autosave.follow(renameStory(story, "One"));
+  const securing = autosave.secure();
+  autosave.follow(renameStory(story, "Two"));
+  expect(await securing).toBe(true);
+  expect(await titles()).toEqual(["Two"]);
+
+  autosave.follow(renameStory(story, "Three"));
+  const again = autosave.secure();
+  const last = renameStory(story, "Four");
+  // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+  const { put } = IDBObjectStore.prototype;
+  vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(function (
+    this: IDBObjectStore,
+    row: unknown,
+  ) {
+    if (JSON.stringify(row).includes("Four")) throw new DOMException("Full", "QuotaExceededError");
+    return put.call(this, row);
+  });
+  autosave.follow(last);
+  expect(await again).toBe(false);
+  expect(await titles()).toEqual(["Three"]);
+});

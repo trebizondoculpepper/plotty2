@@ -353,6 +353,43 @@ test("a title that the browser refuses to keep is told, and the old one stays", 
   await page.keyboard.press("Enter");
   await expect(message(page, "“Ash” wasn’t renamed.")).toBeVisible();
   await expect(titlesOnShelf(page)).toHaveText(["Snow", "Ash"]);
+  // The one that is open as well.
+  await more(page, "Snow").click();
+  await act(page, "Rename", "Snow").click();
+  await page.keyboard.type("Hail");
+  await page.keyboard.press("Enter");
+  await expect(message(page, "“Snow” wasn’t renamed.")).toBeVisible();
+  await expect(titlesOnShelf(page)).toHaveText(["Snow", "Ash"]);
+  await expectTitle(page, "Snow");
+});
+
+test("a story whose last save fails while another is being opened is asked about first", async ({
+  page,
+}) => {
+  await make(page, ["Ash", "Snow"]);
+  // The browser takes its time, and then refuses.
+  await page.evaluate(() => {
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own store below
+    const { put } = IDBObjectStore.prototype;
+    IDBObjectStore.prototype.put = function (copy: { readonly title?: string }) {
+      if (this.name !== "copies" || copy.title !== "Snowfall") return put.call(this, copy);
+      const late = Object.assign(new EventTarget(), { result: null, error: null });
+      Object.assign(window, { refuse: () => late.dispatchEvent(new Event("error")) });
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- all that Plotty uses of it
+      return late as unknown as IDBRequest<IDBValidKey>;
+    };
+  });
+  await rename(page, "Snowfall");
+  await begin(page, "Rain");
+  await showMyStories(page);
+  await cover(page, "Ash").press("Enter");
+  await page.waitForFunction("window.refuse");
+  await page.evaluate("refuse()");
+  const asked = question(page, "Something isn’t saved yet");
+  await expect(asked.getByRole("listitem")).toHaveText(["“Snowfall”, which Undo or Redo leads to"]);
+  await expectTitle(page, "Rain");
+  await asked.getByRole("button", { name: "Go on without it" }).press("Enter");
+  await expectTitle(page, "Ash");
 });
 
 test("a note that was begun isn’t lost without a question", async ({ page }) => {

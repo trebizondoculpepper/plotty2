@@ -8,7 +8,7 @@ The app is for experimenting creatively with stories. There are three ways to st
 
 **A story is just a story.** However it began, it is the same kind of thing and can be changed in the same ways. It has no state such as draft, trusted, checked or finished.
 
-The first two are chosen in [New story](#the-new-story-screen). The third is in [The page around the views](page-frame.md#load).
+The first two are chosen in [New story](#the-new-story-screen). The third is in [The page around the views](page-frame.md#upload).
 
 ## The New story screen
 
@@ -28,7 +28,7 @@ Choosing a card shows its beats in order in it, under the description, and for a
 
 "Create story" stays in sight while the cards scroll. It makes the story and opens it on the view that opens first, with all its chapters showing.
 
-A group without templates doesn't show. Below the cards are the other ways to start: "Open story", which shows [My Stories](page-frame.md#open-story) when this browser has another story, and "Load story".
+A group without templates doesn't show. Below the cards are the other ways to start: "Open story", which shows [My Stories](page-frame.md#open-story) when this browser has another story, and "Upload story", which adds a [story file](page-frame.md#upload) to them. A line says that it isn't sent anywhere.
 
 **When it shows:**
 

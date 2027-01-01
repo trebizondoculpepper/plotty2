@@ -13,7 +13,7 @@ import { expectAccessible } from "./accessible.ts";
 import { expectAutosaved } from "./autosaved.ts";
 import { chooseForChapter, openChapterMenu } from "./chapterMenu.ts";
 import { DOT } from "./dot.ts";
-import { chooseInMenu, expectCan, loadFile, openKept } from "./open.ts";
+import { chooseInMenu, closeUploaded, expectCan, loadFile, openKept } from "./open.ts";
 import { expectInFile } from "./storyTitle.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -94,7 +94,7 @@ function example(): Story {
 
 async function load(page: Page, story: Story) {
   const chooser = page.waitForEvent("filechooser");
-  await chooseInMenu(page, "Load story");
+  await chooseInMenu(page, "Upload story");
   const buffer = Buffer.from(writeStory(story));
   await (await chooser).setFiles({ name: "Cinder.story.ts", mimeType: "text/plain", buffer });
 }
@@ -533,6 +533,7 @@ test.describe("on a phone", () => {
       chapters,
       scenes: story.scenes.map((scene) => ({ ...scene, chapter: scene.chapter && "c0" })),
     });
+    await closeUploaded(page);
     await chapterChooser(page).tap();
     await page.keyboard.press("End");
     await expect(chapterBox(page, "Part 60")).toBeFocused();

@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import type { Autosave } from "../state/autosave.ts";
 import { Dialog } from "../ui/Dialog.tsx";
-import { LoadButton } from "./Files.tsx";
+import { UploadButton } from "./Files.tsx";
 import type { Example } from "../examples.ts";
 import type { Template } from "../model/template.ts";
 import styles from "./NewStory.module.css";
@@ -20,7 +20,7 @@ interface NewStoryProps {
   readonly onCreate: (title: string, start: Start) => void;
   /** Opens My Stories. */
   readonly onOpen: () => void;
-  readonly onLoad: (file: File) => void;
+  readonly onUpload: (file: File) => void;
   /** Says what came of it, or gives null when it failed. */
   readonly onDownload: () => string | null;
   readonly onClose: () => void;
@@ -36,7 +36,7 @@ export function NewStory({
   initial,
   onCreate,
   onOpen,
-  onLoad,
+  onUpload,
   onDownload,
   onClose,
 }: NewStoryProps) {
@@ -103,13 +103,14 @@ export function NewStory({
         </div>
       )}
       <h3>Or open one that you have</h3>
+      <p>“Upload story” adds a story file to My Stories in this browser. It isn’t sent anywhere.</p>
       <div className={styles.others}>
         {hasOthers && (
           <button type="button" onClick={onOpen}>
             Open story
           </button>
         )}
-        <LoadButton onLoad={onLoad} />
+        <UploadButton onUpload={onUpload} />
       </div>
     </Dialog>
   );

@@ -32,7 +32,7 @@ import { NewStory } from "./frame/NewStory.tsx";
 import { Welcome, type WayOn } from "./frame/Welcome.tsx";
 import { endWelcome, isWelcomed, turnTours } from "./state/tours.ts";
 import { writeOnce } from "./frame/pencil.ts";
-import { lastParts, useFiles, type Source } from "./frame/useFiles.ts";
+import { lastParts, useFiles } from "./frame/useFiles.ts";
 import { KeepFirst } from "./frame/KeepFirst.tsx";
 import { MyStories } from "./frame/MyStories.tsx";
 import { useMyStories } from "./frame/useMyStories.ts";
@@ -277,7 +277,6 @@ export function App({ views, opened }: AppProps) {
   const inspectors = useInspectors(story, openId);
   const myStories = useMyStories({
     autosave,
-    onRename: (title) => change((now) => renameStory(now, title), true),
     onOpenCopy: files.openCopy,
     onGiveUp: files.giveUpOpening,
     onDownloadCopy: files.downloadCopy,
@@ -327,15 +326,13 @@ export function App({ views, opened }: AppProps) {
     else focusTab();
   }
 
-  function show(other: Story, from: Source, screen: Screen | null, steps: OpenedSteps | null) {
-    // A story from My Stories goes on by itself, and Undo never leads out of it.
-    if (from === "copy") {
-      start(other, steps?.history);
-      // The author agreed to that before.
-      inspectors.giveUpWork();
-      dropJotterDrafts();
-      autosave.forgetBehind();
-    } else replace(other);
+  function show(other: Story, screen: Screen | null, steps: OpenedSteps | null) {
+    // It goes on by itself, and Undo never leads out of it.
+    start(other, steps?.history);
+    // The author agreed to that before.
+    inspectors.giveUpWork();
+    dropJotterDrafts();
+    autosave.forgetBehind();
     setLostSteps((all) => new Map(all).set(originOf(other), steps?.lost ?? 0));
     setFollowedId(null);
     setColors(ANY_COLOR);
@@ -347,9 +344,16 @@ export function App({ views, opened }: AppProps) {
     setBeginning(null);
   }
 
+  async function upload(file: File) {
+    // One that was chosen before and is still waiting must not open in place of this one.
+    myStories.giveUp();
+    const next = await files.upload(file);
+    if (next) myStories.openNext(next);
+  }
+
   function create(name: string, from: Start) {
     const isBlank = name === "" && from === null;
-    files.giveUpOpening();
+    myStories.giveUp();
     setBeginning(null);
     if (name === "" && (from === null || "group" in from)) {
       tell({
@@ -619,7 +623,7 @@ export function App({ views, opened }: AppProps) {
       setBeginning("asked");
     },
     onOpen: myStories.show,
-    onLoad: () => chooser.current?.click(),
+    onUpload: () => chooser.current?.click(),
     onSave: versions.save,
     onDownload: files.askToSave,
     onExport: () => setIsExporting(true),
@@ -651,7 +655,7 @@ export function App({ views, opened }: AppProps) {
       menu: {
         "New story": menu.onNew,
         "Open story": menu.onOpen,
-        "Load story": menu.onLoad,
+        "Upload story": menu.onUpload,
         "Save story": menu.onSave,
         "Download story": menu.onDownload,
         "Export Markdown": menu.onExport,
@@ -1009,7 +1013,7 @@ export function App({ views, opened }: AppProps) {
                 redo={history.redo}
                 {...menu}
               />
-              <FileChooser ref={chooser} onLoad={(file) => void files.load(file)} />
+              <FileChooser ref={chooser} onUpload={(file) => void upload(file)} />
             </header>
             <Docks
               inDock={inspectors.inDock}
@@ -1274,10 +1278,10 @@ export function App({ views, opened }: AppProps) {
                 isUnsaved={saving.inFile === null && !autosave.isUntouched()}
                 onCreate={create}
                 onOpen={myStories.show}
-                onLoad={(file) => void files.load(file)}
+                onUpload={(file) => void upload(file)}
                 onDownload={files.save}
                 onClose={() => {
-                  files.giveUpOpening();
+                  myStories.giveUp();
                   setBeginning(null);
                 }}
               />
@@ -1294,12 +1298,12 @@ export function App({ views, opened }: AppProps) {
             {asked && (
               <KeepFirst
                 {...{ story, saving, unfinished: asked.unfinished }}
-                next={storyTitle(asked.book)}
+                next={asked.next.title}
                 isSafe={!autosave.wouldLose()}
-                onOpen={() => void myStories.goTo(asked.book)}
-                onWithout={() => void myStories.secureFirst(asked.book)}
-                onTryAgain={() => myStories.secureFirst(asked.book)}
-                onSave={() => myStories.saveFirst(asked.book, versions.saveNow)}
+                onOpen={() => void myStories.goTo(asked.next)}
+                onWithout={() => void myStories.secureFirst(asked.next)}
+                onTryAgain={() => myStories.secureFirst(asked.next)}
+                onSave={() => myStories.saveFirst(asked.next, versions.saveNow)}
                 onDownload={files.save}
                 onClose={myStories.giveUp}
               />

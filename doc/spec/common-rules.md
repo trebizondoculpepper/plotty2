@@ -86,7 +86,7 @@ Whatever the thing is, the ways to its details are the same. Anything new follow
 
 ## Undo
 
-- Every change to the story can be undone, also deleting, loading and starting over. What counts as one step, and how many are kept, is in [Story model](story-model.md#undo).
+- Every change to the story can be undone, also deleting and starting over. Opening another story from [My Stories](page-frame.md#open-story) or a [file](page-frame.md#upload) is no change: the one before stays there, and each has steps of its own. What counts as one step, and how many are kept, is in [Story model](story-model.md#undo).
 - `Cmd`+`Z` undoes, and `Shift`+`Cmd`+`Z` or `Cmd`+`Y` does it again. In a text that is being written they belong to the text. "Undo" and "Redo" are also in the [menu](page-frame.md#menu), in every view.
 - **The menu says what comes next.** While the mouse or the focus is on "Undo" or "Redo", a line beside it says "Takes back: The scene “Ash” was deleted." or "Does again: …". A screen reader hears it with the item. Only the next step can be taken, never an older one by itself. A save isn't a step.
 - Changes to the app rather than the story, such as the place of a window, aren't undone.

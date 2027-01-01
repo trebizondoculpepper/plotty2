@@ -53,7 +53,7 @@ The title of the page, which shows on the browser's own tab, is "Plotty: Cindere
 | **Undo**, **Redo**  | [Undo the last change](common-rules.md#undo), or do it again. Off when there is nothing to undo or redo. A line stands below them |
 | **New story**       | [Begins a new story](#new-story)                                                                                                  |
 | **Open story**      | [Shows all stories in this browser](#open-story)                                                                                  |
-| **Load story**      | [Opens a story file](#load)                                                                                                       |
+| **Upload story**    | [Adds a story file to My Stories and opens it](#upload)                                                                           |
 | **Save story**      | [Keeps a version in My Stories](#save-story)                                                                                      |
 | **Download story**  | [Gives the story as a file](#download)                                                                                            |
 | **Export Markdown** | [Makes the readable outline](#export-markdown)                                                                                    |
@@ -132,7 +132,7 @@ Opens **My Stories**, all the stories in this browser as books on a shelf. "Open
 
 - **The browser refuses, or is full:** "This browser has no room for all of the story. What you changed in “Cinder” would be lost when “Ash” opens." with "Cancel", "Download story" and "Try again". After a download it can be opened, since the author can see whether the file is there and Plotty can't.
 - **Autosave is ["Off" or "This tab only"](#where-copies-are-kept):** it says so, and offers "Cancel", "Download story", "Open without saving", and "Save story" if the story has a name.
-- **Something was begun and isn't in the story yet:** changes in an Inspector, a new note in the Jotter or a new idea. Each is named, and so is another story that only Undo or Redo leads to and that is kept nowhere. "Go on without it" lets go of them.
+- **Something was begun and isn't in the story yet:** changes in an Inspector, a new note in the Jotter or a new idea. Each is named, and so is another story that only Undo or Redo leads to and that is kept nowhere. Plotty looks for all of that again once the open story is kept, since a note can be begun and a last save can fail that late. "Go on without it" lets go of them.
 
 ### Download
 
@@ -142,17 +142,18 @@ Saves the story as a file that the browser downloads, as described in [Story fil
 
 If nothing changed since the story was last downloaded or loaded, it first asks. "No changes since your last file": "Nothing has changed since you last downloaded or loaded the story, so a new file would be identical to name." with "Cancel" and "Download anyway".
 
-### Load
+### Upload
 
-Reads a story file and puts it in place of the story.
+Reads a story file, adds it to [My Stories](#open-story) as another story, and opens it. "Upload story" is in the [menu](#menu), in the [search](finding.md#commands) and on the [New story screen](starting-a-story.md#the-new-story-screen). **Nothing is sent anywhere.** The file stays as it is, and the story is then in this browser. The New story screen says so.
 
-- It can be undone, which brings the story from before back.
-- The copies in the browser stay apart: the story from before keeps its own copy, and the loaded one gets a new one.
+- **It never takes the place of a story,** whatever its title is and wherever the file came from. The same file can be chosen twice, and is two stories then. My Stories [tells them apart](#open-story). Putting a file in the place of a story comes with [#807](https://github.com/trebizondoculpepper/plotty2/issues/807).
+- **The file is checked first.** One that isn't a story, such as a Markdown export, or that holds more than definitions, gives a message and changes nothing. One with mistakes opens, and a message has them in its details. Both are in [Story file](story-file.md#loading).
+- **Then the story that is open is made safe,** as before [opening another one](#open-story), with the same questions when that isn't possible.
+- **Undo never leads back** to the story that was open before. That one has its own copy and its own steps.
+- "“Cinder” was added to My Stories and is open." is said once the browser has it. When autosave keeps no copies there, or the browser refuses, it only says "“Cinder” is open."
 - If the file has no title, the title is the file's name without its ending.
 - All chapters are shown.
-- The loaded story counts as saved until it is changed.
-- A file that isn't a story, or holds more than definitions, gives a message and changes nothing. A file with mistakes opens, and a message has them in its details. Both are in [Story file](story-file.md#loading).
-- The same file can be chosen twice in a row.
+- The story counts as saved in a file until it is changed.
 
 ### Export Markdown
 
@@ -205,7 +206,7 @@ Every step that can be undone or redone is kept in the same place as the copy, w
 
 - **Each story has its own steps.** They belong to one copy, as it was saved last. A tab that gets a copy of its own gets its own steps with it. That holds too when it closes before the browser's database has answered.
 - **A new version of Plotty keeps the steps** from the one before. Where a story has changed its form in between, they are turned into the new one as the story opens.
-- **A story that is opened from [My Stories](#open-story) comes with its steps,** and with no others. Undo never leads out of it to the story that was open before, since opening is a way to go somewhere and no change. That story has its own steps, for when it opens again. After [New story](#new-story) and [Load story](#load), Undo still leads back.
+- **A story that is opened from [My Stories](#open-story) comes with its steps,** and with no others. Undo never leads out of it to the story that was open before, since opening is a way to go somewhere and no change. That story has its own steps, for when it opens again. The same holds for one that was [uploaded](#upload). After [New story](#new-story), Undo still leads back.
 - **What is kept is small:** the first version of the story, and for each step only what it changed. A thousand sentences added to a novel of 100,000 words take about a fifth of the room of the novel itself.
 - **The story comes first.** The copy is saved before its steps. When the browser has no room for the copy, the steps go: those of this story, then those of the others, and only after that a [picture](#pictures-without-room). When there is no room for all the steps, the oldest go, a quarter of them at a time, until the others fit. On the open page all of them can still be undone.
 - **A loss is always said,** above every view, for a screen reader, and in [History](#history). While it can still be helped: "Not every step of Undo is kept. This browser is full, or refuses to keep them. Once Plotty closes, the oldest 12 steps can’t be undone any more. Your story itself is kept." with the same buttons as [any failure](#what-the-tabs-say). When steps are gone or damaged as a story opens: "12 steps from before can’t be undone or redone any more. This browser doesn’t have them any more, or can’t read them. Your story opened from its copy." with "OK". That message is there only while its story is. When pictures are missing as well, both are said. It is said again once more steps go that were kept until then.
@@ -502,7 +503,7 @@ If the browser gives nothing back, or something that makes no sense, use the sta
 - With autosave off, changing something and closing the page makes the browser ask.
 - In Tags, change something: a dot is on the tab Setup, and goes about a second later. With autosave off, it is a square with "!".
 - Make the browser refuse copies while Tags is open: the warning is there at once, and goes after "Try again" once there is room.
-- Loading a file and pressing Undo brings back the story from before.
+- Uploading a file adds a story, and Undo doesn't lead out of it. The story from before is in My Stories as it was. After starting a new story, Undo brings back the one from before.
 - Change something, close the page and open it again: Undo takes it back, and Redo after another refresh does it again.
 - Delete the browser's database "plotty-undo" and refresh: the story opens whole, and a message says how many steps are gone.
 - Creating a new story and then Undo brings everything back.
