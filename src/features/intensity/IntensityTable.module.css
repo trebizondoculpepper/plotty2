@@ -32,7 +32,7 @@
   z-index: 1;
   left: 0;
   min-width: 112px;
-  max-width: 200px;
+  max-width: 240px;
   background: var(--surface);
   overflow-wrap: anywhere;
 }
@@ -41,6 +41,17 @@
   display: block;
   color: var(--text-quiet);
   font-weight: 400;
+}
+
+.scene {
+  display: flex;
+  gap: 4px;
+  align-items: start;
+}
+
+.scene > :first-child {
+  flex: 1;
+  min-width: 0;
 }
 
 .cell {
@@ -60,6 +71,6 @@
 
 @container page (max-width: 700px) {
   .table tr > :first-child {
-    max-width: 112px;
+    max-width: 150px;
   }
 }

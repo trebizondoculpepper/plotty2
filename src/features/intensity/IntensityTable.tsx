@@ -7,6 +7,7 @@ import type { Thread } from "../../model/threads.ts";
 import { chapterPlace, sceneTitle } from "../../model/titles.ts";
 import { attempt } from "../../state/attempt.ts";
 import { DraftField } from "../../ui/DraftField.tsx";
+import { useSceneActions } from "../../ui/SceneActions.tsx";
 import { Said } from "../../ui/Said.tsx";
 import { distinctTitles, scenePlaces } from "../../ui/sceneMoves.ts";
 import { INTENSITY_HINT, typedIntensity } from "../../ui/typedIntensity.ts";
@@ -26,6 +27,7 @@ interface IntensityTableProps extends Pick<ViewProps, "story" | "change" | "curr
 /** The graph in numbers, which can be read and changed without a pointer. */
 export function IntensityTable(props: IntensityTableProps) {
   const { story, change, current, onOpen, graph, threads, hasOverall, faded } = props;
+  const { openMenu } = useSceneActions();
   const [said, setSaid] = useSaid();
   const { columns, unplaced, lines } = graph;
   const sums = overall(lines, columns.length);
@@ -78,16 +80,27 @@ export function IntensityTable(props: IntensityTableProps) {
           {rows.map(({ scene, number, sum }) => {
             const name = names.get(scene.id) ?? "";
             return (
-              <tr key={scene.id}>
+              <tr key={scene.id} data-row-of={scene.id}>
                 <th scope="row">
-                  <button
-                    type="button"
-                    aria-current={scene.id === current}
-                    onClick={() => onOpen(scene.id)}
-                  >
-                    {number !== null && `${number}. `}
-                    {sceneTitle(scene)}
-                  </button>
+                  <div className={styles.scene}>
+                    <button
+                      type="button"
+                      data-scene={scene.id}
+                      aria-current={scene.id === current}
+                      onClick={() => onOpen(scene.id)}
+                    >
+                      {number !== null && `${number}. `}
+                      {sceneTitle(scene)}
+                    </button>
+                    <button
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-label={`Scene actions for ${name}`}
+                      onClick={({ currentTarget }) => openMenu(scene.id, currentTarget)}
+                    >
+                      ⋮
+                    </button>
+                  </div>
                   <small>
                     {chapterPlace(story, scene.chapter)}
                     {faded.has(scene.id) && ". Left out by the filter"}

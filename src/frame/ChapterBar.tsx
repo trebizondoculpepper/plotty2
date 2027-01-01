@@ -2,14 +2,13 @@ import { useId, useLayoutEffect, useRef, useState, type RefObject } from "react"
 import { Popover } from "react-aria-components/Popover";
 import { addChapter, type Color, type Story } from "../model/story.ts";
 import { divisionOf } from "../model/storyKind.ts";
-import { chapterTitle } from "../model/titles.ts";
 import type { Selection } from "../state/selection.ts";
 import { ChapterField } from "../ui/ChapterField.tsx";
 import { ColorFilter } from "../ui/ColorFilter.tsx";
 import menu from "../ui/SceneMenu.module.css";
 import styles from "./ChapterBar.module.css";
 import { ChapterList } from "./ChapterList.tsx";
-import { ALL } from "./chapterStops.ts";
+import { ALL, chosenTitles } from "./chapterStops.ts";
 
 interface ChapterBarProps {
   readonly story: Story;
@@ -41,9 +40,7 @@ export function ChapterBar(props: ChapterBarProps) {
   const division = divisionOf(story);
   const at = chosen.length === 1 ? chapters.findIndex(({ id }) => id === chosen[0]) : -1;
   const only = at < 0 ? undefined : chapters[at];
-  const titles = chapters
-    .filter(({ id }) => chosen.includes(id))
-    .map((chapter) => chapterTitle(chapter, story));
+  const titles = chosenTitles(story, chosen);
 
   useLayoutEffect(() => {
     focusOn.current?.current?.focus();

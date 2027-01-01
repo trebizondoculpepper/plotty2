@@ -7,6 +7,7 @@ import {
   useState,
   type MouseEvent,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   editTagLink,
   INTENSITY,
@@ -15,14 +16,15 @@ import {
   unlinkTags,
 } from "../../model/tagLinks.ts";
 import { attempt } from "../../state/attempt.ts";
-import { choose, NOTHING, present } from "../../state/selection.ts";
+import { choose, NOTHING, present, type Selection } from "../../state/selection.ts";
 import { keysAreTaken } from "../../ui/keys.ts";
-import { GetInfoContext, getInfoItem } from "../../ui/getInfo.ts";
-import { SceneMenu } from "../../ui/SceneMenu.tsx";
+import { BarContext } from "../../ui/barContext.ts";
 import { useAfterClosing } from "../../ui/useAfterClosing.ts";
 import { useMenuPress } from "../../ui/useMenuPress.ts";
 import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
+import { PointMenu } from "./PointMenu.tsx";
+import { sceneOf, scenesOf } from "./pointKeys.ts";
 import { useSaid } from "../../ui/useSaid.ts";
 
 /** What tells a point from all others: the ids of its scene and its tag. */
@@ -34,6 +36,9 @@ export interface PointId {
 interface PointActionsOptions extends Pick<ViewProps, "story" | "change" | "onCurrent" | "onOpen"> {
   /** All points that show, line by line. */
   readonly points: readonly PointId[];
+  /** The points that are selected. */
+  readonly selection: Selection;
+  readonly onSelection: (selection: Selection) => void;
 }
 
 // Ids have no spaces.
@@ -41,14 +46,15 @@ const keyOf = ({ scene, tag }: PointId) => `${scene} ${tag}`;
 
 /** Selecting the points of the graph, and what can be done to them. */
 export function usePointActions(options: PointActionsOptions) {
-  const { story, change, points, onCurrent, onOpen } = options;
-  const getInfo = useContext(GetInfoContext);
-  const [kept, setSelection] = useState(NOTHING);
+  const { story, change, points, onCurrent, onOpen, onSelection: setSelection } = options;
+  const bar = useContext(BarContext);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const isFromButton = useRef(false);
   const [said, setSaid] = useSaid();
   const [menu, setMenu] = useState<{ keys: readonly string[]; x: number; y: number } | null>(null);
   const afterMenu = useAfterClosing(menu !== null);
   const order = points.map(keyOf);
-  const selection = present(kept, order);
+  const selection = present(options.selection, order);
   const { chosen } = selection;
 
   // The point that gets the focus once what had it is gone.
@@ -67,7 +73,9 @@ export function usePointActions(options: PointActionsOptions) {
     const next = order.slice(last + 1).find(isLeft) ?? order.slice(0, last).findLast(isLeft);
     if (!attempt(story, change, (now) => unlinkTags(now, gone)).ok) return;
     wanted.current = next ?? null;
-    setSaid(`Untagged ${count(scenesOf(keys), "scene")}.`);
+    // The button can't do anything then.
+    isFromButton.current = false;
+    setSaid(`Untagged ${count(scenesOf(keys).length, "scene")}.`);
   }
 
   function set({ scene, tag }: PointId, intensity: number) {
@@ -92,7 +100,7 @@ export function usePointActions(options: PointActionsOptions) {
 
   function select(key: string, toggle = false) {
     setSelection(choose(selection, key, order, { toggle }));
-    onCurrent(key.split(" ")[0]);
+    onCurrent(sceneOf(key));
   }
 
   const pressing = useMenuPress(
@@ -104,9 +112,21 @@ export function usePointActions(options: PointActionsOptions) {
       const isSelected = chosen.includes(key);
       if (!isSelected) select(key);
       wanted.current = key;
+      isFromButton.current = false;
       setMenu({ keys: isSelected ? chosen : [key], x, y });
     },
   );
+
+  function openFromButton() {
+    if (chosen.length === 0) {
+      setSaid("Select a point first.");
+      return;
+    }
+    const { left, bottom } = menuButton.current?.getBoundingClientRect() ?? { left: 0, bottom: 0 };
+    isFromButton.current = true;
+    [wanted.current] = chosen;
+    setMenu({ keys: chosen, x: left, y: bottom });
+  }
 
   return {
     set,
@@ -144,60 +164,46 @@ export function usePointActions(options: PointActionsOptions) {
       },
     }),
     said,
+    menuButton:
+      bar &&
+      createPortal(
+        <button
+          ref={menuButton}
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={menu !== null}
+          aria-disabled={chosen.length === 0}
+          onClick={openFromButton}
+        >
+          Scene actions
+        </button>,
+        bar,
+      ),
     menu: menu && (
-      <SceneMenu
-        of="Point"
-        x={menu.x}
-        y={menu.y}
-        items={{
-          actions:
-            menu.keys.length > 1
-              ? [{ ...getInfoItem(false), run: () => {} }]
-              : [
-                  {
-                    label: "Scene Inspector",
-                    run() {
-                      const [key] = menu.keys;
-                      wanted.current = null;
-                      afterMenu(() => {
-                        // The Inspector gives the focus back to what has it when it opens.
-                        elementOf(key)?.focus();
-                        onOpen(key.split(" ")[0]);
-                      });
-                    },
-                  },
-                  {
-                    ...getInfoItem(),
-                    run() {
-                      const [key] = menu.keys;
-                      wanted.current = null;
-                      afterMenu(() => {
-                        elementOf(key)?.focus();
-                        getInfo("scene", key.split(" ")[0]);
-                      });
-                    },
-                  },
-                ],
-          remove: {
-            label:
-              menu.keys.length === 1 ? "Untag" : `Untag ${count(scenesOf(menu.keys), "scene")}`,
-            run: () => untag(menu.keys),
+      <PointMenu
+        {...menu}
+        later={{
+          after(run) {
+            const [key] = menu.keys;
+            wanted.current = null;
+            afterMenu(() => {
+              // What opens gives the focus back to what has it then.
+              elementOf(key)?.focus();
+              run();
+            });
           },
         }}
+        onUntag={() => untag(menu.keys)}
         onClose={() => setMenu(null)}
         focusAfter={() => {
           const key = wanted.current;
           wanted.current = null;
-          return key === null ? null : elementOf(key);
+          if (key === null) return null;
+          return isFromButton.current ? menuButton.current : elementOf(key);
         }}
       />
     ),
   };
-}
-
-/** Two points can be of the same scene. */
-function scenesOf(keys: readonly string[]): number {
-  return new Set(keys.map((key) => key.split(" ")[0])).size;
 }
 
 function elementOf(key: string): SVGElement | null {

@@ -21,6 +21,7 @@ import {
 import { autosaveMark } from "./frame/autosaveMark.ts";
 import { PANEL_ID, tabId, VIEW_START_ID } from "./frame/tabIds.ts";
 import { ChapterBar } from "./frame/ChapterBar.tsx";
+import { ChapterFilters } from "./frame/ChapterFilters.tsx";
 import { ChapterActions, type ChapterTask } from "./frame/ChapterActions.tsx";
 import { FilterNews } from "./frame/FilterNews.tsx";
 import { Messages } from "./frame/Messages.tsx";
@@ -75,7 +76,7 @@ import { sceneTitle, storyTitle } from "./model/titles.ts";
 import { SKINS } from "./theme/skins.ts";
 import type { OpenedSteps, OpenedStory } from "./state/autosave.ts";
 import { originOf } from "./state/history.ts";
-import { NOTHING, present } from "./state/selection.ts";
+import { NOTHING, present, type Selection } from "./state/selection.ts";
 import type { Screen } from "./storage/screens.ts";
 import { useAutosave } from "./state/useAutosave.ts";
 import { useStory } from "./state/useStory.ts";
@@ -84,7 +85,7 @@ import { ColorDot } from "./ui/ColorDot.tsx";
 import { scenePaint } from "./ui/paint.ts";
 import { FOLLOWED_ID } from "./ui/followedId.ts";
 import { sceneInText, sceneOnPage } from "./ui/sceneOnPage.ts";
-import { BarContext, ToolsContext } from "./ui/barContext.ts";
+import { BarContext, ChaptersContext, ToolsContext } from "./ui/barContext.ts";
 import type { Details } from "./storage/saves.ts";
 import { FailureContext } from "./frame/failures.ts";
 import { changeWords } from "./ui/changeWords.ts";
@@ -1052,6 +1053,23 @@ export function App({ views, opened }: AppProps) {
     );
   }
 
+  function chooseChapters(choice: Selection) {
+    setChapterChoice(choice);
+    const { last, chosen } = choice;
+    if (last !== null && chosen.includes(last)) inspectors.follow("chapter", last);
+  }
+
+  const chapterFilters = (
+    <ChapterFilters
+      story={story}
+      choice={chapterChoice}
+      onChoose={chooseChapters}
+      openAt={chaptersOpenAt}
+      onOpenAt={setChaptersOpenAt}
+      chooser={chapterChooser}
+    />
+  );
+
   const tools = (
     <>
       <button
@@ -1242,7 +1260,7 @@ export function App({ views, opened }: AppProps) {
                     onGone={focusTab}
                   />
                 )}
-                {!open?.isLibrary && (
+                {!open?.isLibrary && !open?.hasChapters && (
                   <div
                     data-part="bars"
                     className={styles.bars}
@@ -1252,12 +1270,7 @@ export function App({ views, opened }: AppProps) {
                       story={story}
                       change={change}
                       choice={chapterChoice}
-                      onChoose={(choice) => {
-                        setChapterChoice(choice);
-                        const { last, chosen } = choice;
-                        if (last !== null && chosen.includes(last))
-                          inspectors.follow("chapter", last);
-                      }}
+                      onChoose={chooseChapters}
                       openAt={chaptersOpenAt}
                       onOpenAt={setChaptersOpenAt}
                       filterColor={colors.chapter}
@@ -1305,13 +1318,15 @@ export function App({ views, opened }: AppProps) {
                         <ViewGuard key={open.sharedBy ?? open.id} name={open.name}>
                           <BarContext value={bar}>
                             <ToolsContext value={open.sceneTools === "inside" ? tools : null}>
-                              <MadeSceneContext value={madeScene}>
-                                <TakenOutContext value={takenOut}>
-                                  <TextNotesContext value={textNotes.notes}>
-                                    <open.Screen {...viewProps} view={open.id} />
-                                  </TextNotesContext>
-                                </TakenOutContext>
-                              </MadeSceneContext>
+                              <ChaptersContext value={open.hasChapters ? chapterFilters : null}>
+                                <MadeSceneContext value={madeScene}>
+                                  <TakenOutContext value={takenOut}>
+                                    <TextNotesContext value={textNotes.notes}>
+                                      <open.Screen {...viewProps} view={open.id} />
+                                    </TextNotesContext>
+                                  </TakenOutContext>
+                                </MadeSceneContext>
+                              </ChaptersContext>
                             </ToolsContext>
                           </BarContext>
                         </ViewGuard>

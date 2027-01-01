@@ -7,11 +7,19 @@
   list-style: none;
 }
 
+.chips li {
+  max-width: 100%;
+}
+
 .chips button {
   display: flex;
+  max-width: 100%;
   gap: 6px;
   align-items: center;
   border-radius: 18px;
+  text-align: start;
+  /* A title can be one long word. */
+  overflow-wrap: anywhere;
 }
 
 /* What a click does. The name says it in words. */

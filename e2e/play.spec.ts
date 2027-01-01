@@ -1,3 +1,4 @@
+import { filterChapters, filters } from "./filters.ts";
 import { chooseForChapter, openChapterMenu } from "./chapterMenu.ts";
 import {
   chapterBox,
@@ -166,6 +167,16 @@ test("no view, window or message of a play says chapter", async ({ page }) => {
     await check(name);
     // It isn't about acts, and has no bar for them.
     if (name === "Tags") continue;
+    if (name === "Intensity") {
+      // They are among the filters there.
+      await filterChapters(page, "Acts", "Home");
+      await check(`${name}, with the empty act chosen`);
+      await filters(page).click();
+      await check(`${name}, with the open filters`);
+      await page.keyboard.press("Escape");
+      await filterChapters(page, "Acts");
+      continue;
+    }
     await chapterChooser(page, "Acts").click();
     await chapterBox(page, "Home", "Acts").check();
     await check(`${name}, with the open list of acts`);

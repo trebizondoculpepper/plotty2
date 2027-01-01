@@ -87,6 +87,15 @@ interface Actions {
   readonly remove: (ids: readonly string[]) => void;
   /** While scenes are dragged, the keys do nothing to them. */
   readonly pause: (isPaused: boolean) => void;
+  /** Opens the menu of a scene below a button, which gets the focus back. */
+  readonly openMenu: (id: string, button: HTMLElement) => void;
+  /** What the menu of these scenes has, for a menu that has more than that. */
+  readonly itemsFor: (ids: readonly string[], later: Later) => MenuItems["actions"];
+}
+
+/** Does something once the menu is gone. What the menu was opened at has the focus by then, unless told otherwise. */
+export interface Later {
+  readonly after: (run: () => void, keepsFocus?: boolean) => void;
 }
 
 const ActionsContext = createContext<Actions>({
@@ -96,6 +105,8 @@ const ActionsContext = createContext<Actions>({
   create: () => {},
   remove: () => {},
   pause: () => {},
+  openMenu: () => {},
+  itemsFor: () => [],
 });
 
 // It belongs to what is in this file, and has no use without it.
@@ -253,18 +264,19 @@ export function SceneActions({
   const afterMenu = useAfterClosing(menu !== null);
   const bar = useContext(BarContext);
   const menuButton = useRef<HTMLButtonElement>(null);
-  /** Whether the menu was opened with its button, which then gets the focus back. */
-  const isFromButton = useRef(false);
+  /** The button that the menu was opened with, which then gets the focus back. */
+  const opener = useRef<HTMLElement | null>(null);
+
+  function openBelow(ids: readonly string[], button: HTMLElement) {
+    const { left, bottom } = button.getBoundingClientRect();
+    opener.current = button;
+    [wanted.current] = ids;
+    setMenu({ ids, x: left, y: bottom });
+  }
 
   function openFromButton() {
-    const { left, bottom } = menuButton.current?.getBoundingClientRect() ?? { left: 0, bottom: 0 };
-    if (selected.length === 0) {
-      setSaid("Select a scene first.");
-      return;
-    }
-    isFromButton.current = true;
-    wanted.current = selected[0];
-    setMenu({ ids: selected, x: left, y: bottom });
+    if (selected.length === 0) setSaid("Select a scene first.");
+    else if (menuButton.current) openBelow(selected, menuButton.current);
   }
 
   function openMenu(id: string, x: number, y: number) {
@@ -272,7 +284,7 @@ export function SceneActions({
     if (!isSelected) select(id);
     // The menu gives the focus back to the scene, which a finger hasn't focused.
     wanted.current = id;
-    isFromButton.current = false;
+    opener.current = buttonInRow(document.activeElement, id);
     setMenu({ ids: isSelected ? selected : [id], x, y });
   }
   const pressing = useMenuPress(sceneAt, openMenu);
@@ -281,7 +293,16 @@ export function SceneActions({
     isPaused.current = value;
   };
   return (
-    <ActionsContext value={{ move, place: setPlacing, add, create, remove, pause }}>
+    <ActionsContext
+      value={{
+        ...{ move, place: setPlacing, add, create, remove, pause },
+        openMenu(id, button) {
+          select(id);
+          openBelow([id], button);
+        },
+        itemsFor,
+      }}
+    >
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the scenes take the keys */}
       <div
         className={className}
@@ -320,15 +341,21 @@ export function SceneActions({
         <SceneMenu
           x={menu.x}
           y={menu.y}
-          items={itemsFor(menu.ids)}
+          items={{
+            actions: itemsFor(menu.ids, { after: afterThisMenu }),
+            remove: {
+              label: menu.ids.length === 1 ? "Delete" : `Delete ${count(menu.ids.length, "scene")}`,
+              run: () => remove(menu.ids),
+            },
+          }}
           onClose={() => setMenu(null)}
           focusAfter={() => {
             const id = wanted.current;
             wanted.current = null;
             if (id === null) return null;
-            return isFromButton.current
-              ? menuButton.current
-              : (sceneOnPage(id) ?? undoButton.current ?? besideOrTab(id, last.current));
+            // It can be gone together with its scene.
+            if (opener.current?.isConnected) return opener.current;
+            return sceneOnPage(id) ?? undoButton.current ?? besideOrTab(id, last.current);
           }}
         />
       )}
@@ -385,7 +412,23 @@ export function SceneActions({
     </ActionsContext>
   );
 
-  function stampItem(ids: readonly string[], scenes: readonly Scene[], tag: Tag): Item {
+  function afterThisMenu(run: () => void, keepsFocus = false) {
+    const [id] = menu?.ids ?? [null];
+    const button = id === null ? null : buttonInRow(opener.current, id);
+    wanted.current = null;
+    afterMenu(() => {
+      // A dialog gives the focus back to what has it now.
+      if (!keepsFocus) (button?.isConnected ? button : sceneOnPage(id))?.focus();
+      run();
+    });
+  }
+
+  function stampItem(
+    ids: readonly string[],
+    scenes: readonly Scene[],
+    tag: Tag,
+    later: Later,
+  ): Item {
     const what = `${stampSign(tag)} ${tag.name}`;
     if (scenes.every((scene) => hasTag(scene, tag.id))) {
       return {
@@ -396,24 +439,14 @@ export function SceneActions({
     return {
       label: `Stamp: ${what}`,
       run() {
-        if (isTextStamp(tag)) afterMenu(() => setWording({ ids, tag }));
+        if (isTextStamp(tag)) later.after(() => setWording({ ids, tag }));
         else stampScenes(story, change, (now) => addStamp(now, ids, tag.id));
       },
     };
   }
 
-  function ideaItem(label: string, id: string, isNew: boolean): Item {
-    return {
-      label,
-      run() {
-        wanted.current = null;
-        afterMenu(() => {
-          // The window gives the focus back to the scene.
-          sceneOnPage(id)?.focus();
-          setThinking({ id, isNew });
-        });
-      },
-    };
+  function ideaItem(label: string, id: string, isNew: boolean, later: Later): Item {
+    return { label, run: () => later.after(() => setThinking({ id, isNew })) };
   }
 
   function createFromMenu(spot: SceneSpot) {
@@ -421,107 +454,73 @@ export function SceneActions({
     afterMenu(() => create(spot, "unplaced"));
   }
 
-  function itemsFor(ids: readonly string[]): MenuItems {
+  function itemsFor(ids: readonly string[], later: Later): MenuItems["actions"] {
     const scenes = story.scenes.filter(({ id }) => ids.includes(id));
     const placed = scenes.filter(placedIn(story)).length;
     const several = (what: string, number: number) =>
       ids.length === 1 ? what : `${what} ${count(number, "scene")}`;
     const [id] = ids;
-    return {
-      actions: [
+    return [
+      ids.length === 1 && {
+        label: "Scene Inspector",
+        run: () => later.after(() => open(id), true),
+      },
+      ids.length === 1 &&
+        lights.counts.has(id) && {
+          label: `Linked ideas (${lights.counts.get(id)})`,
+          run: () => later.after(() => lights.onOpen({ kind: "scene", id })),
+        },
+      onJotter !== undefined &&
         ids.length === 1 && {
-          label: "Scene Inspector",
-          run() {
-            wanted.current = null;
-            afterMenu(() => open(id));
-          },
+          label: "Jotter",
+          run: () => later.after(() => onJotter(id)),
         },
+      canSplit && ids.length === 1 && placed === 1 && { label: "Split", run: () => split(id) },
+      canSplit &&
         ids.length === 1 &&
-          lights.counts.has(id) && {
-            label: `Linked ideas (${lights.counts.get(id)})`,
-            run() {
-              wanted.current = null;
-              afterMenu(() => {
-                // The Inspector gives the focus back to the scene.
-                sceneOnPage(id)?.focus();
-                lights.onOpen({ kind: "scene", id });
-              });
-            },
+        placed === 1 && {
+          label: "Add before",
+          run() {
+            wanted.current = null;
+            afterMenu(() => add({ before: id }, `before-${id}`));
           },
-        onJotter !== undefined &&
-          ids.length === 1 && {
-            label: "Jotter",
-            run() {
-              wanted.current = null;
-              afterMenu(() => {
-                // The Jotter gives the focus back to the scene.
-                sceneOnPage(id)?.focus();
-                onJotter(id);
-              });
-            },
-          },
-        canSplit && ids.length === 1 && placed === 1 && { label: "Split", run: () => split(id) },
-        canSplit &&
-          ids.length === 1 &&
-          placed === 1 && {
-            label: "Add before",
-            run() {
-              wanted.current = null;
-              afterMenu(() => add({ before: id }, `before-${id}`));
-            },
-          },
-        ...(ids.length === 1 ? (moreItems?.(scenes[0], createFromMenu) ?? []) : []),
-        ids.length === 1 && ideaItem("Add note…", id, true),
-        ids.length === 1 && ideaItem("Link existing idea…", id, false),
-        {
-          label: ids.length === 1 ? "Stamps" : `Stamp ${count(ids.length, "scene")}`,
-          items:
-            stampTags(story).length === 0
-              ? [
-                  {
-                    label: ADD_USUAL,
-                    run() {
-                      change(addSix);
-                      setSaid("Six stamps added.");
-                    },
+        },
+      ...(ids.length === 1 ? (moreItems?.(scenes[0], createFromMenu) ?? []) : []),
+      ids.length === 1 && ideaItem("Add note…", id, true, later),
+      ids.length === 1 && ideaItem("Link existing idea…", id, false, later),
+      {
+        label: ids.length === 1 ? "Stamps" : `Stamp ${count(ids.length, "scene")}`,
+        items:
+          stampTags(story).length === 0
+            ? [
+                {
+                  label: ADD_USUAL,
+                  run() {
+                    change(addSix);
+                    setSaid("Six stamps added.");
                   },
-                ]
-              : stampTags(story).map((tag) => stampItem(ids, scenes, tag)),
-        },
-        {
-          label:
-            ids.length === 1 ? "Change colour" : `Change colour of ${count(ids.length, "scene")}`,
-          none: "Automatic colour",
-          color: sharedColor(scenes),
-          pick: (color: Color | null) =>
-            attempt(story, change, (now) => recolor(now, "scenes", ids, color)),
-        },
-        {
-          label: ids.length === 1 ? "Move to…" : `Move ${count(ids.length, "scene")} to…`,
-          run() {
-            wanted.current = null;
-            afterMenu(() => {
-              // The window gives the focus back to the scene.
-              sceneOnPage(id)?.focus();
-              setPlacing(ids);
-            });
-          },
-        },
-        {
-          ...getInfoItem(ids.length === 1),
-          run() {
-            wanted.current = null;
-            afterMenu(() => {
-              // The window gives the focus back to the scene.
-              sceneOnPage(id)?.focus();
-              getInfo("scene", id);
-            });
-          },
-        },
-        placed > 0 && { label: several("Unplace", placed), run: () => unplace(ids) },
-      ].filter((item) => item !== false),
-      remove: { label: several("Delete", ids.length), run: () => remove(ids) },
-    };
+                },
+              ]
+            : stampTags(story).map((tag) => stampItem(ids, scenes, tag, later)),
+      },
+      {
+        label:
+          ids.length === 1 ? "Change colour" : `Change colour of ${count(ids.length, "scene")}`,
+        none: "Automatic colour",
+        color: sharedColor(scenes),
+        pick: (color: Color | null) =>
+          attempt(story, change, (now) => recolor(now, "scenes", ids, color)),
+      },
+      {
+        label: ids.length === 1 ? "Move to…" : `Move ${count(ids.length, "scene")} to…`,
+        run: () => later.after(() => setPlacing(ids)),
+      },
+      {
+        ...getInfoItem(ids.length === 1),
+        run: () => later.after(() => getInfo("scene", id)),
+      },
+      placed > 0 && { label: several("Unplace", placed), run: () => unplace(ids) },
+    ].filter((item) => item !== false);
   }
 }
 
@@ -529,7 +528,15 @@ export function SceneActions({
 function sceneAt(target: EventTarget): string | null {
   if (!(target instanceof Element)) return null;
   if (pressIsTaken(target)) return null;
-  return target.closest<HTMLElement>("[data-scene]")?.dataset.scene ?? null;
+  const scene = target.closest<HTMLElement>("[data-scene]")?.dataset.scene;
+  // In a row of a table only the title is the scene, and all of the row has its menu.
+  return scene ?? target.closest<HTMLElement>("[data-row-of]")?.dataset.rowOf ?? null;
+}
+
+/** A button in the row of a table that is about the scene, such as "⋮", which gets the focus back. */
+function buttonInRow(element: Element | null, id: string): HTMLButtonElement | null {
+  if (!(element instanceof HTMLButtonElement)) return null;
+  return element.closest<HTMLElement>("[data-row-of]")?.dataset.rowOf === id ? element : null;
 }
 
 /** What shows a scene, or if it is gone, the next one that was there with it. */

@@ -186,10 +186,10 @@ export const TOURS: readonly Tour[] = [
     name: "Intensity",
     messages: [
       {
-        id: "points",
+        id: "point-scene",
         target: "[data-point]",
         words:
-          "Drag a point up or down to set its intensity; double-click it for the Scene Inspector.",
+          "Drag a point up or down to set its intensity; double-click it for the Scene Inspector. Right-click it for what else you can do with its scene. “Filters” above the graph has the chapters to show.",
       },
     ],
   },

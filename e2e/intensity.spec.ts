@@ -1,5 +1,5 @@
 import { chooseFromElsewhere } from "./chapterMenu.ts";
-import { chooseChapters } from "./chapterBar.ts";
+import { filterChapters } from "./filters.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { newStory, type Scene, type Story } from "../src/model/story.ts";
 import { expectAccessible } from "./accessible.ts";
@@ -145,11 +145,11 @@ test("the lines follow the ticks, the chapters and the order of the story", asyn
   await show(page).selectOption("Theme (3)");
   await expect(line(page, "Kindness").getByRole("button")).toHaveCount(3);
 
-  await chooseChapters(page, "The palace");
+  await filterChapters(page, "Chapters", "The palace");
   await expect(line(page, "Kindness").getByRole("button")).toHaveCount(2);
   await chooseFromElsewhere(page, "The palace", "Move earlier");
   await show(page).selectOption("Theme (3)");
-  await chooseChapters(page);
+  await filterChapters(page, "Chapters");
   const names = line(page, "Kindness").getByRole("button");
   await expect(names.nth(0)).toHaveAccessibleName("Kindness, intensity 4, in Alone");
   await expect(names.nth(1)).toHaveAccessibleName("Kindness, intensity -3, in Morning");
@@ -180,12 +180,17 @@ test("a point tells about its scene, and the keys go along the line", async ({ p
   await expect(point(page, "The gun", "Search")).toBeFocused();
 });
 
-for (const width of [1280, 320]) {
-  test(`the arrows of a point stand just above and below it, also at the ends, ${width} wide`, async ({
+// At 750 the lowest edge of the window goes through a point, until that is scrolled into sight.
+for (const [width, height] of [
+  [1280, 800],
+  [320, 800],
+  [320, 750],
+] as const) {
+  test(`the arrows of a point stand just above and below it, also at the ends, ${width} by ${height}`, async ({
     page,
   }) => {
     // The narrow one is what 400% zoom gives on a page of 1280.
-    await page.setViewportSize({ width, height: 800 });
+    await page.setViewportSize({ width, height });
     const story = example();
     const levels = [5, 5, 0, -5];
     const scenes = story.scenes.map((scene, i) => ({
@@ -431,7 +436,19 @@ test.describe("changing points", () => {
   test("the menu opens the scene, or takes the tag off after a second click", async ({ page }) => {
     const items = page.getByRole("menuitem");
     await point(page, "His loneliness", "Search").click({ button: "right" });
-    await expect(items).toHaveText(["Scene Inspector", "Get Info", "Untag"]);
+    // What the menu of a scene has, and "Untag" in place of "Delete".
+    await expect(items).toHaveText([
+      "Scene Inspector",
+      "Jotter",
+      "Add note…",
+      "Link existing idea…",
+      /^Stamps/,
+      /^Change colour/,
+      "Move to…",
+      "Get Info",
+      "Unplace",
+      "Untag",
+    ]);
     await items.getByText("Scene Inspector").click();
     const editor = page.getByRole("region", { name: "Scene Inspector" });
     await expect(editor.getByRole("textbox", { name: "Title" })).toHaveValue("Search");
@@ -440,10 +457,17 @@ test.describe("changing points", () => {
     await point(page, "Kindness", "Morning").click();
     await point(page, "Kindness", "Alone").click({ modifiers: ["Shift"] });
     await point(page, "Kindness", "Alone").click({ button: "right" });
-    await expect(items).toHaveText([/^Get Info/, "Untag 2 scenes"]);
+    const both = [
+      /^Stamp 2 scenes/,
+      /^Change colour of 2 scenes/,
+      "Move 2 scenes to…",
+      /^Get Info/,
+      "Unplace 2 scenes",
+    ];
+    await expect(items).toHaveText([...both, "Untag 2 scenes"]);
     await expectAccessible(page);
     await items.last().click();
-    await expect(items).toHaveText([/^Get Info/, "Click again to confirm"]);
+    await expect(items).toHaveText([...both, "Click again to confirm"]);
     await items.last().click();
     await expect(line(page, "Kindness").getByRole("button")).toHaveCount(1);
     await expect(point(page, "Kindness", "Dream")).toBeFocused();

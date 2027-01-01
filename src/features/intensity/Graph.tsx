@@ -7,6 +7,7 @@ import { overall, type GraphPoint, type IntensityGraph } from "../../model/inten
 import type { Tag } from "../../model/story.ts";
 import { INTENSITY } from "../../model/tagLinks.ts";
 import { chapterPlace, chapterTitle, sceneTitle } from "../../model/titles.ts";
+import type { Selection } from "../../state/selection.ts";
 import { tagLine } from "../../ui/paint.ts";
 import { Said } from "../../ui/Said.tsx";
 import { distinctTitles, scenePlaces } from "../../ui/sceneMoves.ts";
@@ -41,6 +42,9 @@ interface GraphProps extends Pick<
   readonly onPull: (pull: Pull | null) => void;
   /** The scenes that a filter leaves out. */
   readonly faded: ReadonlySet<string>;
+  /** The points that are selected, which stay so while the table shows. */
+  readonly selection: Selection;
+  readonly onSelection: (selection: Selection) => void;
 }
 
 /** Where a point is while it is dragged. */
@@ -90,6 +94,8 @@ export function Graph(props: GraphProps) {
     change,
     onCurrent,
     onOpen,
+    selection: props.selection,
+    onSelection: props.onSelection,
     points: lines.flatMap(({ tag, points, unplaced: loose }) =>
       [...points, ...loose].map(({ scene }) => ({ scene: scene.id, tag: tag.id })),
     ),
@@ -399,6 +405,7 @@ export function Graph(props: GraphProps) {
           )}
         </div>
       </div>
+      {actions.menuButton}
       {actions.menu}
       <Said>{actions.said}</Said>
     </div>

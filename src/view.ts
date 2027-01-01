@@ -114,6 +114,11 @@ export interface View {
    */
   readonly sceneTools?: "inside" | "menu" | "none";
   /**
+   * Whether it shows the choice of chapters itself, with `ChaptersContext`. The bar for these isn't
+   * above it then, and chapters are added elsewhere.
+   */
+  readonly hasChapters?: boolean;
+  /**
    * Views with the same word here have the same `Screen`, which stays when the author goes from one to
    * the other. What is selected, picked out and filtered in it stays too.
    */

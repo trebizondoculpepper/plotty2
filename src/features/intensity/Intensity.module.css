@@ -27,10 +27,22 @@
   min-width: 0;
 }
 
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.bar {
+  display: contents;
+}
+
 .layout {
   display: flex;
   gap: 4px;
-  margin: 0 0 12px;
+  margin: 0;
   padding: 0;
   border: 0;
 }
@@ -156,6 +168,8 @@ path.reach {
 
 .point {
   cursor: pointer;
+  /* With the focus it has arrows above and below, which are to be in sight too. */
+  scroll-margin: 16px;
   outline: none;
   box-shadow: none;
 }

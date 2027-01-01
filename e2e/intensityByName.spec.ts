@@ -52,11 +52,11 @@ test("the table reads every scene in story order, and tells zero from no tag", a
   await openTable(page);
   await expect(table(page).getByRole("columnheader")).toHaveText(["Scene", /Kindness/, /Envy/]);
   await expect(table(page).getByRole("rowheader")).toHaveText([
-    /1\. The ball\s*Arrival/,
-    /2\. The ball\s*Arrival/,
-    /3\. Rose\s*Storm/,
-    /Fog\s*Unplaced/,
-    /Mist\s*Unplaced/,
+    /1\. The ball\s*⋮\s*Arrival/,
+    /2\. The ball\s*⋮\s*Arrival/,
+    /3\. Rose\s*⋮\s*Storm/,
+    /Fog\s*⋮\s*Unplaced/,
+    /Mist\s*⋮\s*Unplaced/,
   ]);
   await expect(field(page, "Kindness", first)).toHaveValue("-3");
   await expect(field(page, "Kindness", second)).toHaveValue("0");

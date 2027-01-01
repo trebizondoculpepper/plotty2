@@ -37,6 +37,15 @@ The reward for her kindness can also be a theme of its own, which rises only tow
 
 It plays almost no role at all, until one point of foreshadowing and one point where it is finally fired. A line that stays at zero to the end is a [gun that never fires](story-model.md#a-gun-that-never-fires).
 
+## The row above the graph
+
+**Nothing stands above the graph but what is for the graph.** The view has no [chapter bar](page-frame.md#chapter-bar) and no row for the scene that was clicked last. Chapters are added in the other views. **Why:** a writer comes here to compare scenes, and needs the height for it.
+
+- **"Graph" and "Table"** switch between [two ways to see the same](#the-table). What is filtered, picked out and selected stays.
+- **"Filters"** opens the same kind of menu as in the [tag library](tags.md#the-list), with the [list of chapters](page-frame.md#chapter-bar) in it. It is the same choice as in the other views, and has the same keys. A chapter that is found with the search opens it, with the focus on that chapter.
+- **A chip** says which chapters show while that isn't all of them: "Chapters: The palace", or "Chapters: 2 of 5", whose name for a screen reader and hint have the titles. Clicking it shows all again, and gives the focus to "Filters". Several chapters have one chip, so that they don't push the graph down.
+- **"Scene actions"**, with the graph, opens the [menu of the selected points](#changing-points). Without any it is dimmed and says "Select a point first."
+
 ## Choosing what shows
 
 - **"Show"** at the top is a menu of the [types](story-model.md#types-of-tags) that are in use, with the number of tags in each. One type shows at a time. It opens on the first type in the list that has a tag linked to a scene, and never on [Utility](threads.md#the-list-of-tags), which the author can choose. When no other type is in use, it says "Choose a type".
@@ -96,6 +105,7 @@ Hovering a point shows a small arrow just above it, which points up, and one jus
 - A column for each tag that shows, with the intensity in a field and the role under it. A scene without the tag says "not tagged", so that it can be told from 0.
 - Typing a number sets the intensity. In a field that says "not tagged" it links the tag. `Escape` cancels. Anything outside the [range](story-model.md#the-range-of-an-intensity), also an emptied field, gives "From -5 to 5, in steps of 0.5." and changes nothing.
 - "×" takes the tag off the scene.
+- **"⋮" beside a title opens the menu of the scene,** as in every view. So do a right-click and a long press anywhere in the row but in a field, and the menu key or `Shift`+`F10`. The focus comes back to what opened it. While a [stamp](shared-windows.md#stamps) is picked, a click on a title stamps the scene.
 - "Overall" adds a column with the sums.
 
 ## Changing points
@@ -105,7 +115,7 @@ Hovering a point shows a small arrow just above it, which points up, and one jus
 - Click selects a point, and so does `Space`. `Cmd`+click, `Shift`+click or `Shift`+`Space` adds or removes one. A selected point has a ring. There is no range of scenes to select here. `Escape` or a click on empty space clears the selection.
 - Double-click opens the scene in the Scene Inspector.
 - `Delete` takes the tags of the selected points off their scenes. The scenes stay.
-- Right-click, or press and hold, opens a menu: "Scene Inspector" for a single point, "[Get Info](shared-windows.md#get-info)" about its scene, and "Untag" or "Untag N scenes", which needs a second click.
+- Right-click, or press and hold, opens a menu, and so does "Scene actions" above the graph. It has all that the [menu of a scene](shared-windows.md#scene-menu) has, such as "Scene Inspector", "Jotter", "Stamps", "Change colour" and "Get Info", for the scenes of the selected points. In place of "Delete" it has "Untag" or "Untag N scenes", which needs a second click.
 - On a dotted stretch, hovering a scene's column shows "+" on the line. Clicking it links the tag to that scene, with the intensity that was assumed. With a finger, a tap on the column shows it. With the keys, a tag is linked in the [table](#the-table).
 
 The first point has a message of the [guided tour](page-frame.md#guided-tours).
