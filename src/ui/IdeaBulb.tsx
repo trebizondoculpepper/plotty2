@@ -5,6 +5,7 @@ import type { Belonging } from "../model/story.ts";
 import { BulbShape } from "./BulbShape.tsx";
 import { IdeaLightsContext, linkedWords } from "./ideaLights.ts";
 import styles from "./IdeaBulb.module.css";
+import { Tip } from "./Tip.tsx";
 
 interface IdeaBulbProps {
   /** The scene or chapter. */
@@ -26,7 +27,6 @@ export function IdeaBulb({ link, name, isInOption = false }: IdeaBulbProps) {
   const words = linkedWords(ideas);
   const props = {
     "data-bulb": link.id,
-    title: words,
     className: styles.bulb,
     onClick: () => onOpen(link),
     // The first click did it already.
@@ -40,14 +40,16 @@ export function IdeaBulb({ link, name, isInOption = false }: IdeaBulbProps) {
   if (isInOption) {
     return (
       // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the menu has it for the keys
-      <span {...props} role="img" aria-label={words}>
+      <span {...props} title={words} role="img" aria-label={words}>
         {shape}
       </span>
     );
   }
   return (
-    <button {...props} type="button" aria-label={`Linked ideas of ${name} (${ideas})`}>
-      {shape}
-    </button>
+    <Tip>
+      <button {...props} type="button" aria-label={`Linked ideas of ${name} (${ideas})`}>
+        {shape}
+      </button>
+    </Tip>
   );
 }

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { openDialog } from "./openDialog.ts";
 import styles from "./Dialog.module.css";
+import { Tip } from "./Tip.tsx";
 
 interface DrawerProps {
   readonly label: string;
@@ -47,9 +48,11 @@ export function Drawer({ label, onClose, children }: DrawerProps) {
     >
       <header data-part="caption" className={styles.caption}>
         <h2>{label}</h2>
-        <button type="button" aria-label={`Close ${label}`} onClick={onClose}>
-          ×
-        </button>
+        <Tip>
+          <button type="button" aria-label={`Close ${label}`} onClick={onClose}>
+            ×
+          </button>
+        </Tip>
       </header>
       {children}
     </dialog>

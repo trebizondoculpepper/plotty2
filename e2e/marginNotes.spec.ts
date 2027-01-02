@@ -465,7 +465,8 @@ test.describe("on a phone", () => {
 
   test("a note opens at its number, and the page stays where it is", async ({ page }) => {
     await open(page, crowded());
-    await page.setViewportSize({ width: 320, height: 900 });
+    // The whole note fits below its number, also when its buttons take three rows in large letters.
+    await page.setViewportSize({ width: 320, height: 1000 });
     await closed(page, 1).tap();
     // Below the bars, whatever the size of the letters.
     const line = field(page, "Main text").getByText("Night line 78 goes on.");

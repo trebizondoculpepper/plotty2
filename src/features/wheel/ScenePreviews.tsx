@@ -20,6 +20,7 @@ import {
 } from "./previewPlaces.ts";
 import styles from "./ScenePreviews.module.css";
 import { previewId, type Previews } from "./usePreviews.ts";
+import { Tip } from "../../ui/Tip.tsx";
 
 /** Where a scene touches the edge of its wheel. */
 export interface Edge {
@@ -130,9 +131,11 @@ export function ScenePreviews(props: ScenePreviewsProps) {
             className={styles.card}
             onClick={() => close(id)}
           >
-            <button type="button" aria-label={`Close details of ${title}`}>
-              ×
-            </button>
+            <Tip>
+              <button type="button" aria-label={`Close details of ${title}`}>
+                ×
+              </button>
+            </Tip>
             <Details story={story} scene={scene} place={placeOf(scene)} />
           </section>
         );

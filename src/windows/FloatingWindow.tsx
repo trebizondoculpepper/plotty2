@@ -9,7 +9,6 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { Button } from "react-aria-components/Button";
 import { inspectorId } from "../frame/tabIds.ts";
 import type { Docked, Side } from "../state/inspectors.ts";
 import type { Place } from "../storage/device.ts";
@@ -21,7 +20,7 @@ import type { Paint } from "../ui/paint.ts";
 import { PartOfContext } from "../ui/partName.ts";
 import styles from "./FloatingWindow.module.css";
 import { InspectorOptions } from "./InspectorOptions.tsx";
-import { Tip } from "./Tip.tsx";
+import { Tip } from "../ui/Tip.tsx";
 import { WholeTitle } from "./WholeTitle.tsx";
 
 interface FloatingWindowProps {
@@ -329,21 +328,11 @@ export function FloatingWindow({
           <small title="More in this dock">and {dock.others} more</small>
         )}
         {inspector && <InspectorOptions place={inspector} {...{ own, title, strip }} />}
-        {inspector ? (
-          <Tip words="Close" strip={strip}>
-            <Button
-              aria-label={`Close ${own}`}
-              onPress={onClose}
-              render={(props) => <button {...props} aria-describedby={undefined} />}
-            >
-              ×
-            </Button>
-          </Tip>
-        ) : (
+        <Tip words="Close" strip={strip}>
           <button type="button" aria-label={`Close ${own}`} onClick={onClose}>
             ×
           </button>
-        )}
+        </Tip>
       </div>
       {/* It stays, so that opening it again shows what was there. */}
       <div data-part="content" className={styles.content} hidden={isCollapsed}>
@@ -357,13 +346,14 @@ export function FloatingWindow({
         </div>
       )}
       {!isCollapsed && !dock && (
-        <button
-          type="button"
-          className={styles.corner}
-          aria-label={`Size of ${own}`}
-          title="Drag this, or press the arrow keys, to change the size"
-          {...handle((right, down) => resize(width + right, height + down))}
-        />
+        <Tip more="Drag this, or press the arrow keys">
+          <button
+            type="button"
+            className={styles.corner}
+            aria-label={`Size of ${own}`}
+            {...handle((right, down) => resize(width + right, height + down))}
+          />
+        </Tip>
       )}
     </section>
   );

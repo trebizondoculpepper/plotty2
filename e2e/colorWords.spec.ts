@@ -43,20 +43,16 @@ test("the colour of a scene, a chapter and an idea is also there in words", asyn
   await expect(row("Snow")).toBeFocused();
   await expect(row("Snow")).toHaveAccessibleDescription("2 of 2 in Arrival");
   await expect(button(page, "2. Storm: go to this chapter")).toHaveAccessibleDescription(
-    "2. Storm. Coloured Teal",
+    "Coloured Teal",
   );
-  await expect(button(page, "Colour of Storm")).toHaveAccessibleDescription(
-    "Colour of Storm. Coloured Teal",
-  );
+  await expect(button(page, "Colour of Storm")).toHaveAccessibleDescription("Coloured Teal");
   await expectAccessible(page);
 
   await button(page, "Detail").press("Enter");
   await expect(page.getByRole("article", { name: "Ash" })).toHaveAccessibleDescription(
     "1 of 2 in Arrival. Coloured Red",
   );
-  await expect(button(page, "Colour of Ash")).toHaveAccessibleDescription(
-    "Colour of Ash. Coloured Red",
-  );
+  await expect(button(page, "Colour of Ash")).toHaveAccessibleDescription("Coloured Red");
   await button(page, "List").press("Enter");
   await expect(page.getByRole("option", { name: "Ash" })).toHaveAccessibleDescription(
     "1 of 2 in Arrival. Coloured Red",

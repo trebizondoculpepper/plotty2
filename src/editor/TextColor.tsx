@@ -32,7 +32,7 @@ function Words({
   return (
     <ColorPicker
       label={name}
-      title={name}
+      isSign
       name={() => `${name} of the selected words`}
       palette={() => ({
         ...(isHighlight ? HIGHLIGHT : TEXT),

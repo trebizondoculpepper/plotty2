@@ -9,6 +9,7 @@ import menu from "../ui/SceneMenu.module.css";
 import styles from "./ChapterBar.module.css";
 import { ChapterList } from "./ChapterList.tsx";
 import { ALL, chosenTitles } from "./chapterStops.ts";
+import { Tip } from "../ui/Tip.tsx";
 
 interface ChapterBarProps {
   readonly story: Story;
@@ -105,14 +106,16 @@ export function ChapterBar(props: ChapterBarProps) {
           }}
         />
       ) : (
-        <button
-          ref={add}
-          type="button"
-          aria-label={`Add ${division.a}`}
-          onClick={() => setIsAdding(true)}
-        >
-          +
-        </button>
+        <Tip>
+          <button
+            ref={add}
+            type="button"
+            aria-label={`Add ${division.a}`}
+            onClick={() => setIsAdding(true)}
+          >
+            +
+          </button>
+        </Tip>
       )}
       <ColorFilter
         things={division.many}

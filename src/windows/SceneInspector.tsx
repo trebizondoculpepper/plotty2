@@ -62,6 +62,7 @@ import { Notes } from "./Notes.tsx";
 import { ScenePicture } from "./ScenePicture.tsx";
 import { usePartName } from "../ui/partName.ts";
 import { divisionOf } from "../model/storyKind.ts";
+import { Tip } from "../ui/Tip.tsx";
 
 interface NoteProps {
   readonly note: NoteChoice | null;
@@ -252,18 +253,22 @@ function SceneFields(props: SceneFieldsProps) {
         </label>
         {placedIn(story)(scene) &&
           (["earlier", "later"] as const).map((direction) => (
-            <button
-              key={direction}
-              type="button"
-              aria-label={`Move one place ${direction}`}
-              title={`Move one place ${direction}`}
-              aria-disabled={stepScenes(story, [id], direction) === story}
-              onClick={() =>
-                move((now) => ({ ok: true, story: stepScenes(now, [id], direction), thing: null }))
-              }
-            >
-              <span aria-hidden="true">{direction === "earlier" ? "↑" : "↓"}</span>
-            </button>
+            <Tip key={direction}>
+              <button
+                type="button"
+                aria-label={`Move one place ${direction}`}
+                aria-disabled={stepScenes(story, [id], direction) === story}
+                onClick={() =>
+                  move((now) => ({
+                    ok: true,
+                    story: stepScenes(now, [id], direction),
+                    thing: null,
+                  }))
+                }
+              >
+                <span aria-hidden="true">{direction === "earlier" ? "↑" : "↓"}</span>
+              </button>
+            </Tip>
           ))}
         <ConfirmButton
           label="Delete"

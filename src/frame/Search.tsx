@@ -28,6 +28,7 @@ import { count } from "../ui/words.ts";
 import { findCommands, type Command, type FoundCommand } from "./commands.ts";
 import styles from "./Search.module.css";
 import { canHaveFocus } from "../ui/canHaveFocus.ts";
+import { Tip } from "../ui/Tip.tsx";
 
 /** What the app can do stands after what the story has. */
 const KINDS = [...SEARCH_KINDS, "commands"] as const;
@@ -311,17 +312,19 @@ function Panel(props: PanelProps) {
             onKeyDown={onKeyDown}
           />
           {isOpen && words !== "" && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => {
-                setActive(-1);
-                onWords("");
-                field.current?.focus();
-              }}
-            >
-              ×
-            </button>
+            <Tip>
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => {
+                  setActive(-1);
+                  onWords("");
+                  field.current?.focus();
+                }}
+              >
+                ×
+              </button>
+            </Tip>
           )}
         </div>
         {isOpen && (

@@ -12,6 +12,8 @@ import { usePartName } from "../ui/partName.ts";
 import { distinctTitles, scenePlaces } from "../ui/sceneMoves.ts";
 import type { ViewProps } from "../view.ts";
 import styles from "./TagInspector.module.css";
+import { Tip } from "../ui/Tip.tsx";
+import { TouchWord } from "../ui/TouchWord.tsx";
 
 interface TagLinksProps extends Pick<
   ViewProps,
@@ -59,17 +61,19 @@ export function TagLinks(props: TagLinksProps) {
                 >
                   {name} — {title}
                 </button>
-                <button
-                  type="button"
-                  aria-label={`Untag ${own}`}
-                  onClick={() => {
-                    if (!focusBeside(list.current, at)) reading.current?.focus();
-                    attempt(story, change, (now) => unlinkTag(now, scene.id, tag.id));
-                    onSay(`${tag.name} taken off ${own}.`);
-                  }}
-                >
-                  ×
-                </button>
+                <Tip>
+                  <button
+                    type="button"
+                    aria-label={`Untag ${own}`}
+                    onClick={() => {
+                      if (!focusBeside(list.current, at)) reading.current?.focus();
+                      attempt(story, change, (now) => unlinkTag(now, scene.id, tag.id));
+                      onSay(`${tag.name} taken off ${own}.`);
+                    }}
+                  >
+                    ×<TouchWord>Untag</TouchWord>
+                  </button>
+                </Tip>
               </div>
               <span className={styles.quiet}>
                 {place

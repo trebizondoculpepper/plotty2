@@ -6,6 +6,7 @@ import { useTopDialog } from "../ui/openDialog.ts";
 import styles from "./Messages.module.css";
 import { Mistakes } from "./Mistakes.tsx";
 import { TechnicalDetails } from "./TechnicalDetails.tsx";
+import { Tip } from "../ui/Tip.tsx";
 
 /** How long a notice stays, in milliseconds. */
 const STAY = 8000;
@@ -209,9 +210,11 @@ function Message(props: MessageProps) {
             OK
           </button>
         ) : (
-          <button type="button" aria-label={`Close message${which}`} onClick={onClose}>
-            ×
-          </button>
+          <Tip>
+            <button type="button" aria-label={`Close message${which}`} onClick={onClose}>
+              ×
+            </button>
+          </Tip>
         )}
       </div>
       {technical !== undefined && (

@@ -11,12 +11,16 @@ import type { Color } from "../model/story.ts";
 import styles from "./ColorPicker.module.css";
 import { Palette, type PaletteProps } from "./Palette.tsx";
 import menu from "./SceneMenu.module.css";
+import { Tip } from "./Tip.tsx";
 
 /** How a button that opens the colours looks, and what it is called. */
 export interface PickerButton {
   /** Left out where the words in it are enough. */
   readonly label?: string;
-  readonly title?: string;
+  /** It has only a sign, so that it needs a tip. */
+  readonly isSign?: boolean;
+  /** See `Tip`. */
+  readonly more?: string | undefined;
   readonly className?: string;
   readonly children: ReactNode;
 }
@@ -38,7 +42,16 @@ const stop = (event: SyntheticEvent) => event.stopPropagation();
 
 /** A button with the colours beside it. Choosing one colours at once, and closes them. */
 export function ColorPicker(props: ColorPickerProps) {
-  const { label, title, className, children, onPress, whileOpen, focusAfterPointer } = props;
+  const {
+    label,
+    isSign = false,
+    more,
+    className,
+    children,
+    onPress,
+    whileOpen,
+    focusAfterPointer,
+  } = props;
   const button = useRef<HTMLButtonElement>(null);
   const [opened, setOpened] = useState<{
     readonly withKeys: boolean;
@@ -47,25 +60,27 @@ export function ColorPicker(props: ColorPickerProps) {
   } | null>(null);
   /** The focus comes back a moment after closing, and what hides without it has to wait. */
   const [isReturning, setIsReturning] = useState(false);
+  const opener = (
+    <button
+      ref={button}
+      type="button"
+      aria-label={label}
+      aria-haspopup="dialog"
+      aria-expanded={opened !== null}
+      data-picking={opened !== null || isReturning}
+      className={className}
+      onClick={({ currentTarget, detail }) => {
+        if (onPress && !onPress()) return;
+        const dialog = currentTarget.closest("dialog") ?? undefined;
+        setOpened({ withKeys: detail === 0, dialog });
+      }}
+    >
+      {children}
+    </button>
+  );
   return (
     <>
-      <button
-        ref={button}
-        type="button"
-        aria-label={label}
-        title={title}
-        aria-haspopup="dialog"
-        aria-expanded={opened !== null}
-        data-picking={opened !== null || isReturning}
-        className={className}
-        onClick={({ currentTarget, detail }) => {
-          if (onPress && !onPress()) return;
-          const dialog = currentTarget.closest("dialog") ?? undefined;
-          setOpened({ withKeys: detail === 0, dialog });
-        }}
-      >
-        {children}
-      </button>
+      {isSign ? <Tip more={more}>{opener}</Tip> : opener}
       {opened && whileOpen}
       {opened && (
         <Picker

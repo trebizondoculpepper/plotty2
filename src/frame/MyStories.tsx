@@ -13,6 +13,8 @@ import { NameStory } from "./NameStory.tsx";
 import { Trash } from "./Trash.tsx";
 import type { TrashActions } from "./useTrash.ts";
 import { Versions, type Restoring } from "./Versions.tsx";
+import { Tip } from "../ui/Tip.tsx";
+import { TouchWord } from "../ui/TouchWord.tsx";
 
 interface MyStoriesProps {
   readonly autosave: Autosave;
@@ -265,17 +267,18 @@ function BookOnShelf(props: BookOnShelfProps) {
             )}
           </span>
         </p>
-        <button
-          ref={more}
-          type="button"
-          aria-label={`More for ${words.name}`}
-          title={`More for ${words.title}`}
-          aria-expanded={isMenuOpen}
-          className={styles.more}
-          onClick={() => onMenu(!isMenuOpen)}
-        >
-          ⋮
-        </button>
+        <Tip>
+          <button
+            ref={more}
+            type="button"
+            aria-label={`More for ${words.name}`}
+            aria-expanded={isMenuOpen}
+            className={styles.more}
+            onClick={() => onMenu(!isMenuOpen)}
+          >
+            ⋮<TouchWord>More</TouchWord>
+          </button>
+        </Tip>
       </div>
       {isMenuOpen && (
         <div className={styles.menu}>

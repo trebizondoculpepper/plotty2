@@ -50,8 +50,8 @@ It is a recommendation until the [tickets](#what-follows) are done. Nothing in t
 - **Focus, hover and pressed:** the skin's own, on the button. The icon doesn't change.
 - **Forced colours:** nothing to do, since `currentColor` follows the system.
 - **Its name** is on the button, with what it is about: "Untag Brutus", not "Untag". The icon has `aria-hidden="true"`.
-- **Its words can be seen** with the pointer and with the focus from the keyboard, by `src/windows/Tip.tsx`. A `title` isn't enough, since the keyboard never shows it.
-- **By touch** neither comes. So a sign that is hard to guess has its words beside it. What else is needed is asked in #970.
+- **Its words can be seen** with the pointer and with the focus from the keyboard, by `src/ui/Tip.tsx`. A `title` isn't enough, since the keyboard never shows it. The rules are in [What a sign does](spec/common-rules.md#what-a-sign-does).
+- **By touch** neither comes. So a sign that is hard to guess has its word beside it, by `src/ui/TouchWord.tsx`.
 - **One component in `src/ui` does all of this.** An icon is never written as a letter or drawn in place. Each icon is imported by its name, so that only those that are used reach the page.
 
 ### What stays as it is
@@ -148,7 +148,7 @@ There was no icon component and no icon package. Pull request 934 for #933 propo
 In this order, those that shut somebody out first.
 
 1. #969: the menu and the bulb of a chapter in Amiga Workbench.
-2. #970: each button with only a sign says what it does, also for the keyboard and touch.
+2. #970, done: each button with only a sign says what it does, also for the keyboard and touch.
 3. #971: one shared button with an icon, for windows, panels and messages. #933 may bring the package.
 4. #972: delete, unlink and close look different.
 5. #973: lists, menus and the text editor.

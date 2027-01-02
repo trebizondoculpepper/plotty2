@@ -10,7 +10,8 @@ import { useSaid } from "../ui/useSaid.ts";
 import type { InspectorPlace } from "./FloatingWindow.tsx";
 import styles from "./InspectorOptions.module.css";
 import { MenuFocus } from "../ui/MenuFocus.tsx";
-import { Tip } from "./Tip.tsx";
+import { Tip } from "../ui/Tip.tsx";
+import { TouchWord } from "../ui/TouchWord.tsx";
 
 interface InspectorOptionsProps {
   readonly place: InspectorPlace;
@@ -124,6 +125,8 @@ export function InspectorOptions({ place, own, title, strip }: InspectorOptionsP
             render={(props) => <button {...props} aria-describedby={undefined} />}
           >
             <span aria-hidden="true">⋮</span>
+            {/* A strip has no room for it. */}
+            {strip === null && <TouchWord>Options</TouchWord>}
           </Button>
         </Tip>
         <Popover placement="bottom end" className={`${menu.popover} ${styles.popover}`}>

@@ -1,5 +1,6 @@
-import { useId, type Ref } from "react";
+import type { Ref } from "react";
 import styles from "./ViewOptionsButton.module.css";
+import { Tip } from "./Tip.tsx";
 
 const TEETH = 8;
 const MIDDLE = 12;
@@ -31,17 +32,14 @@ interface ViewOptionsButtonProps {
 
 /** The gear at the top right of a view that opens how the view is shown. Every view uses this one. */
 export function ViewOptionsButton({ now, isOpen, onOpen, ref }: ViewOptionsButtonProps) {
-  const id = useId();
   return (
-    <>
+    <Tip more={now}>
       <button
         ref={ref}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label="View options"
-        aria-describedby={id}
-        title={`View options. ${now}`}
         className={styles.button}
         onClick={({ currentTarget }) => {
           // Safari doesn't focus a button that is clicked, and the drawer gives the focus back.
@@ -54,9 +52,6 @@ export function ViewOptionsButton({ now, isOpen, onOpen, ref }: ViewOptionsButto
           <circle cx={MIDDLE} cy={MIDDLE} r="3" />
         </svg>
       </button>
-      <span id={id} hidden>
-        {now}
-      </span>
-    </>
+    </Tip>
   );
 }

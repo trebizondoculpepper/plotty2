@@ -5,6 +5,8 @@ import { NAMED_TEXT_COLORS } from "../theme/palettes.ts";
 import { useHint } from "../ui/useHint.ts";
 import styles from "./RichTextEditor.module.css";
 import { HighlightColor, TextColor } from "./TextColor.tsx";
+import { Tip } from "../ui/Tip.tsx";
+import { TouchWord } from "../ui/TouchWord.tsx";
 
 const QUICK_COLORS = NAMED_TEXT_COLORS.filter(({ name }) =>
   ["Default", "Red", "Green", "Blue", "Purple", "Grey"].includes(name),
@@ -86,24 +88,32 @@ export function Tools({
       </Tool>
       {pickers.includes("text") && <TextColor editor={editor} onHint={showHint} />}
       {pickers.includes("highlight") && <HighlightColor editor={editor} onHint={showHint} />}
-      <button type="button" aria-label="Quick colours" aria-expanded={colors} onClick={turnColors}>
-        <span aria-hidden="true">{colors ? "◂" : "▸"}</span>
-      </button>
+      <Tip>
+        <button
+          type="button"
+          aria-label="Quick colours"
+          aria-expanded={colors}
+          onClick={turnColors}
+        >
+          <span aria-hidden="true">{colors ? "◂" : "▸"}</span>
+          <TouchWord>Quick colours</TouchWord>
+        </button>
+      </Tip>
       {colors &&
         QUICK_COLORS.map(({ name, color }) => (
-          <button
-            key={name}
-            type="button"
-            aria-label={`${name} text`}
-            aria-pressed={name === "Default" ? now.color === "" : now.color === color}
-            title={name}
-            onClick={() => {
-              if (name === "Default") run().unsetColor().run();
-              else run().setColor(color).run();
-            }}
-          >
-            <span className={styles.color} style={{ background: color }} />
-          </button>
+          <Tip key={name}>
+            <button
+              type="button"
+              aria-label={`${name} text`}
+              aria-pressed={name === "Default" ? now.color === "" : now.color === color}
+              onClick={() => {
+                if (name === "Default") run().unsetColor().run();
+                else run().setColor(color).run();
+              }}
+            >
+              <span className={styles.color} style={{ background: color }} />
+            </button>
+          </Tip>
         ))}
       <button
         type="button"
@@ -154,8 +164,10 @@ interface ToolProps {
 
 function Tool({ name, on, onUse, children }: ToolProps) {
   return (
-    <button type="button" aria-label={name} title={name} aria-pressed={on} onClick={onUse}>
-      <span aria-hidden="true">{children}</span>
-    </button>
+    <Tip>
+      <button type="button" aria-label={name} aria-pressed={on} onClick={onUse}>
+        <span aria-hidden="true">{children}</span>
+      </button>
+    </Tip>
   );
 }

@@ -1,11 +1,12 @@
 .tip {
   box-sizing: border-box;
-  max-width: calc(100vw - 8px);
+  max-width: min(480px, calc(100vw - 8px));
   border: 1px solid var(--text-quiet);
   border-radius: 4px;
   padding: 4px 8px;
   background: var(--surface);
   color: var(--text);
   font-size: 14px;
+  overflow-wrap: anywhere;
   box-shadow: 0 2px 8px var(--window-shadow);
 }

@@ -10,6 +10,8 @@ import { useSaid } from "./useSaid.ts";
 import type { ViewProps } from "../view.ts";
 import { usePartName } from "./partName.ts";
 import styles from "./SceneTags.module.css";
+import { Tip } from "./Tip.tsx";
+import { TouchWord } from "./TouchWord.tsx";
 
 interface SceneTagsProps extends Pick<ViewProps, "story" | "change"> {
   readonly scene: Scene;
@@ -49,17 +51,19 @@ export function SceneTags({ story, change, scene, label = "Tags" }: SceneTagsPro
                   link={link}
                   where={tag.name}
                 />
-                <button
-                  type="button"
-                  aria-label={`Untag ${tag.name}`}
-                  onClick={() => {
-                    attempt(story, change, (now) => unlinkTag(now, scene.id, tag.id));
-                    setSaid(`${tag.name} taken off.`);
-                    field.current?.focus();
-                  }}
-                >
-                  ×
-                </button>
+                <Tip>
+                  <button
+                    type="button"
+                    aria-label={`Untag ${tag.name}`}
+                    onClick={() => {
+                      attempt(story, change, (now) => unlinkTag(now, scene.id, tag.id));
+                      setSaid(`${tag.name} taken off.`);
+                      field.current?.focus();
+                    }}
+                  >
+                    ×<TouchWord>Untag</TouchWord>
+                  </button>
+                </Tip>
               </li>
             );
           })}

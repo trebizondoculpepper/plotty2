@@ -158,7 +158,7 @@ test("the picker names the colour, and the keys go through it", async ({ page })
   await page.keyboard.press("Enter");
   await expect(open).toHaveCount(0);
   await expect(dot).toBeFocused();
-  await expect(dot).toHaveAccessibleDescription("Colour of the scene clicked last. Coloured Teal");
+  await expect(dot).toHaveAccessibleDescription("Coloured Teal");
   await dot.press("Enter");
   await expect(button(open, "Teal")).toBeFocused();
   await expect(button(open, "Teal")).toHaveAttribute("aria-pressed", "true");

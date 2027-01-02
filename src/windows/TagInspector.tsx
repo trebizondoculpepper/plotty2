@@ -29,6 +29,8 @@ import { standOf } from "./inspectorPlaces.ts";
 import { MergeTags } from "./MergeTags.tsx";
 import styles from "./TagInspector.module.css";
 import { TagLinks } from "./TagLinks.tsx";
+import { Tip } from "../ui/Tip.tsx";
+import { TouchWord } from "../ui/TouchWord.tsx";
 
 interface TagInspectorProps extends Pick<
   ViewProps,
@@ -254,19 +256,21 @@ function OtherNames({ story, tag, onEdit, onSay }: OtherNamesProps) {
                 <span tabIndex={-1} data-other-name={name}>
                   {name}
                 </span>
-                <button
-                  type="button"
-                  aria-label={`Remove the name ${name}`}
-                  onClick={() => {
-                    if (!focusBeside(names.current, at)) {
-                      newName.current?.querySelector("input")?.focus();
-                    }
-                    onEdit({ otherNames: tag.otherNames.filter((other) => other !== name) });
-                    onSay(`The name ${name} removed.`);
-                  }}
-                >
-                  ×
-                </button>
+                <Tip>
+                  <button
+                    type="button"
+                    aria-label={`Remove the name ${name}`}
+                    onClick={() => {
+                      if (!focusBeside(names.current, at)) {
+                        newName.current?.querySelector("input")?.focus();
+                      }
+                      onEdit({ otherNames: tag.otherNames.filter((other) => other !== name) });
+                      onSay(`The name ${name} removed.`);
+                    }}
+                  >
+                    ×<TouchWord>Remove</TouchWord>
+                  </button>
+                </Tip>
               </div>
               {others.length > 0 && (
                 <span className={styles.quiet}>

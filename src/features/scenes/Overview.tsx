@@ -36,6 +36,7 @@ import { ChapterColumn, Group, UnplacedColumn } from "./Column.tsx";
 import styles from "./Overview.module.css";
 import { divisionOf } from "../../model/storyKind.ts";
 import { useSaid } from "../../ui/useSaid.ts";
+import { Tip } from "../../ui/Tip.tsx";
 
 /** How far an arrow key scrolls the board, in pixels. */
 const STEP = 60;
@@ -265,16 +266,16 @@ export function Overview(props: ViewProps) {
                 const number = story.chapters.indexOf(chapter) + 1;
                 const name = `${number}. ${chapterTitle(chapter, story)}`;
                 return (
-                  <button
-                    key={chapter.id}
-                    {...ownPaint(chapter.color)}
-                    type="button"
-                    aria-label={`${name}: go to this ${division.one}`}
-                    title={[name, colorWords(chapter.color)].filter(Boolean).join(". ")}
-                    onClick={() => jumpTo(chapter.id, true)}
-                  >
-                    {number}
-                  </button>
+                  <Tip key={chapter.id} more={colorWords(chapter.color) || undefined}>
+                    <button
+                      {...ownPaint(chapter.color)}
+                      type="button"
+                      aria-label={`${name}: go to this ${division.one}`}
+                      onClick={() => jumpTo(chapter.id, true)}
+                    >
+                      {number}
+                    </button>
+                  </Tip>
                 );
               })}
             </div>

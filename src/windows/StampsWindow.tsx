@@ -11,6 +11,7 @@ import { FloatingWindow, type InspectorPlace } from "./FloatingWindow.tsx";
 import styles from "./StampsWindow.module.css";
 import { standOf } from "./inspectorPlaces.ts";
 import { pickedName, type Stamping } from "./useStamping.ts";
+import { Tip } from "../ui/Tip.tsx";
 
 interface StampsWindowProps extends Pick<ViewProps, "story" | "change"> {
   readonly stamping: Stamping;
@@ -55,24 +56,24 @@ export function StampsWindow(props: StampsWindowProps) {
         </p>
         <fieldset aria-label="Stamps to pick" aria-describedby={hintId} className={styles.kinds}>
           {stamps.map((tag, i) => (
-            <button
-              key={tag.id}
-              {...stampLook(tag)}
-              type="button"
-              data-first={i === 0 ? true : undefined}
-              aria-label={tag.name}
-              title={tag.name}
-              aria-pressed={isForAll ? allHaveStamp(scenes, tag, words) : tag.id === picked}
-              className={look.stamp}
-              onClick={() => {
-                if (isForAll) stamping.stampAll(tag.id, selected);
-                else pick(tag.id === picked ? null : tag.id);
-              }}
-            >
-              <span aria-hidden="true">{stampSign(tag)}</span>
-              {/* Stamps of the author's own often have the same sign. */}
-              {tag.stamp === undefined && <small>{tag.name}</small>}
-            </button>
+            <Tip key={tag.id}>
+              <button
+                {...stampLook(tag)}
+                type="button"
+                data-first={i === 0 ? true : undefined}
+                aria-label={tag.name}
+                aria-pressed={isForAll ? allHaveStamp(scenes, tag, words) : tag.id === picked}
+                className={look.stamp}
+                onClick={() => {
+                  if (isForAll) stamping.stampAll(tag.id, selected);
+                  else pick(tag.id === picked ? null : tag.id);
+                }}
+              >
+                <span aria-hidden="true">{stampSign(tag)}</span>
+                {/* Stamps of the author's own often have the same sign. */}
+                {tag.stamp === undefined && <small>{tag.name}</small>}
+              </button>
+            </Tip>
           ))}
         </fieldset>
         <p id={hintId}>

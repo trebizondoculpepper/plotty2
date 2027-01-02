@@ -14,6 +14,8 @@ import { INTENSITY_HINT, typedIntensity } from "../../ui/typedIntensity.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./IntensityTable.module.css";
 import { useSaid } from "../../ui/useSaid.ts";
+import { Tip } from "../../ui/Tip.tsx";
+import { TouchWord } from "../../ui/TouchWord.tsx";
 
 interface IntensityTableProps extends Pick<ViewProps, "story" | "change" | "current" | "onOpen"> {
   readonly graph: IntensityGraph;
@@ -92,14 +94,16 @@ export function IntensityTable(props: IntensityTableProps) {
                       {number !== null && `${number}. `}
                       {sceneTitle(scene)}
                     </button>
-                    <button
-                      type="button"
-                      aria-haspopup="menu"
-                      aria-label={`Scene actions for ${name}`}
-                      onClick={({ currentTarget }) => openMenu(scene.id, currentTarget)}
-                    >
-                      ⋮
-                    </button>
+                    <Tip>
+                      <button
+                        type="button"
+                        aria-haspopup="menu"
+                        aria-label={`Scene actions for ${name}`}
+                        onClick={({ currentTarget }) => openMenu(scene.id, currentTarget)}
+                      >
+                        ⋮<TouchWord>Actions</TouchWord>
+                      </button>
+                    </Tip>
                   </div>
                   <small>
                     {chapterPlace(story, scene.chapter)}
@@ -121,17 +125,19 @@ export function IntensityTable(props: IntensityTableProps) {
                           onSave={(text) => set(scene, tag, text)}
                         />
                         {link && (
-                          <button
-                            type="button"
-                            aria-label={`Untag ${name}, ${tag.name}`}
-                            onClick={({ currentTarget }) => {
-                              currentTarget.closest("td")?.querySelector("input")?.focus();
-                              attempt(story, change, (now) => unlinkTag(now, scene.id, tag.id));
-                              setSaid(`${tag.name} taken off ${name}.`);
-                            }}
-                          >
-                            ×
-                          </button>
+                          <Tip>
+                            <button
+                              type="button"
+                              aria-label={`Untag ${name}, ${tag.name}`}
+                              onClick={({ currentTarget }) => {
+                                currentTarget.closest("td")?.querySelector("input")?.focus();
+                                attempt(story, change, (now) => unlinkTag(now, scene.id, tag.id));
+                                setSaid(`${tag.name} taken off ${name}.`);
+                              }}
+                            >
+                              ×<TouchWord>Untag</TouchWord>
+                            </button>
+                          </Tip>
                         )}
                       </div>
                       {link && link.role !== "" && <small>{link.role}</small>}

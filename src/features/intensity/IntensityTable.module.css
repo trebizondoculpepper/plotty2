@@ -74,3 +74,11 @@
     max-width: 150px;
   }
 }
+
+/* By touch the signs have words beside them, for which a narrow column has no room in the same line. */
+@media (pointer: coarse) {
+  .scene,
+  .cell {
+    flex-direction: column;
+  }
+}

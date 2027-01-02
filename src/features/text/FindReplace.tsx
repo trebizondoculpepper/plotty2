@@ -22,6 +22,7 @@ import type { ViewProps } from "../../view.ts";
 import styles from "./FindReplace.module.css";
 import { keyOfMatch, type Finding, type Where } from "./useFinding.ts";
 import { scrollToWords, selectWords, useMarkedWords } from "./wordsInText.ts";
+import { Tip } from "../../ui/Tip.tsx";
 
 interface FindReplaceProps extends Pick<
   ViewProps,
@@ -227,9 +228,11 @@ export function FindReplace(props: FindReplaceProps) {
       >
         <header>
           <h2>Find and Replace</h2>
-          <button type="button" aria-label="Close Find and Replace" onClick={onClose}>
-            ×
-          </button>
+          <Tip>
+            <button type="button" aria-label="Close Find and Replace" onClick={onClose}>
+              ×
+            </button>
+          </Tip>
         </header>
         <form
           className={styles.top}

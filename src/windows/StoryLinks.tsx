@@ -8,6 +8,8 @@ import { focusBeside } from "../ui/focusBeside.ts";
 import { usePartName } from "../ui/partName.ts";
 import type { ViewProps } from "../view.ts";
 import styles from "./IdeaInspector.module.css";
+import { Tip } from "../ui/Tip.tsx";
+import { TouchWord } from "../ui/TouchWord.tsx";
 
 interface StoryLinksProps extends Pick<ViewProps, "onOpen" | "onOpenTag"> {
   readonly story: Story;
@@ -49,22 +51,23 @@ export function StoryLinks({ story, idea, onOpen, onOpenTag, onTag, onUnlink }: 
                 >
                   {kind === "scene" ? "Scene" : "Tag"}: {name}
                 </button>
-                <button
-                  type="button"
-                  aria-label={
-                    kind === "scene" ? `Unlink the scene ${name}` : `Remove the tag ${name}`
-                  }
-                  title={kind === "scene" ? "Unlink" : "Remove"}
-                  onClick={({ currentTarget }) => {
-                    const section = currentTarget.closest("section");
-                    if (!focusBeside(currentTarget.closest("ul"), at)) {
-                      section?.querySelector("select")?.focus();
+                <Tip>
+                  <button
+                    type="button"
+                    aria-label={
+                      kind === "scene" ? `Unlink the scene ${name}` : `Remove the tag ${name}`
                     }
-                    onUnlink(link, kind === "scene" ? `the scene ${name}` : `the tag ${name}`);
-                  }}
-                >
-                  ×
-                </button>
+                    onClick={({ currentTarget }) => {
+                      const section = currentTarget.closest("section");
+                      if (!focusBeside(currentTarget.closest("ul"), at)) {
+                        section?.querySelector("select")?.focus();
+                      }
+                      onUnlink(link, kind === "scene" ? `the scene ${name}` : `the tag ${name}`);
+                    }}
+                  >
+                    ×<TouchWord>{kind === "scene" ? "Unlink" : "Remove"}</TouchWord>
+                  </button>
+                </Tip>
               </li>
             );
           })}

@@ -43,6 +43,7 @@ import styles from "./DetailedCard.module.css";
 import look from "./SceneCard.module.css";
 import { TitleField } from "./TitleField.tsx";
 import { divisionOf } from "../../model/storyKind.ts";
+import { Tip } from "../../ui/Tip.tsx";
 
 interface DetailedCardProps extends Pick<ViewProps, "story" | "change" | "onOpen"> {
   readonly scene: Scene;
@@ -85,20 +86,21 @@ export function DetailedCard(props: DetailedCardProps) {
   }, [story]);
 
   const step = (direction: "up" | "down", spot: SceneSpot | null) => (
-    <button
-      type="button"
-      data-step={direction}
-      aria-label={`Move ${name} ${direction}`}
-      title={`Move ${direction}`}
-      aria-disabled={spot === null}
-      onClick={() => {
-        if (!spot) return;
-        stepped.current = direction;
-        actions.move([id], (now) => moveScenes(now, [id], spot));
-      }}
-    >
-      <span aria-hidden="true">{direction === "up" ? "↑" : "↓"}</span>
-    </button>
+    <Tip>
+      <button
+        type="button"
+        data-step={direction}
+        aria-label={`Move ${name} ${direction}`}
+        aria-disabled={spot === null}
+        onClick={() => {
+          if (!spot) return;
+          stepped.current = direction;
+          actions.move([id], (now) => moveScenes(now, [id], spot));
+        }}
+      >
+        <span aria-hidden="true">{direction === "up" ? "↑" : "↓"}</span>
+      </button>
+    </Tip>
   );
 
   return (

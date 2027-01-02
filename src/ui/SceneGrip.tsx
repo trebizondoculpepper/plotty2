@@ -1,5 +1,6 @@
 import { GRIP } from "./dragging.ts";
 import styles from "./SceneMoves.module.css";
+import { Tip } from "./Tip.tsx";
 
 interface SceneGripProps {
   /** Without it, the whole scene can be dragged with a mouse. */
@@ -14,16 +15,17 @@ interface MoveButtonProps {
 /** A grip that also opens the choice of a place, for a list where that has no other button. */
 export function MoveButton({ title, onMove }: MoveButtonProps) {
   return (
-    <button
-      {...GRIP}
-      type="button"
-      aria-label={`Move ${title} to…`}
-      title="Drag to move, or click to choose a place"
-      className={`${styles.grip} ${styles.button}`}
-      onClick={onMove}
-    >
-      ⠿
-    </button>
+    <Tip more="You can also drag it">
+      <button
+        {...GRIP}
+        type="button"
+        aria-label={`Move ${title} to…`}
+        className={`${styles.grip} ${styles.button}`}
+        onClick={onMove}
+      >
+        ⠿
+      </button>
+    </Tip>
   );
 }
 

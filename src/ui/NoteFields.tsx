@@ -11,6 +11,8 @@ import { PartColor } from "./PartColor.tsx";
 import { Said } from "./Said.tsx";
 import { useSaid } from "./useSaid.ts";
 import { WebLinks } from "./WebLinks.tsx";
+import { Tip } from "./Tip.tsx";
+import { TouchWord } from "./TouchWord.tsx";
 
 export interface NoteActions {
   readonly onOpenInIdeas: (id: string) => void;
@@ -130,17 +132,18 @@ export function NoteFields({ story, change, note, isAlone = false, ...actions }:
         >
           Resolve
         </button>
-        <button
-          type="button"
-          aria-label={`Delete the note on ${passage}`}
-          title="Delete this note"
-          onClick={() => {
-            attempt(story, change, (now) => deleteIdea(now, id));
-            actions.onGone("Note deleted. Undo brings it back.");
-          }}
-        >
-          ×
-        </button>
+        <Tip>
+          <button
+            type="button"
+            aria-label={`Delete the note on ${passage}`}
+            onClick={() => {
+              attempt(story, change, (now) => deleteIdea(now, id));
+              actions.onGone("Note deleted. Undo brings it back.");
+            }}
+          >
+            ×<TouchWord>Delete</TouchWord>
+          </button>
+        </Tip>
       </div>
     </>
   );

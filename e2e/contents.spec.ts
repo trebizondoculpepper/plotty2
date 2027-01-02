@@ -190,7 +190,7 @@ test.describe("on a phone", () => {
     await open(page);
     await expectAccessible(page);
     const [from, to] = [
-      await row(page, "Rose").getByTitle("Drag to move").boundingBox(),
+      await row(page, "Rose").getByRole("button", { name: "Move Rose to…" }).boundingBox(),
       await row(page, "Ash").boundingBox(),
     ];
     if (!from || !to) throw new Error("Not on the page");

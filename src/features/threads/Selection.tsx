@@ -12,6 +12,7 @@ import { useAfterClosing } from "../../ui/useAfterClosing.ts";
 import { useSwitch } from "../../state/useSwitch.ts";
 import { count } from "../../ui/words.ts";
 import styles from "./Selection.module.css";
+import { Tip } from "../../ui/Tip.tsx";
 
 interface SelectionProps {
   readonly story: Story;
@@ -103,9 +104,11 @@ export function Selection(props: SelectionProps) {
         >
           <div data-part="caption" className={styles.caption}>
             <h3>Selected</h3>
-            <button type="button" aria-label="Close Selected" onClick={close}>
-              ×
-            </button>
+            <Tip>
+              <button type="button" aria-label="Close Selected" onClick={close}>
+                ×
+              </button>
+            </Tip>
           </div>
           <div data-part="content" className={styles.content}>
             {scenes.length > 0 && (

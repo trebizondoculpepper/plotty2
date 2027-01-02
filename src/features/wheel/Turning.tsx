@@ -9,6 +9,7 @@ import { drawn, into, middle, onCircle, type Arc } from "./geometry.ts";
 import type { Turns } from "../../storage/screens.ts";
 import { useIdle } from "./useIdle.ts";
 import styles from "./Wheel.module.css";
+import { Tip } from "../../ui/Tip.tsx";
 
 interface TurningProps extends Pick<ViewProps, "story" | "chosenChapters" | "current"> {
   readonly size: SceneSize;
@@ -112,15 +113,16 @@ export function Turning(props: TurningProps) {
         >
           Scene to the top
         </button>
-        <button
-          type="button"
-          aria-label="Hide rotation controls"
-          title="Hide rotation controls"
-          className={styles.hide}
-          onClick={({ detail }) => props.onHide(detail > 0)}
-        >
-          <span aria-hidden="true">×</span>
-        </button>
+        <Tip>
+          <button
+            type="button"
+            aria-label="Hide rotation controls"
+            className={styles.hide}
+            onClick={({ detail }) => props.onHide(detail > 0)}
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </Tip>
         <output className={styles.said}>{atTop && `${atTop.title} is at the top.`}</output>
       </fieldset>
     </div>

@@ -3,6 +3,7 @@ import type { Color } from "../model/story.ts";
 import { textOn } from "../theme/colors.ts";
 import type { NamedColor, Table } from "../theme/palettes.ts";
 import styles from "./Palette.module.css";
+import { Tip } from "./Tip.tsx";
 
 export interface PaletteProps {
   /** Says what a click will change, or what to do first. Left out where that is plain. */
@@ -58,7 +59,6 @@ export function Palette(props: PaletteProps) {
   const swatch = ({ name, color: each }: NamedColor) => ({
     type: "button" as const,
     "aria-label": name,
-    title: name,
     "aria-pressed": each === color,
     style: { background: each, color: textOn(each) },
     onClick: () => onPick(each),
@@ -73,8 +73,10 @@ export function Palette(props: PaletteProps) {
           {none}
         </button>
         {named.map((each) => (
-          // oxlint-disable-next-line react/button-has-type -- it is in the properties
-          <button key={each.name} {...swatch(each)} />
+          <Tip key={each.name}>
+            {/* oxlint-disable-next-line react/button-has-type -- it is in the properties */}
+            <button {...swatch(each)} />
+          </Tip>
         ))}
       </div>
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- its buttons take the keys */}
@@ -86,13 +88,14 @@ export function Palette(props: PaletteProps) {
         onKeyDown={onKeyDown}
       >
         {all.map((each, i) => (
-          // oxlint-disable-next-line react/button-has-type -- it is in the properties
-          <button
-            key={each.name}
-            {...swatch(each)}
-            tabIndex={i === stop ? 0 : -1}
-            onFocus={() => setReached(i)}
-          />
+          <Tip key={each.name}>
+            {/* oxlint-disable-next-line react/button-has-type -- it is in the properties */}
+            <button
+              {...swatch(each)}
+              tabIndex={i === stop ? 0 : -1}
+              onFocus={() => setReached(i)}
+            />
+          </Tip>
         ))}
       </fieldset>
     </div>

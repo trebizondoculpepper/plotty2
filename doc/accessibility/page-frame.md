@@ -1049,3 +1049,33 @@ The tests are in [e2e/getInfo.spec.ts](../../e2e/getInfo.spec.ts).
 ![The figures of a scene in the dock at the right, and those of the story in a window that floats over the page](pictures/get-info-1400.png)
 
 ![At 320 pixels the figures of a scene are in the dock at the bottom](pictures/get-info-320.png)
+
+## What a sign does
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/970#issuecomment-8309306718) is on the ticket.
+
+> What does this cross do? And those three dots? Take the words away again.
+
+| Spoken intent           | Target                                                               | Path                                                                                   | Spoken result                                                                                                          | How it is shown                                                       |
+| ----------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| "What does this do?"    | Each button with only a sign, such as "Delete Hope", "Menu of Storm" | `Tab` or the arrow keys, the pointer on it, or by touch the word that stands beside it | Its name, once. The tip is hidden from a screen reader. What the name leaves out, such as a colour, is the description | Test over every view and window, with keys. One button with the mouse |
+| "Take those words away" | –                                                                    | `Escape`, or go on                                                                     | Nothing. What is open stays open, and `Escape` again closes it                                                         | Test, in a drawer and in an Inspector                                 |
+| "Untag it"              | "Untag Fear"                                                         | A tap, where the word "Untag" is to be seen                                            | As before                                                                                                              | Test in an emulated touch window                                      |
+
+![The head of a chapter in Scenes. The focus is on its three dots, and “Menu of Storm” stands below them.](pictures/sign-tip-keys.png)
+
+![The table of Intensity by touch, 320 pixels wide. “Actions” stands beside the three dots, and “Untag” beside the cross.](pictures/sign-words-touch-320.png)
+
+| Criterion                                                        | Result     | Evidence                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.3 Contrast                                                   | Pass       | The tip has the colours of text on the page. The words by touch have those of their button. Checked with axe in the first skin                                                                                                                                |
+| 1.4.10 Reflow                                                    | Pass       | At 320 pixels each tip is whole inside the window, in every view, in a Scene Inspector and in a Tag Inspector with a title of 120 letters without a space. By touch the words of six buttons are measured, and for “More” in My Stories only that it is there |
+| 1.4.13 Content on hover or focus                                 | Pass       | `Escape` closes only the tip, it can be pointed at, and it stays                                                                                                                                                                                              |
+| 2.1.1 Keyboard                                                   | Pass       | The focus shows each tip at once, in the test over every view                                                                                                                                                                                                 |
+| 2.5.3 Label in name                                              | Pass       | The same test compares the words with the name                                                                                                                                                                                                                |
+| 4.1.2 Name, role, value                                          | Pass       | The names are as before, and no description repeats them                                                                                                                                                                                                      |
+| Browser zoom, speech input, a screen reader, a real touch screen | Unverified | None of them was tried                                                                                                                                                                                                                                        |
+
+**A gap:** the zoom buttons of the board in Ideas have the `title` of their package, which the keyboard doesn't show.
+
+The tests are in [e2e/signTips.spec.ts](../../e2e/signTips.spec.ts).

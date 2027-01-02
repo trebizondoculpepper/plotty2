@@ -30,7 +30,8 @@ export function ColorDot({ id, name, color, paint, isSquare, ...rest }: ColorDot
       {...rest}
       ids={[id]}
       label={words}
-      title={color === null ? words : `${words}. ${colorWords(color)}`}
+      isSign
+      more={colorWords(color) || undefined}
       className={styles.button}
     >
       <Dot paint={paint} isSquare={isSquare} />

@@ -16,6 +16,8 @@ import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./TagFilterRow.module.css";
 import { useSaid } from "../../ui/useSaid.ts";
+import { Tip } from "../../ui/Tip.tsx";
+import { TouchWord } from "../../ui/TouchWord.tsx";
 
 type TagFilterRowProps = Pick<
   ViewProps,
@@ -99,19 +101,22 @@ export function TagFilterRow(props: TagFilterRowProps) {
                   {used > 0 ? (
                     <ConfirmButton
                       label="×"
+                      word="Delete"
                       name={`Delete ${tag.name} from ${count(used, "scene")}`}
                       question="delete?"
                       asks={`Delete ${tag.name} from ${count(used, "scene")}?`}
                       onConfirm={() => remove(tag)}
                     />
                   ) : (
-                    <button
-                      type="button"
-                      aria-label={`Delete ${tag.name}`}
-                      onClick={() => remove(tag)}
-                    >
-                      ×
-                    </button>
+                    <Tip>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${tag.name}`}
+                        onClick={() => remove(tag)}
+                      >
+                        ×<TouchWord>Delete</TouchWord>
+                      </button>
+                    </Tip>
                   )}
                 </li>
               );

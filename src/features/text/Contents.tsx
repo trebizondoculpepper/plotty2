@@ -22,6 +22,7 @@ import { useDropEnd, useMovableScene } from "../../ui/useMovableScene.ts";
 import { count } from "../../ui/words.ts";
 import type { ViewProps } from "../../view.ts";
 import styles from "./Contents.module.css";
+import { Tip } from "../../ui/Tip.tsx";
 
 interface ContentsProps extends Pick<
   ViewProps,
@@ -127,9 +128,11 @@ export function Contents(props: ContentsProps) {
             Wider
           </button>
         </span>
-        <button type="button" aria-label="Close the contents" onClick={onClose}>
-          ×
-        </button>
+        <Tip>
+          <button type="button" aria-label="Close the contents" onClick={onClose}>
+            ×
+          </button>
+        </Tip>
       </header>
       <Said>{said}</Said>
       <SceneActions

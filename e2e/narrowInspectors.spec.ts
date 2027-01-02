@@ -125,9 +125,7 @@ test("a collapsed one that follows goes on, and `Escape` in it closes it", async
   await button(page, "Scene Inspector").click();
   await expect(titleIn(snow(page))).toHaveValue("Snow");
   await collapse(page);
-  // The focus is on "⋮" again, and its tip goes first.
-  await expect(tip(page)).toHaveText("Inspector options");
-  await page.keyboard.press("Escape");
+  // The menu gave the focus back to "⋮". That shows no tip, which would take the key.
   await expect(tip(page)).toHaveCount(0);
   await expect(snow(page)).toBeVisible();
   await page.keyboard.press("Escape");
@@ -144,8 +142,7 @@ test("closing a collapsed one with changes opens it and asks", async ({ page }) 
       await collapse(page);
       if (close === "Close") await button(page, "Close Chapter Inspector").press("Enter");
       else {
-        await expect(tip(page)).toBeVisible();
-        await page.keyboard.press("Escape");
+        await expect(tip(page)).toHaveCount(0);
         await page.keyboard.press("Escape");
       }
       await expect(storm(page).getByRole("alert")).toHaveText("Some changes aren’t saved.");
