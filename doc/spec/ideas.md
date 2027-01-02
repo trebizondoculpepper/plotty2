@@ -168,6 +168,8 @@ The window "New narrative relationship" has three parts:
 
 ### Linked ideas
 
+The Open and Unlink icons sit together at the top right of each card. The words wrap around them so writers can read more ideas without scrolling. Each action names its idea for screen readers and shows a tip on hover or keyboard focus.
+
 The [Scene Inspector](shared-windows.md#scene-inspector) and the [Chapter Inspector](page-frame.md#chapter-inspector) have the part "Linked ideas (2)", with a small card for each idea on the board that is linked directly to this scene or chapter. A chapter doesn't list those of its scenes, and what a scene [came from](#the-link-back) stands apart from them. The heading folds the part, which is remembered on this device for all scenes and chapters together.
 
 - **The title** of a card is the first line of the idea, or its passage. Where several begin alike, what comes next is there too. Pressing it shows the notes, which are the lines below it. An idea without notes has only its title.
