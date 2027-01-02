@@ -197,7 +197,10 @@ dialog > [data-part="caption"] {
   border-bottom: 2px dashed #ff8a00;
 }
 
-[data-part="heading"]:not([data-paint]) button {
+/* Dark signs on the white head of a chapter. The bulb has colours of its own. */
+[data-part="heading"]:not([data-paint]) button:not([data-bulb]) {
+  --surface: #ffffff;
+
   color: #0a2a5c;
 }
 

@@ -68,6 +68,29 @@ Pictures of every skin were looked at, all with a story in which scenes, chapter
 | LCARS-inspired      | Colours only group the controls that are there already. The order for reading and for the keyboard stays the same                                                                                                                                                              |
 | Risograph           | Only decoration is printed beside its place. Words, controls and the focus are exactly where they belong                                                                                                                                                                       |
 
+## The signs of a chapter
+
+> What can I do with this chapter?
+
+The menu of a chapter and the bulb of its linked ideas show only a sign. In Amiga Workbench both were dark on dark at the head of a chapter without a colour: 1.4 to 1 and 1.3 to 1.
+
+| Spoken intent                      | Target                                                    | Path      | Spoken result | How it is shown                                                                          |
+| ---------------------------------- | --------------------------------------------------------- | --------- | ------------- | ---------------------------------------------------------------------------------------- |
+| "What can I do with this chapter?" | "Menu of Arrival", and the bulb of Arrival’s linked ideas | As before | As before     | Test of the colours. Names, roles and order come from the page, and no skin changes them |
+
+![The heads of three chapters in Amiga Workbench. The dots and the bulb of Arrival are dark blue on dark grounds.](pictures/amiga-chapter-signs-before.png)
+
+![The same. The dots are dark blue on white, and the bulb is pale on brown, as beside a scene.](pictures/amiga-chapter-signs-after.png)
+
+| Criterion                                 | Result     | Evidence                                                                                                                                                                                                                                                            |
+| ----------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.11 Non-text contrast                  | Pass       | At least 4.5 to 1 in all 27 skins, in the columns of Scenes, Detail, its list, the wheel, the wheels by chapter and the contents of Text, for chapters and scenes with and without a colour. The test counts what shows through, and the worst colour of a gradient |
+| 2.4.7 Focus visible                       | Pass       | Looked at in Amiga Workbench: a dark line with an orange one around it                                                                                                                                                                                              |
+| Pictures behind a sign, the pointer on it | Unverified | The test doesn’t measure them                                                                                                                                                                                                                                       |
+| High-contrast colours of Windows          | Unverified | Not tried                                                                                                                                                                                                                                                           |
+
+The test is [e2e/signContrast.spec.ts](../../e2e/signContrast.spec.ts).
+
 ## Pointers
 
 Each skin has a [mouse pointer of its own](../spec/appearance.md#pointers), which "Themed pointers" turns off.
