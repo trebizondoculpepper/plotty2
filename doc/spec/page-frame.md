@@ -4,6 +4,8 @@ Everything that stays the same while the views change: the tabs, the title of th
 
 From top to bottom: the top bar with the title of the story, tabs and buttons, the chapter bar, the bar of the view, and the view.
 
+The Plotty icon sits immediately to the left of the story title in every view. It is decorative and adds no extra stop for the keyboard.
+
 ## What goes where
 
 The further down the page, the more a control is about one thing. A new control goes to the lowest place that covers all it acts on.

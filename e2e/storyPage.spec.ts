@@ -356,3 +356,24 @@ test("with autosave off, Setup says that changes are only in the page until a fi
   const wide = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(wide).toBeLessThanOrEqual(320);
 });
+
+for (const width of [320, 1440]) {
+  test(`the Plotty mark precedes the story name at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openScenes(page, { ...example(), title: "Murder by Lunchtime" });
+    const title = page.getByRole("heading", { level: 1, name: "Murder by Lunchtime" });
+    const mark = title.locator("img");
+    await expect(mark).toHaveAttribute("alt", "");
+    await expect
+      .poll(() => mark.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    expect(
+      await title.evaluate(
+        (heading) =>
+          heading.firstChild instanceof HTMLImageElement &&
+          heading.scrollWidth <= heading.clientWidth,
+      ),
+    ).toBe(true);
+    await expect(title).toBeInViewport();
+  });
+}

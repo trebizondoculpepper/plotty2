@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import mark from "../favicon.svg";
 import type { Story } from "../model/story.ts";
 import { storyTitle } from "../model/titles.ts";
 import { getInfoItem } from "../ui/getInfo.ts";
@@ -35,6 +36,7 @@ export function StoryTitle({ story, onSettings, onInfo }: StoryTitleProps) {
         {...press}
         onDoubleClick={onSettings}
       >
+        <img src={mark} alt="" width={24} height={24} draggable={false} />
         {title}
       </h1>
       {menu && (
