@@ -2,6 +2,7 @@ import { Menu, MenuItem, SubmenuTrigger } from "react-aria-components/Menu";
 import { Popover } from "react-aria-components/Popover";
 import type { Item } from "./SceneMenu.tsx";
 import menuStyles from "./SceneMenu.module.css";
+import { MenuFocus } from "./MenuFocus.tsx";
 import { useIsNarrow } from "./useIsNarrow.ts";
 
 export interface Items {
@@ -41,6 +42,7 @@ export function ItemsSubmenu({ of: { label, items }, onClose }: ItemsSubmenuProp
             </MenuItem>
           ))}
         </Menu>
+        <MenuFocus />
       </Popover>
     </SubmenuTrigger>
   );

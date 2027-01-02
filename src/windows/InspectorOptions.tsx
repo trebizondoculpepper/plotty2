@@ -9,6 +9,7 @@ import { Said } from "../ui/Said.tsx";
 import { useSaid } from "../ui/useSaid.ts";
 import type { InspectorPlace } from "./FloatingWindow.tsx";
 import styles from "./InspectorOptions.module.css";
+import { MenuFocus } from "../ui/MenuFocus.tsx";
 import { Tip } from "./Tip.tsx";
 
 interface InspectorOptionsProps {
@@ -209,6 +210,7 @@ export function InspectorOptions({ place, own, title, strip }: InspectorOptionsP
               ))}
             </MenuSection>
           </Menu>
+          <MenuFocus />
         </Popover>
       </MenuTrigger>
       <Said>{said}</Said>

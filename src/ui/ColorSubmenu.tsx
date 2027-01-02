@@ -7,6 +7,7 @@ import { textOn } from "../theme/colors.ts";
 import { LABELS, nameOfLabel } from "../theme/palettes.ts";
 import styles from "./ColorSubmenu.module.css";
 import menuStyles from "./SceneMenu.module.css";
+import { MenuFocus } from "./MenuFocus.tsx";
 import { useIsNarrow } from "./useIsNarrow.ts";
 
 export interface ColorItem {
@@ -105,6 +106,7 @@ export function ColorSubmenu({ item, onClose }: ColorSubmenuProps) {
               {color === null ? `✓ ${none}` : none}
             </MenuItem>
           </Menu>
+          <MenuFocus />
           <p aria-hidden="true" className={styles.name}>
             {reached === none ? "\u00a0" : (reached ?? now)}
           </p>

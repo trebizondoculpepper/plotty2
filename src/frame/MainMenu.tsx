@@ -10,6 +10,7 @@ import { changeWords } from "../ui/changeWords.ts";
 import menu from "../ui/SceneMenu.module.css";
 import { FEEDBACK, FEEDBACK_NOTE } from "./feedback.ts";
 import styles from "./MainMenu.module.css";
+import { MenuFocus } from "../ui/MenuFocus.tsx";
 import { useAfterClosing } from "../ui/useAfterClosing.ts";
 
 interface MainMenuProps {
@@ -123,6 +124,7 @@ export function MainMenu(props: MainMenuProps) {
             ))}
           </MenuSection>
         </Menu>
+        <MenuFocus />
       </Popover>
     </MenuTrigger>
   );

@@ -137,3 +137,17 @@ The story one scene at a time, for [#229](https://github.com/trebizondoculpepper
 | "Open it"                     | "Open"                                        | `Return`, a click or a tap      | The Scene Inspector                   | Test                 |
 
 [The test](../../e2e/storyboard.spec.ts) goes by names and keys, runs axe in every skin, and looks at 320 pixels. A screen reader, speech input, touch and browser zoom weren't tried.
+
+## Opening a menu with the keys
+
+The [plan](https://github.com/trebizondoculpepper/plotty2/issues/968#issuecomment-8309524210) is on the ticket. It is for every menu, also those outside Scenes.
+
+> Open the menu of this scene, and do the first thing in it.
+
+| Spoken intent        | Target                                        | Path                                               | Spoken result                                          | How it is shown                                                                                    |
+| -------------------- | --------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| "Open the menu"      | "Scene actions", "Menu of Storm" and the like | `Return`, `Space`, or the press of a screen reader | The first item that can be chosen, which has the focus | Test in the menus of scenes, a chapter, a scene in the table of Intensity, Plotty and an Inspector |
+| "Open the chapter's" | A chapter on the Wheel                        | `Return`                                           | The same                                               | Test                                                                                               |
+| "Do the first thing" | That item                                     | `Return` again                                     | What the item opens                                    | The same tests. Holding the key down runs nothing                                                  |
+
+2.1.1 Keyboard, 2.4.3 Focus order and 4.1.2 Name, role, value pass in [the tests](../../e2e/menuKeys.spec.ts). The press of a screen reader is imitated by a click without a pointer. No screen reader was tried, and no speech input.

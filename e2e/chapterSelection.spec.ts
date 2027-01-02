@@ -209,7 +209,9 @@ test("by name and with keys alone, two chapters are reached, selected and colour
   await expect(storm).toHaveAttribute("aria-selected", "true");
   await tabTo(page, button(page, "Chapter actions"));
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("menu", { name: "Chapter" })).toBeVisible();
+  await expect(
+    page.getByRole("menu", { name: "Chapter" }).getByRole("menuitem").first(),
+  ).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("menuitem", { name: /^Change colour of 2 chapters/ })).toBeFocused();
   await page.keyboard.press("Enter");

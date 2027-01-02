@@ -5,6 +5,7 @@ import { ColorSubmenu, type ColorItem } from "./ColorSubmenu.tsx";
 import { ItemsSubmenu, type Items } from "./ItemsSubmenu.tsx";
 import styles from "./SceneMenu.module.css";
 import { Said } from "./Said.tsx";
+import { MenuFocus } from "./MenuFocus.tsx";
 import { useConfirm } from "./useConfirm.ts";
 
 export interface Item {
@@ -141,6 +142,7 @@ export function SceneMenu({ of = "Scene", x, y, items, onClose, focusAfter }: Sc
           </MenuItem>
         )}
       </Menu>
+      <MenuFocus />
       {/* The new words of an item aren’t always read. */}
       <Said>{asking ? `${items.remove?.label}? Choose it again to confirm.` : ""}</Said>
     </Popover>
