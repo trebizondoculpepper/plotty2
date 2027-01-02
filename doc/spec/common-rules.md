@@ -304,7 +304,7 @@ An author should never have to press a button to learn what it does. So each but
 
 - **With the pointer** a tip comes when it rests on the button for half a second. **With the keyboard** it comes at once, when `Tab` or an arrow key takes the focus there. It stays while the pointer is on the button or on the tip, or the focus on the button.
 - **Its words are the name of the button, or a part of it,** so that what is seen can also be said. What the name leaves out follows, such as the colour that a scene has, and is the description for a screen reader, which hears nothing twice.
-- **`Escape` closes the tip first,** and what the button is in stays open. A click or a key that presses the button closes it too. When a window closes and gives the focus back, no tip comes, so that the next `Escape` is for what is open.
+- **`Escape` closes the tip first,** and what the button is in stays open. A click or a key that presses the button closes it too. So does a press of the pointer anywhere else, or a menu or window that opens by key, at once, so that the next `Escape` is for what has opened. When a window closes and gives the focus back, or a button comes to lie under a mouse that rests, no tip comes until the mouse moves, so that the next `Escape` is for what is open.
 - **It never covers its button,** and is whole inside the window.
 - **By touch** there is no tip, and a tap does what the button does. A sign that is hard to guess has its word beside it instead, as in "× Untag", "⋮ Options" and "✎ Open". Those that close, add or move something, those of the editor and the gear are taken as known.
 - The zoom buttons of the board in Ideas come from a package and keep its own tips.

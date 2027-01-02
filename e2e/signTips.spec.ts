@@ -225,6 +225,104 @@ test("the words come with the pointer after a moment, and go with a click", asyn
   await expect(tip(page)).toHaveCount(0);
 });
 
+test("a press elsewhere closes the words at once, and Escape is for what it opens", async ({
+  page,
+}) => {
+  await openScenes(page);
+  await button(page, "Menu of Storm").hover();
+  await expect(tip(page)).toHaveText("Menu of Storm");
+  await button(page, "Menu").click();
+  const undo = page.getByRole("menuitem", { name: "Undo", exact: true });
+  await expect(undo).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(undo).toHaveCount(0);
+  await expect(tip(page)).toHaveCount(0);
+  await expect(button(page, "Menu")).toBeFocused();
+});
+
+test("a menu that opens by key closes the words of what the mouse rests on", async ({ page }) => {
+  await openScenes(page);
+  const undo = page.getByRole("menuitem", { name: "Undo", exact: true });
+  await tabTo(page, button(page, "Menu"));
+  for (const key of ["Enter", "ArrowDown"]) {
+    /* oxlint-disable no-await-in-loop -- one key after the other */
+    await page.mouse.move(1, 1);
+    await button(page, "Menu of Storm").hover();
+    await expect(tip(page)).toHaveText("Menu of Storm");
+    await page.keyboard.press(key);
+    await expect(undo).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(undo).toHaveCount(0);
+    await expect(tip(page)).toHaveCount(0);
+    await expect(button(page, "Menu")).toBeFocused();
+    /* oxlint-enable no-await-in-loop */
+  }
+});
+
+test("going on with `Tab` in a window keeps the words of what the mouse rests on", async ({
+  page,
+}) => {
+  await openScenes(page);
+  await view(page, "Text").click();
+  await button(page, "View options").press("Enter");
+  const drawer = page.getByRole("dialog", { name: "Text settings" });
+  const settings = drawer.getByRole("switch");
+  await settings.first().focus();
+  await expect(tip(page)).toHaveCount(0);
+  // A mouse moves before it arrives.
+  await settings.first().hover();
+  await button(page, "Close Text settings").hover();
+  await expect(tip(page)).toHaveText("Close Text settings");
+  await page.keyboard.press("Tab");
+  await expect(settings.first()).not.toBeFocused();
+  await expect(drawer.locator(":focus")).toHaveCount(1);
+  // Longer than one that closes takes to go.
+  await page.waitForTimeout(700);
+  await expect(tip(page)).toHaveText("Close Text settings");
+});
+
+/** Lies over the whole page, and takes what the mouse rests on from under it. */
+const cover = (page: Page) =>
+  page.evaluate(() => {
+    const over = document.createElement("div");
+    over.id = "cover";
+    over.style.cssText = "position: fixed; inset: 0; z-index: 99";
+    document.body.append(over);
+  });
+const uncover = (page: Page) => page.evaluate(() => document.getElementById("cover")?.remove());
+
+test("a button that comes to lie under the mouse shows no words until the mouse moves", async ({
+  page,
+}) => {
+  await openScenes(page);
+  const menu = button(page, "Menu of Storm");
+  const place = await menu.boundingBox();
+  if (!place) throw new Error("It has no box");
+  const at = { x: place.x + place.width / 2, y: place.y + place.height / 2 };
+  // The window is in front of the button, and goes while the mouse rests.
+  await cover(page);
+  await page.mouse.move(at.x, at.y);
+  await uncover(page);
+  await expect.poll(() => menu.evaluate((each) => each.matches(":hover"))).toBe(true);
+  // Longer than the words take to come.
+  await page.waitForTimeout(900);
+  await expect(tip(page)).toHaveCount(0);
+  await page.mouse.move(at.x + 2, at.y);
+  await expect(tip(page)).toHaveText("Menu of Storm");
+
+  // The same when it was pointed at before, went, and comes back.
+  await cover(page);
+  await expect(tip(page)).toHaveCount(0);
+  // Until then the next words would come at once.
+  await page.waitForTimeout(900);
+  await uncover(page);
+  await expect.poll(() => menu.evaluate((each) => each.matches(":hover"))).toBe(true);
+  await page.waitForTimeout(900);
+  await expect(tip(page)).toHaveCount(0);
+  await page.mouse.move(at.x, at.y);
+  await expect(tip(page)).toHaveText("Menu of Storm");
+});
+
 test.describe("by touch", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 800 } });
 
