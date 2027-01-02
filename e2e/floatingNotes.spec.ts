@@ -249,6 +249,94 @@ test("the list goes with the notes that are hidden, and comes back to its place 
   await expect(page.getByRole("article").getByRole("list", { name: /^Notes on/ })).toHaveCount(2);
 });
 
+test.describe("at 320 pixels", () => {
+  const TOGGLES = ["Show margin notes", "Prose only"] as const;
+  const inText = (page: Page) => page.getByRole("article").getByRole("list", { name: /^Notes on/ });
+
+  test("a kept list comes back with the notes, and one that isn’t kept waits for room", async ({
+    page,
+  }) => {
+    await open(page);
+    await placeNotes(page, "Dock right");
+    await chooseIn(asideOptions(panel(page)), "Keep across tabs");
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(panel(page)).toBeVisible();
+    for (const name of TOGGLES) {
+      await chooseInText(page, name);
+      await expect(panel(page)).toHaveCount(0);
+      await chooseInText(page, name);
+      await expect(panel(page).getByRole("listitem")).toHaveCount(3);
+      await expect(textGear(page)).toBeFocused();
+      await expect(inText(page)).toHaveCount(0);
+    }
+    await expectAccessible(page);
+
+    await chooseIn(asideOptions(panel(page)), "Keep across tabs");
+    await chooseInText(page, "Prose only");
+    await chooseInText(page, "Prose only");
+    await expect(inText(page)).toHaveCount(2);
+    await expect(panel(page)).toHaveCount(0);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(panel(page)).toBeVisible();
+  });
+
+  test("a kept list comes back collapsed, or with its one scene, as it was", async ({ page }) => {
+    await open(page);
+    await placeNotes(page, "Dock right");
+    await chooseIn(asideOptions(panel(page)), "Keep across tabs");
+    await mainText(page, "Rose").click();
+    await chooseIn(asideOptions(panel(page)), "Follow selection");
+    await page.setViewportSize({ width: 320, height: 800 });
+    const ofRose = ownPanel(page).getByRole("list", { name: "Notes on Rose", exact: true });
+    await expect(ofRose).toBeVisible();
+    for (const name of TOGGLES) {
+      await chooseInText(page, name);
+      await expect(ownPanel(page)).toHaveCount(0);
+      await chooseInText(page, name);
+      await expect(ofRose).toBeVisible();
+    }
+    await chooseIn(asideOptions(ownPanel(page)), "Collapse");
+    await expect(ofRose).toHaveCount(0);
+    for (const name of TOGGLES) {
+      await chooseInText(page, name);
+      await expect(ownPanel(page)).toHaveCount(0);
+      await chooseInText(page, name);
+      await expect(ownPanel(page)).toBeVisible();
+      await expect(ofRose).toHaveCount(0);
+    }
+  });
+
+  test("a kept list that is collapsed waits until the open note is closed", async ({ page }) => {
+    await openScenes(page, example());
+    await view(page, "Text").click();
+    await mainText(page, "Ash").click();
+    await page.keyboard.type("The clock");
+    const add = async () => {
+      await mainText(page, "Ash").press("ControlOrMeta+a");
+      await button(page, "+ Add note").press("Enter");
+      await expect(note(page, "The clock")).toBeFocused();
+    };
+    // The note is a step of its own.
+    await page.waitForTimeout(800);
+    await add();
+    await placeNotes(page, "Dock right");
+    await chooseIn(asideOptions(panel(page)), "Keep across tabs");
+    await chooseIn(asideOptions(panel(page)), "Collapse");
+    await page.setViewportSize({ width: 320, height: 800 });
+    await chooseInMenu(page, "Undo");
+    await expect(ownPanel(page)).toHaveCount(0);
+
+    await add();
+    await page.keyboard.type("Which?");
+    await expect(note(page, "The clock")).toHaveText("Which?");
+    await expect(ownPanel(page)).toHaveCount(0);
+    await expectAccessible(page);
+    await page.keyboard.press("Escape");
+    await expect(ownPanel(page)).toBeVisible();
+    await expect(inText(page)).toHaveCount(0);
+  });
+});
+
 test("the position is chosen behind the gear, and says where the notes are", async ({ page }) => {
   await open(page);
   const bar = page.getByRole("button", { name: "Find and Replace" }).locator("..");

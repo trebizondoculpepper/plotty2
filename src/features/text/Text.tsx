@@ -245,7 +245,9 @@ export function Text(props: ViewProps) {
   }, [isPointless]);
   // A list that is collapsed, or has one scene, can't show each note. It waits for the open one.
   const wouldHide = note !== null && aside !== null && (aside.isCollapsed || aside.id !== null);
-  const isDue = hasRoom && !isOut && shows(aside) && !wouldHide;
+  // One that is kept has the dock at the bottom, and needs no room.
+  const fits = hasRoom || aside?.isKept === true;
+  const isDue = fits && !isOut && shows(aside) && !wouldHide;
   const putBack = useEffectEvent(() => {
     settle();
     outside.onPutBack(atRest(note));
