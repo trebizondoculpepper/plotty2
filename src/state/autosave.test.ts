@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { deleteAll } from "../testing/deleteAll.ts";
-import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
+import { IDBDatabase, IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { addPicture } from "../model/pictures.ts";
 import { addTag } from "../model/tags.ts";
@@ -1263,4 +1263,70 @@ test("what changes while the story is being secured is kept too, or is said to b
   autosave.follow(last);
   expect(await again).toBe(false);
   expect(await titles()).toEqual(["Three"]);
+});
+
+/** The next step that writes to this store never ends by itself, as when the browser clears its data. */
+function neverEnds(name: string) {
+  // oxlint-disable-next-line unbound-method -- it is called with its own `this` below
+  const begin = IDBDatabase.prototype.transaction;
+  const spy = vi.spyOn(IDBDatabase.prototype, "transaction").mockImplementation(function (
+    this: IDBDatabase,
+    ...given
+  ) {
+    const transaction = begin.apply(this, given);
+    if (transaction.mode !== "readwrite" || !transaction.objectStoreNames.contains(name)) {
+      return transaction;
+    }
+    spy.mockRestore();
+    const goOn = () => {
+      transaction.objectStore(name).count().onsuccess = goOn;
+    };
+    goOn();
+    return transaction;
+  });
+}
+
+/** Lets the database take its turns while a store is busy and can't be read. */
+async function takeTurns() {
+  for (let turns = 0; turns < 200; turns++) {
+    // oxlint-disable-next-line no-await-in-loop -- one turn after another
+    await vi.advanceTimersByTimeAsync(0);
+    // oxlint-disable-next-line no-await-in-loop -- one turn after another
+    await indexedDB.databases();
+  }
+}
+
+test("a copy that the browser never finishes is a failure, and the next change is kept", async () => {
+  const { story, autosave } = await openStory();
+  neverEnds("copies");
+  autosave.follow(renameStory(story, "Ash"));
+  await vi.advanceTimersByTimeAsync(1200);
+  await takeTurns();
+  await vi.advanceTimersByTimeAsync(29_000);
+  expect(autosave.getState()).toMatchObject({ failed: null, isPending: true });
+  await vi.advanceTimersByTimeAsync(1000);
+  await takeTurns();
+  expect(autosave.getState()).toMatchObject({ isPending: true, savedAt: null });
+  expect(autosave.getState().failed).not.toBeNull();
+  // It was taken back, so it can't appear later as if another tab had written it.
+  expect(await titles()).toEqual([]);
+
+  autosave.follow(renameStory(story, "Cinder"));
+  await pass();
+  expect(autosave.getState()).toMatchObject({ failed: null, isPending: false });
+  expect(await titles()).toEqual(["Cinder"]);
+});
+
+test("steps of Undo that the browser never finishes don't keep the next change waiting", async () => {
+  const { story, autosave } = await openStory();
+  neverEnds("steps");
+  autosave.follow(renameStory(story, "Ash"));
+  await pass();
+  autosave.follow(renameStory(story, "Cinder"));
+  await pass();
+  expect(await titles()).toEqual(["Ash"]);
+  await vi.advanceTimersByTimeAsync(30_000);
+  await pass();
+  expect(await titles()).toEqual(["Cinder"]);
+  expect(autosave.getState()).toMatchObject({ failed: null, unkept: 0, isPending: false });
 });

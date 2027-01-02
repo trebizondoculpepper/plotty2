@@ -336,16 +336,51 @@ test("when the browser has lost everything, the downloaded file brings the story
   expect(await file(page)).toBe(text);
 });
 
+/** Notes when the page last used a database, so that a test can wait until it has finished. */
+async function watchDatabases(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const note = () => Object.assign(globalThis, { usedAt: performance.now() });
+    const follow = (given: EventTarget, names: readonly string[]) => {
+      note();
+      for (const name of names) given.addEventListener(name, note);
+    };
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own `this` below
+    const { open } = IDBFactory.prototype;
+    IDBFactory.prototype.open = function (this: IDBFactory, ...given) {
+      const request = open.apply(this, given);
+      follow(request, ["success", "error"]);
+      return request;
+    };
+    // oxlint-disable-next-line typescript/unbound-method -- called with its own `this` below
+    const { transaction } = IDBDatabase.prototype;
+    IDBDatabase.prototype.transaction = function (this: IDBDatabase, ...given) {
+      const begun = transaction.apply(this, given);
+      follow(begun, ["complete", "abort"]);
+      return begun;
+    };
+  });
+}
+
+/** Autosave says that all is kept before it has written what can be undone and its log. */
+async function expectWritten(page: Page): Promise<void> {
+  await expectAutosaved(page);
+  await page.waitForFunction(
+    () => performance.now() - Number(Reflect.get(globalThis, "usedAt")) > 500,
+  );
+}
+
 test("a tab that is open when the browser loses everything still has its story", async ({
   page,
   context,
 }) => {
+  await watchDatabases(page);
   await knowsAutosave(page);
   await openBlank(page);
   const story = synthetic("Cinder");
   await upload(page, writeStory(story));
   await expectTitle(page, "Cinder");
-  await expectAutosaved(page);
+  // Chromium may never answer again when it clears its data in the middle of a write (#976).
+  await expectWritten(page);
   const devtools = await context.newCDPSession(page);
   const { origin } = new URL(page.url());
   await devtools.send("Storage.clearDataForOrigin", { origin, storageTypes: "indexeddb" });

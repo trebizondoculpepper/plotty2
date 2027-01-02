@@ -11,6 +11,13 @@ export interface StoreName {
 /** How long the browser gets to open its database, in milliseconds. */
 const PATIENCE = 4000;
 
+/**
+ * How long one step may take, in milliseconds. Long, since a story with many pictures can be slow to
+ * write. Without a limit everything behind it would wait for ever: when the browser clears its data
+ * at the wrong moment, it can leave a step without an end.
+ */
+const LONGEST_STEP = 30_000;
+
 /** Does something with a store as one step, which happens as a whole or not at all. */
 export async function inStore<Result>(
   name: StoreName,
@@ -26,10 +33,31 @@ export async function inStore<Result>(
       // A request that fails ends in this too, and only then is its reason known here.
       transaction.addEventListener("abort", fail);
     });
-    const [result] = await Promise.all([run(transaction.objectStore(name.store)), finished]);
+    const done = Promise.all([run(transaction.objectStore(name.store)), finished]);
+    const [result] = await inTime(transaction, done);
     return result;
   } finally {
     database.close();
+  }
+}
+
+/** What comes of a step, or an error when it takes too long. Nothing of it is kept then. */
+async function inTime<Result>(transaction: IDBTransaction, done: Promise<Result>): Promise<Result> {
+  let late: ReturnType<typeof setTimeout> | undefined;
+  const tooLong = new Promise<never>((_, reject) => {
+    late = setTimeout(() => {
+      reject(new Error("The browser doesn't finish"));
+      try {
+        transaction.abort();
+      } catch {
+        // It is past the point where it can be taken back.
+      }
+    }, LONGEST_STEP);
+  });
+  try {
+    return await Promise.race([done, tooLong]);
+  } finally {
+    clearTimeout(late);
   }
 }
 
