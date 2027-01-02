@@ -192,6 +192,50 @@ for (const how of ["the key", "the menu", "the window"]) {
   });
 }
 
+test("when Undo or Redo takes a scene out of the book, the focus goes to the next one, and at last to the tab", async ({
+  page,
+}) => {
+  const story = example();
+  await openScenes(page, {
+    ...story,
+    scenes: story.scenes.filter(({ chapter }) => chapter === null),
+  });
+  const tab = page.getByRole("tab", { name: "Wheel" });
+  await tab.click();
+  for (const name of ["Fog", "Mist"]) {
+    await scene(page, name).press("Shift+F10");
+    await page.getByRole("menuitem", { name: "Move to…", exact: true }).press("Enter");
+    const dialog = page.getByRole("dialog");
+    await chooseDestination(dialog, "Arrival");
+    await dialog.getByRole("button", { name: "Move", exact: true }).click();
+    await expect(unplaced(page).getByRole("option", { name, exact: true })).toHaveCount(0);
+    // Each is a step of its own.
+    await page.waitForTimeout(800);
+  }
+  await turnRing(page);
+
+  await scene(page, "Mist").focus();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(scene(page, "Mist")).toHaveCount(0);
+  await expect(scene(page, "Fog")).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(scene(page, "Fog")).toHaveCount(0);
+  await expect(tab).toBeFocused();
+
+  // What is unplaced by hand, brought back and unplaced again.
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(scene(page, "Fog")).toBeVisible();
+  await expect(tab).toBeFocused();
+  await scene(page, "Fog").press("Enter");
+  await scene(page, "Fog").press("u");
+  await expect(tab).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+z");
+  await scene(page, "Fog").focus();
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(scene(page, "Fog")).toHaveCount(0);
+  await expect(tab).toBeFocused();
+});
+
 test("without a placed scene it says where the others are", async ({ page }) => {
   const story = example();
   await openScenes(page, {

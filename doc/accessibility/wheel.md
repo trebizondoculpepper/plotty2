@@ -107,7 +107,7 @@ When the two rings are turned by different angles, "Add unplaced scene here", "U
 
 [e2e/hideTurning.spec.ts](../../e2e/hideTurning.spec.ts) hides the box and brings it back with keys, with a mouse and with taps at 320 pixels. Closed with a pointer, the page stays where it is, although the focus is on the gear further up. Closed with the keys, the page scrolls so that the focus can be seen. Whoever can't drag a ring turns the wheel again by showing the box first. Real fingers, a screen reader and speech input were not tried.
 
-[e2e/unplacedRing.spec.ts](../../e2e/unplacedRing.spec.ts) hides the unplaced ring and brings it back with keys, and with taps at 320 pixels. It checks that nothing of the ring is left for the keys, a pointer or a drop, and where the focus goes when a scene leaves the book meanwhile. What is unplaced can be read and moved in Scenes then. No screen reader was tried.
+[e2e/unplacedRing.spec.ts](../../e2e/unplacedRing.spec.ts) hides the unplaced ring and brings it back with keys, and with taps at 320 pixels. It checks that nothing of the ring is left for the keys, a pointer or a drop, and where the focus goes when a scene leaves the book meanwhile, also by the keys of Undo and Redo ([plan](https://github.com/trebizondoculpepper/plotty2/issues/955#issuecomment-8309683037)). What is unplaced can be read and moved in Scenes then. No screen reader was tried.
 
 ![Without the unplaced ring the story fills the room, and only "Story" has a slider](pictures/unplaced-ring-1300.png)
 

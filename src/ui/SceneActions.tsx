@@ -187,7 +187,7 @@ export function SceneActions({
     if (document.activeElement !== document.body) return;
     if (wanted.current === null) {
       // The change came from elsewhere, such as "Undo", and took the scene with the focus along.
-      if (held.current !== null) sceneOrNeighbor(held.current, before)?.focus();
+      if (held.current !== null) besideOrTab(held.current, before)?.focus();
       return;
     }
     (

@@ -102,7 +102,7 @@ The switch "Show unplaced ring" in the settings of the Wheel takes the outer tra
 
 - **Everything of it goes:** the unplaced scenes and chapters, the "+" for another one, the menu of the track, the ring that turns it, the slider "Unplaced", and "Add unplaced scene here" in the menus of the scenes. So nothing there takes the pointer, a drop or the focus. The rest fills the same room.
 - **Only the story turns then,** by its ring, from the space round the wheel, with a swipe or a twist, also with `Shift`, and by "Reset". The hidden ring keeps its angle, and both turn as before once it is back.
-- **What is unplaced stays as it is,** and is still in Scenes. A scene that was selected there is selected again once the ring is back. [Details](#reading-a-scene) that are kept open there go with it and come back too. One that is moved out of the book goes from the wheel, and the focus goes to the scene after it, or to the tab when none is left. Without any placed scene a line says that the switch shows the others.
+- **What is unplaced stays as it is,** and is still in Scenes. A scene that was selected there is selected again once the ring is back. [Details](#reading-a-scene) that are kept open there go with it and come back too. One that is moved out of the book goes from the wheel, and the focus goes to the scene after it, or to the tab when none is left. That is so too when Undo or Redo moves it out. Without any placed scene a line says that the switch shows the others.
 - The description of "View options" ends with "Unplaced ring: Hidden". By chapter there is no such switch, and the unplaced scenes show as before.
 
 ### Unplaced scenes on the track
