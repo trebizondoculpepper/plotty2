@@ -108,7 +108,7 @@ When a pull request says "This stands on #N" and #N is merged, it usually has al
 
 ### Tickets left open
 
-GitHub closes a ticket when a pull request that says "Closes #N" is merged. [.github/workflows/open-after-merge.yml](../.github/workflows/open-after-merge.yml) looks once a day at the merges of the last three days, and tells the designer on the ticket when one is still open. It says so once for each pull request, and closes nothing. It also finds a description that forgot to name the ticket, but only when the branch is called after it and it was claimed for that branch in PDB. Write "Part of #N" when something is still missing, and nothing is said. The rules are in [ci/openAfterMerge.ts](../ci/openAfterMerge.ts).
+GitHub closes a ticket when a pull request that says "Closes #N" is merged. [.github/workflows/open-after-merge.yml](../.github/workflows/open-after-merge.yml) looks once a day at the merges of the last three days, and tells the designer on the ticket when one is still open. It says so once for each pull request, and closes nothing. It also finds a description that forgot to name the ticket, but only when the branch is called after it and it was claimed for that branch in PDB. Write "Part of #N" when something is still missing, and nothing is said. When GitHub doesn't answer about a ticket, the run tells what it found, names what it couldn't look at, and fails. At a limit of GitHub it waits once, for a minute at most, as every script here does that asks through [ci/issues.ts](../ci/issues.ts). The rules are in [ci/openAfterMerge.ts](../ci/openAfterMerge.ts).
 
 ### Forms for new issues
 

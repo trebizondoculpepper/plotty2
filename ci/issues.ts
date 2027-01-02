@@ -7,6 +7,8 @@ export type Ask = (path: string, change?: { method: string; body: string }) => P
 export const WRITER = "github-actions[bot]";
 /** Those whose words count as the project's own. */
 const TRUSTED = ["OWNER", "MEMBER", "COLLABORATOR"];
+/** Whether somebody's words count as the project's own, from what GitHub says they are to it. */
+export const isTrusted = (association: unknown): boolean => TRUSTED.includes(String(association));
 /** How many things GitHub gives at a time. */
 export const PAGE = 100;
 
@@ -18,18 +20,65 @@ export function github(): Ask {
 /** Asks GitHub in GraphQL, for the page after a place in a list if one is given. */
 export type Query = (text: string, after?: string) => Promise<unknown>;
 
+/** GitHub answered a part of a query. What it couldn't answer is in `errors`. */
+export class PartlyAnswered extends Error {
+  readonly answer: unknown;
+  constructor(answer: unknown) {
+    super(`GitHub answers: ${JSON.stringify(get(answer, "errors"))}`);
+    this.answer = answer;
+  }
+}
+
 /** `$owner` and `$name` are those of the repository, and `$after` is the place in the list. */
 export async function graphql(query: string, after?: string): Promise<unknown> {
   const [owner, name] = setting("GITHUB_REPOSITORY").split("/");
   const body = JSON.stringify({ query, variables: { owner, name, after } });
   const answer = await send("graphql", { method: "POST", body });
-  if (get(answer, "errors") !== undefined) {
-    throw new Error(`GitHub answers: ${JSON.stringify(get(answer, "errors"))}`);
-  }
+  if (get(answer, "errors") !== undefined) throw new PartlyAnswered(answer);
   return answer;
 }
 
-async function send(path: string, change?: { method: string; body: string }): Promise<unknown> {
+/** The longest wait for a limit of GitHub, in seconds. A run has only a few minutes. */
+const LONGEST_WAIT = 60;
+
+/** How long GitHub asks to wait, in seconds, or undefined when it refuses for another reason. */
+function waitOf({ status, headers }: Response, said: string): number | undefined {
+  if (status !== 403 && status !== 429) return undefined;
+  const after = headers.get("retry-after");
+  if (after !== null && Number.isFinite(Number(after))) return Number(after);
+  if (headers.get("x-ratelimit-remaining") === "0") {
+    return (
+      Math.max(0, Number(headers.get("x-ratelimit-reset")) - Math.floor(Date.now() / 1000)) + 1
+    );
+  }
+  // GitHub asks for a minute when it names no time.
+  return /rate limit/i.test(said) ? 60 : undefined;
+}
+
+/** What a log may say about a refusal: GitHub's reason, and what is left of its limits. */
+function reasonOf({ headers }: Response, said: string): string {
+  const limits = [
+    "retry-after",
+    ...["resource", "limit", "remaining", "reset"].map((name) => `x-ratelimit-${name}`),
+  ]
+    .filter((name) => headers.has(name))
+    .map((name) => `${name} ${headers.get(name) ?? ""}`);
+  return plain([said, ...limits].filter((each) => each !== "").join("; "));
+}
+
+function messageOf(text: string): string {
+  try {
+    return words(get(JSON.parse(text), "message"));
+  } catch {
+    return "";
+  }
+}
+
+async function send(
+  path: string,
+  change?: { method: string; body: string },
+  hasWaited = false,
+): Promise<unknown> {
   const url = `https://api.github.com/${path}`;
   const response = await fetch(url, {
     ...change,
@@ -38,9 +87,19 @@ async function send(path: string, change?: { method: string; body: string }): Pr
       authorization: `Bearer ${setting("GH_TOKEN")}`,
     },
   });
-  if (!response.ok) throw new Error(`${response.status} from ${url}`);
   // Empty after starting a workflow or a run, with one status or another.
   const text = await response.text();
+  if (!response.ok) {
+    const said = messageOf(text);
+    const wait = waitOf(response, said);
+    // GitHub did nothing with what it refused for its limits, so asking again does nothing twice.
+    if (wait !== undefined && wait <= LONGEST_WAIT && !hasWaited) {
+      await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+      return send(path, change, true);
+    }
+    const reason = reasonOf(response, said);
+    throw new Error(`${response.status} from ${url}${reason === "" ? "" : `: ${reason}`}`);
+  }
   const answer: unknown = text === "" ? undefined : JSON.parse(text);
   return answer;
 }
@@ -57,7 +116,7 @@ export async function commentsOf(ask: Ask, issue: number, page = 1): Promise<Com
     (each) => ({
       id: Number(get(each, "id")),
       author: String(get(get(each, "user"), "login")),
-      trusted: TRUSTED.includes(String(get(each, "author_association"))),
+      trusted: isTrusted(get(each, "author_association")),
       body: words(get(each, "body")),
     }),
   );
