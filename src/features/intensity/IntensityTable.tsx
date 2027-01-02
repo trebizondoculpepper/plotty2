@@ -71,7 +71,11 @@ export function IntensityTable(props: IntensityTableProps) {
             <th scope="col">Scene</th>
             {threads.map(({ tag }) => (
               <th key={tag.id} scope="col">
-                <span aria-hidden="true" style={{ background: tagColor(tag) }} />
+                <span
+                  className={styles.swatch}
+                  aria-hidden="true"
+                  style={{ background: tagColor(tag) }}
+                />
                 <TagName tag={tag} />
               </th>
             ))}

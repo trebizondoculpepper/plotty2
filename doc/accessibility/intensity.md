@@ -33,6 +33,8 @@ The test is [e2e/intensityByName.spec.ts](../../e2e/intensityByName.spec.ts), wh
 
 The row above the graph (#917) was tried at 1300 pixels and, with emulated taps, at 320 pixels: "the filters, the menu of a row and that of a point are there for a finger". The page doesn't scroll sideways there, and the row wraps. The long press was not tried in the table, where it is the same code as in the other views. Pictures: [before](pictures/intensity-room-before-1300.png) and [after](pictures/intensity-room-1300.png), [the table](pictures/intensity-room-table-1300.png), and [320 pixels](pictures/intensity-room-320.png). The [plan](https://github.com/trebizondoculpepper/plotty2/issues/917#issuecomment-8288574094) is on the ticket.
 
+In the headings of the table (#962) the icon covered the first letter of the name. The tests "swatch, icon and name of a tag stand side by side in its heading at 1300 pixels" and "at 320 pixels" measure that none covers the next. Pictures: [before](pictures/intensity-heading-before.png) and [after](pictures/intensity-heading-after.png). A screen reader says only the name, as before. The [plan](https://github.com/trebizondoculpepper/plotty2/issues/962#issuecomment-8310128869) is on the ticket.
+
 ## Results
 
 | Criterion                                          | Result     | Evidence                                                                                                                                                                                                                     |

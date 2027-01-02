@@ -18,8 +18,9 @@
   vertical-align: top;
 }
 
-.table thead span {
+.swatch {
   display: inline-block;
+  margin-inline-end: 4px;
   width: 12px;
   height: 12px;
   border: 1px solid var(--text-quiet);

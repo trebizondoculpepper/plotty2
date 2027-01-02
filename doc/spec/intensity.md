@@ -102,7 +102,7 @@ Hovering a point shows a small arrow just above it, which points up, and one jus
 "Graph" and "Table" above the graph switch between two ways to see the same. The table has the numbers, for those who can't see the graph or would rather type.
 
 - A row for each scene that the graph has, in story order, with its number, its title and its chapter. The unplaced ones come last. Clicking a title opens the scene.
-- A column for each tag that shows, with the intensity in a field and the role under it. A scene without the tag says "not tagged", so that it can be told from 0.
+- A column for each tag that shows. Its heading has the colour, the icon and the name of the tag side by side. Below are the intensity in a field and the role under it. A scene without the tag says "not tagged", so that it can be told from 0.
 - Typing a number sets the intensity. In a field that says "not tagged" it links the tag. `Escape` cancels. Anything outside the [range](story-model.md#the-range-of-an-intensity), also an emptied field, gives "From -5 to 5, in steps of 0.5." and changes nothing.
 - "×" takes the tag off the scene.
 - **"⋮" beside a title opens the menu of the scene,** as in every view. So do a right-click and a long press anywhere in the row but in a field, and the menu key or `Shift`+`F10`. The focus comes back to what opened it. While a [stamp](shared-windows.md#stamps) is picked, a click on a title stamps the scene.

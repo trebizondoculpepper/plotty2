@@ -28,8 +28,8 @@ function tagged(): Story {
   return {
     ...story,
     tags: [
-      { ...look, id: "tkind", name: "Kindness", color: "#1565c0" },
-      { ...look, id: "tenvy", name: "Envy", color: "#aa3333" },
+      { ...look, id: "tkind", icon: "🌱", name: "Kindness", color: "#1565c0" },
+      { ...look, id: "tenvy", icon: "🐍", name: "Envy", color: "#aa3333" },
     ],
     scenes: story.scenes.map((one) => ({
       ...one,
@@ -68,6 +68,38 @@ test("the table reads every scene in story order, and tells zero from no tag", a
   await expect(table(page).getByRole("row").nth(1).getByRole("cell").last()).toHaveText("3");
   await expectAccessible(page);
 });
+
+for (const width of [1300, 320])
+  test(`swatch, icon and name of a tag stand side by side in its heading at ${width} pixels`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openTable(page);
+    for (const name of ["Kindness", "Envy"]) {
+      const heading = table(page).getByRole("columnheader", { name, exact: true });
+      const [swatch, icon] = await heading.locator("span").all();
+      if (!swatch || !icon) throw new Error(`${name} has no swatch or no icon`);
+      await expect(icon).toHaveText(/\S/);
+      await expect(icon).toHaveCSS("border-top-width", "0px");
+      const boxes = await heading.evaluate((cell) =>
+        [...cell.childNodes].map((part) => {
+          const range = document.createRange();
+          range.selectNodeContents(part);
+          const isEmpty = part instanceof Element && part.childNodes.length === 0;
+          const { left, right, top, bottom } = (isEmpty ? part : range).getBoundingClientRect();
+          return { left, right, top, bottom };
+        }),
+      );
+      expect(boxes).toHaveLength(3);
+      for (const [i, one] of boxes.entries()) {
+        const next = boxes[i + 1];
+        // Beside each other, or the name on the next line.
+        if (next) expect(one.right <= next.left + 0.5 || one.bottom <= next.top + 0.5).toBe(true);
+      }
+      expect(boxes[0]?.right).toBeLessThan(boxes[1]?.left ?? 0);
+    }
+    await expectAccessible(page);
+  });
 
 test("a value is set, refused, cancelled and undone", async ({ page }) => {
   await page.clock.install();
