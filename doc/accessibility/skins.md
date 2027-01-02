@@ -114,6 +114,34 @@ In the columns of Scenes the "⋯" stood on a pale box of its own, which broke u
 
 The test is "the menu of a chapter in the columns of Scenes is only its dots, until it is used, in every skin" in the same file.
 
+## A tag and its "×" in one shape
+
+In the row "Tags" of Scenes, Aqua, Frutiger Aero, Typewriter and Windows NT 4 gave each of the two buttons of a tag a shadow or a raised edge, so a tag looked like two shapes. Now the tag has the only outline, in every skin.
+
+| Spoken intent             | Target                      | Path                                                                                   | Spoken result | How it is shown                                       |
+| ------------------------- | --------------------------- | -------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------- |
+| "Show the scenes of Fear" | "Fear 2"                    | As before: `Tab` and `Return`, a click or a tap                                        | As before     | Name, role, size and order of the button are the same |
+| "Delete the tag Fear"     | "Delete Fear from 2 scenes" | As before: `Tab` and `Return`, a click or a tap, and once more. `Escape` keeps the tag | As before     | Test, with the keys                                   |
+
+![Tags in Typewriter. Under each name and under each "×" is a shadow of its own, with a notch between them.](pictures/tag-pill-before.png)
+
+![The same. Each tag is one shape with round ends.](pictures/tag-pill-after.png)
+
+![The same, while Fear asks "delete?". The tag is wider and still one shape, and a white ring is around the question.](pictures/tag-pill-asking.png)
+
+![Tags in Windows NT 4, where they have square corners. The "×" of Fear has the focus, with a white ring inside the tag.](pictures/tag-pill-square.png)
+
+| Criterion                        | Result     | Evidence                                                                                                                                                                        |
+| -------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.3 Contrast                   | Pass       | In all 27 skins the words keep the colour that is chosen for its contrast with the tag, also when the tag is chosen, where three skins have another colour for a pressed button |
+| 1.4.10 Reflow                    | Pass       | At 320 pixels, which is a zoom of 400%, a tag with a name of 78 characters wraps inside its shape, and nothing is outside the window. Tested in Paper and Windows NT 4          |
+| 2.4.7 Focus visible              | Pass       | In all 27 skins the "×" has a ring of 2 pixels inside the tag, also while it asks. It has the colour of the words, which is chosen for its contrast with the tag                |
+| 2.5.8 Target size                | Pass       | Both buttons are at least 36 by 36 pixels in all 27 skins, measured                                                                                                             |
+| Zoom of the browser              | Unverified | Only the width was tried                                                                                                                                                        |
+| High-contrast colours of Windows | Unverified | Not tried. The outline of the tag and the ring are drawn in colours of the system there                                                                                         |
+
+The tests are in [e2e/tagPill.spec.ts](../../e2e/tagPill.spec.ts).
+
 ## Pointers
 
 Each skin has a [mouse pointer of its own](../spec/appearance.md#pointers), which "Themed pointers" turns off.

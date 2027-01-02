@@ -26,7 +26,8 @@
   display: flex;
   max-width: 100%;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  /* A skin with square buttons says how round this is. */
+  border-radius: var(--pill, 18px);
 }
 
 .row li[data-on="true"] {
@@ -34,11 +35,20 @@
   box-shadow: 0 0 0 1px var(--focus);
 }
 
-.row li button {
+/* The tag is one shape, whatever edges and shadows a skin gives its buttons. */
+.row li button[type="button"] {
   border: 0;
-  border-radius: 18px;
+  border-radius: inherit;
   background: none;
+  color: inherit;
+  box-shadow: none;
   overflow-wrap: anywhere;
+}
+
+/* Inside the shape, so that it shows which part has the focus. */
+.row li button[type="button"]:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -3px;
 }
 
 .row li button + button {

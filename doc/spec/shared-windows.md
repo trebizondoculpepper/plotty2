@@ -132,6 +132,7 @@ A row above all of Scenes: "Tags", a chip for each tag with the number of scenes
 - The filter works in every view. Views without the row say "Tag filter: scenes tagged Mara (4 of 20); others dimmed", with "Clear filter". That ends the tag, the stamp and the colour together, and gives the focus to the tab of the view.
 - **"Add tag…":** `Return` makes a tag with that name, with the type that is chosen in the menu, or Unknown when it shows all. If the name exists, nothing changes, and a line says so for 3 seconds.
 - **"×" on a chip** deletes the tag from every scene. A tag in use first asks "delete?". An unused one goes at once.
+- **A chip is one shape,** with its icon, its name, its number and "×", in every skin and also while it asks "delete?". It has the corners of the skin's buttons: square where those are square, and round where they are round. Only the focus shows that it has two buttons, with a ring inside the one that has it.
 - **The menu of types,** "Type: all", shows only the tags of one type. It is there when tags have more than one type.
 - **"Library…"** opens the [tag library](tags.md) over the view, and "Scan for tags…" opens it with the scan.
 

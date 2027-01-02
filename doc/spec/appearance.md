@@ -42,6 +42,8 @@ Class names change with every build, so a skin doesn't use them. It uses the nam
 | `data-window`                                   | A shared window, by its name                                                                                                         |
 | `data-paint`, `data-idea-type`, `data-tag-line` | What has the colour of a scene or chapter, of an idea, or of a tag                                                                   |
 
+`--pill` says how round the chip of a tag is, in a skin whose buttons are square or nearly so. Without it a chip has round ends.
+
 A skin may draw behind these, and never over them. What it draws takes no clicks and has no name for a screen reader. It isn't behind words, unless the words stay as easy to read.
 
 ### Main colours
