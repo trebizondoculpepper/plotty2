@@ -157,6 +157,26 @@
   overflow-wrap: anywhere;
 }
 
+/* Only the dots show at rest, whatever a skin makes of a button. They are as dark as the title. */
+.column .heading[data-part] > button[data-chapter-menu] {
+  border-color: transparent;
+  border-image: none;
+  background: transparent;
+  color: inherit;
+}
+
+.column .heading[data-part] > button[data-chapter-menu]:not(:focus-visible) {
+  box-shadow: none;
+}
+
+.column .heading[data-part] > button[data-chapter-menu]:hover {
+  background: color-mix(in srgb, currentcolor 8%, transparent);
+}
+
+.column .heading[data-part] > button[data-chapter-menu]:active {
+  background: color-mix(in srgb, currentcolor 16%, transparent);
+}
+
 .column[data-folded="true"] {
   width: 40px;
 }

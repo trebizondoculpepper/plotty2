@@ -40,7 +40,7 @@ interface Sign {
 /**
  * The contrast of each menu button of a chapter and each bulb on the page, as they are drawn: with
  * what shows through a ground that isn't solid, and the worst colour of a gradient. Pictures in the
- * ground aren't measured.
+ * ground aren't measured, nor are lines of a pixel or two that a skin draws along an edge.
  */
 const measure = (page: Page): Promise<readonly Sign[]> =>
   page.evaluate(() => {
@@ -78,9 +78,13 @@ const measure = (page: Page): Promise<readonly Sign[]> =>
       for (let at: Element | null = sign; at; at = at.parentElement) parents.unshift(at);
       return parents.reduce<readonly Color[]>(
         (below, each) => {
-          const { backgroundColor, backgroundImage } = getComputedStyle(each);
+          const { backgroundColor, backgroundImage, backgroundSize } = getComputedStyle(each);
           const flat = below.map((ground) => over(colorOf(backgroundColor), ground));
-          if (!backgroundImage.includes("gradient")) return flat;
+          // The colour counts as a layer of its own at the end, without an image.
+          const layers = backgroundImage.match(/-gradient\(|url\(/g)?.length ?? 0;
+          const sizes = backgroundSize.split(",").slice(0, layers);
+          const areLines = sizes.every((size) => /(?:^|\s)[12]px/.test(size));
+          if (areLines || !backgroundImage.includes("gradient")) return flat;
           const stops = backgroundImage.match(/(?:rgba?|color|oklch|oklab)\([^)]*\)/g) ?? [];
           return [clear, ...stops.map(colorOf)].flatMap((stop) =>
             flat.map((ground) => over(stop, ground)),
@@ -158,3 +162,66 @@ for (const [where, open, count] of places) {
     }
   });
 }
+
+test("the menu of a chapter in the columns of Scenes is only its dots, until it is used, in every skin", async ({
+  page,
+}) => {
+  test.slow();
+  await page.setViewportSize({ width: 1400, height: 950 });
+  await openScenes(page, lit());
+  /** What is drawn around the dots, and the contrast of the dots. */
+  const look = async (id: string) => {
+    const [box, signs] = await Promise.all([
+      page.locator(`button[data-chapter-menu="${id}"]`).evaluate((button) => {
+        const style = getComputedStyle(button);
+        const { width, height } = button.getBoundingClientRect();
+        return {
+          ground: style.backgroundColor,
+          surface: [style.backgroundImage, style.boxShadow, style.borderTopColor],
+          ring: style.outlineStyle,
+          isLarge: width >= 24 && height >= 36,
+        };
+      }),
+      measure(page),
+    ]);
+    return { ...box, ratio: signs.find(({ what }) => what === `menu ${id}`)?.ratio ?? 0 };
+  };
+  const clear = "rgba(0, 0, 0, 0)";
+  for (const skin of SKIN_NAMES) {
+    /* oxlint-disable no-await-in-loop -- one skin and one chapter after the other */
+    await choose(page, skin);
+    for (const [id, title] of [
+      ["carrival", "Arrival"],
+      ["cstorm", "Storm"],
+    ] as const) {
+      const where = `${title} in ${skin}`;
+      const dots = button(page, `Menu of ${title}`);
+      await page.mouse.move(0, 0);
+      const rest = await look(id);
+      expect(rest.surface, where).toEqual(["none", "none", clear]);
+      expect(rest.ground, where).toBe(clear);
+      expect(rest.isLarge, where).toBe(true);
+
+      await dots.hover();
+      const hovered = await look(id);
+      expect(hovered.ground, where).not.toBe(clear);
+      await page.mouse.down();
+      const pressed = await look(id);
+      expect(pressed.ground, where).not.toBe(hovered.ground);
+      // Let go elsewhere, so that the menu stays closed.
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+      const ratios = [rest, hovered, pressed].map(({ ratio }) => ratio);
+      expect(Math.min(...ratios), `${where}: ${ratios.join(", ")}`).toBeGreaterThanOrEqual(4.5);
+
+      await button(page, `${title} (${id === "carrival" ? 2 : 1})`).focus();
+      await page.keyboard.press("Tab");
+      for (let at = 0; at < 2 && !(await dots.evaluate((it) => it.matches(":focus"))); at += 1) {
+        await page.keyboard.press("Tab");
+      }
+      await expect(dots, where).toBeFocused();
+      expect((await look(id)).ring, where).not.toBe("none");
+    }
+    /* oxlint-enable no-await-in-loop */
+  }
+});

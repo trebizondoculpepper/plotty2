@@ -82,14 +82,37 @@ The menu of a chapter and the bulb of its linked ideas show only a sign. In Amig
 
 ![The same. The dots are dark blue on white, and the bulb is pale on brown, as beside a scene.](pictures/amiga-chapter-signs-after.png)
 
-| Criterion                                 | Result     | Evidence                                                                                                                                                                                                                                                            |
-| ----------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.4.11 Non-text contrast                  | Pass       | At least 4.5 to 1 in all 27 skins, in the columns of Scenes, Detail, its list, the wheel, the wheels by chapter and the contents of Text, for chapters and scenes with and without a colour. The test counts what shows through, and the worst colour of a gradient |
-| 2.4.7 Focus visible                       | Pass       | Looked at in Amiga Workbench: a dark line with an orange one around it                                                                                                                                                                                              |
-| Pictures behind a sign, the pointer on it | Unverified | The test doesn’t measure them                                                                                                                                                                                                                                       |
-| High-contrast colours of Windows          | Unverified | Not tried                                                                                                                                                                                                                                                           |
+| Criterion                                                               | Result     | Evidence                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.11 Non-text contrast                                                | Pass       | At least 4.5 to 1 in all 27 skins, in the columns of Scenes, Detail, its list, the wheel, the wheels by chapter and the contents of Text, for chapters and scenes with and without a colour. The test counts what shows through, and the worst colour of a gradient |
+| 2.4.7 Focus visible                                                     | Pass       | Looked at in Amiga Workbench: a dark line with an orange one around it                                                                                                                                                                                              |
+| Pictures behind a sign, the pointer on it outside the columns of Scenes | Unverified | The test doesn’t measure them                                                                                                                                                                                                                                       |
+| High-contrast colours of Windows                                        | Unverified | Not tried                                                                                                                                                                                                                                                           |
 
 The test is [e2e/signContrast.spec.ts](../../e2e/signContrast.spec.ts).
+
+### The dots in a heading of Scenes
+
+In the columns of Scenes the "⋯" stood on a pale box of its own, which broke up the colour of the chapter. Now only the dots show until the button is used.
+
+| Spoken intent            | Target          | Path                                            | Spoken result | How it is shown                               |
+| ------------------------ | --------------- | ----------------------------------------------- | ------------- | --------------------------------------------- |
+| "Open the menu of Storm" | "Menu of Storm" | As before: `Tab` and `Return`, a click or a tap | As before     | Test. Name, role, size and order are the same |
+
+![The headings of three chapters in Scenes, two of them coloured. The dots of each stand on a white box with an outline.](pictures/chapter-dots-before.png)
+
+![The same. The dots stand on the colour of the heading, without a box.](pictures/chapter-dots-after.png)
+
+![The same, while the dots of Storm are pressed. A darker blue shows how large the button is.](pictures/chapter-dots-pressed.png)
+
+| Criterion                        | Result     | Evidence                                                                                                                                                   |
+| -------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.4.11 Non-text contrast         | Pass       | The dots have at least 4.5 to 1 in all 27 skins, for a chapter with a colour and one without, at rest, with the pointer on them and while they are pressed |
+| 2.4.7 Focus visible              | Pass       | The test reaches the button with `Tab` in every skin, and it has the outline of the focus                                                                  |
+| 2.5.8 Target size                | Pass       | 36 pixels high and at least 24 wide in every skin, measured                                                                                                |
+| High-contrast colours of Windows | Unverified | Not tried. A clear edge is drawn in a colour of the system there                                                                                           |
+
+The test is "the menu of a chapter in the columns of Scenes is only its dots, until it is used, in every skin" in the same file.
 
 ## Pointers
 
